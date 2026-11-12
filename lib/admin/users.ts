@@ -24,13 +24,21 @@ export function validTokenShape(token: unknown): token is string {
   return typeof token === 'string' && /^[A-Za-z0-9_-]{43}$/.test(token);
 }
 
-export function inviteLink(token: string): string {
-  return `${SITE}/admin/davet#t=${token}`;
+/** Production links go to yoca.net; a Preview / staging deployment links to itself (its own database). */
+export function inviteBase(): string {
+  if (process.env.VERCEL_ENV === 'production') return SITE;
+  const host = process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL;
+  return host ? `https://${host}` : SITE;
 }
 
-export function inviteEmail(opts: { name: string; role: PanelRole; link: string; expiresAt: string; invitedBy?: string | null }): { subject: string; html: string } {
+export function inviteLink(token: string): string {
+  return `${inviteBase()}/admin/davet#t=${token}`;
+}
+
+export function inviteEmail(opts: { name: string; role: PanelRole; link: string; expiresAt: string; invitedBy?: string | null; test?: boolean }): { subject: string; html: string } {
   const until = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Istanbul' }).format(new Date(opts.expiresAt));
   const body =
+    (opts.test ? kicker('STAGING TEST — gerçek davet değildir', 'amber') + para('Bu e-posta Yoca test ortamından (staging) gönderildi. Bağlantı yalnız test veritabanında geçerlidir.', { muted: true }) : '') +
     kicker('Yönetim paneli daveti') +
     title(`Merhaba ${opts.name}`) +
     para(`Yoca yönetim paneline <b style="color:#ffffff;">${esc(ROLE_LABEL[opts.role])}</b> olarak davet edildin. ${esc(ROLE_HINT[opts.role])}`, { html: true }) +
@@ -39,7 +47,7 @@ export function inviteEmail(opts: { name: string; role: PanelRole; link: string;
     para(`Bağlantı tek kullanımlıktır ve ${esc(until)} (İstanbul) tarihine kadar geçerlidir. Süre dolarsa yöneticiden yeni davet iste.`, { muted: true, html: true }) +
     para('Bu daveti beklemiyorsan e-postayı yok sayabilirsin; bağlantı kullanılmazsa hesap açılmaz.', { muted: true });
   return {
-    subject: 'Yoca yönetim paneli daveti',
+    subject: `${opts.test ? 'STAGING TEST · ' : ''}Yoca yönetim paneli daveti`,
     html: emailLayout({
       preheader: 'Yoca yönetim paneline davet edildin — şifreni belirle.',
       label: 'Yönetim paneli daveti',

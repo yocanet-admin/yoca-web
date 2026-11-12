@@ -239,6 +239,14 @@ sql(`update admin_users set user_id = gen_random_uuid() where email = 'dogrudan@
 const otherId = await api((newLogin as Who).token, '/api/admin/me');
 sql(`update admin_users set user_id = '${(await (newLogin as Who).db.auth.getUser()).data.user!.id}' where email = 'dogrudan@test.local'`);
 check('binding: a session of a different Auth user with the same e-mail has no role', otherId.json.allowed === false && (await api((newLogin as Who).token, '/api/admin/me')).json.role === 'editor');
+// e-mail never verified: if someone uses Supabase's public recovery / magic-link flow for the address before
+// the first change, the role is NOT activated (the inbox holder could have chosen the "current" password)
+await api(admin.token, '/api/admin/users', { action: 'create', email: 'kurtarma@test.local', name: 'TEST Kurtarma', role: 'admin', password: TEMP });
+await fetch(`${GW}/auth/v1/recover`, { method: 'POST', headers: { apikey: ANON, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'kurtarma@test.local' }) });
+const kTemp = await as('kurtarma@test.local', TEMP);
+const kChange = await api(kTemp.token, '/api/admin/password', { current: TEMP, next: NEWPW });
+check('unverified e-mail: after a public recovery request the temporary-password account is NOT activated', kChange.status === 409 && kChange.json.code === 'email_flow_used' && sql(`select must_change_password from admin_users where email = 'kurtarma@test.local'`) === 't' && (await api(kTemp.token, '/api/admin/me')).json.allowed === false, JSON.stringify(kChange.json));
+await api(admin.token, '/api/admin/users', { action: 'access', email: 'kurtarma@test.local', enabled: false });
 // duplicates: existing panel account / pending invite / Auth user without panel account
 const dupCreate = await api(admin.token, '/api/admin/users', { action: 'create', email: 'dogrudan@test.local', name: 'X', role: 'admin', password: TEMP });
 await api(admin.token, '/api/admin/users', { action: 'invite', email: 'bekleyen@test.local', name: 'TEST Bekleyen', role: 'finance' });

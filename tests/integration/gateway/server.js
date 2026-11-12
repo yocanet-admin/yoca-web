@@ -60,7 +60,7 @@ function saveUser(email, patch) {
 }
 const findById = (id) => Object.entries(loadUsers()).find(([, u]) => u.id === id) || null;
 function userJson(email, u) {
-  return { id: u.id, aud: 'authenticated', role: 'authenticated', email, email_confirmed_at: u.confirmed ? u.created_at : null, app_metadata: { provider: 'email' }, user_metadata: u.user_metadata || {}, banned_until: u.banned ? '2126-01-01T00:00:00Z' : null, created_at: u.created_at };
+  return { id: u.id, aud: 'authenticated', role: 'authenticated', email, email_confirmed_at: u.confirmed ? u.created_at : null, app_metadata: { provider: 'email' }, user_metadata: u.user_metadata || {}, banned_until: u.banned ? '2126-01-01T00:00:00Z' : null, created_at: u.created_at, recovery_sent_at: u.recovery_sent_at ?? null };
 }
 function session(email) {
   const u = loadUsers()[email];
@@ -309,6 +309,14 @@ async function authRoute(req, res, url) {
     return send(res, 200, userJson(claims.email, u));
   }
   if (path === '/logout') return send(res, 204);
+  // Public e-mail flows (password recovery / magic link): like Supabase they mark recovery_sent_at; no mail leaves the test.
+  if ((path === '/recover' || path === '/otp') && req.method === 'POST') {
+    const body = JSON.parse((await readBody(req)) || '{}');
+    const email = String(body.email || '').toLowerCase();
+    if (loadUsers()[email]) saveUser(email, { recovery_sent_at: new Date().toISOString() });
+    fs.appendFileSync(CAPTURE_FILE, JSON.stringify({ at: new Date().toISOString(), path: `/auth${path}`, body: { email } }) + '\n');
+    return send(res, 200, {});
+  }
   // Admin API (service role only), the subset supabase-js auth.admin uses.
   if (path.startsWith('/admin/users')) {
     const claims = verify((req.headers.authorization || '').replace(/^Bearer\s+/i, ''));

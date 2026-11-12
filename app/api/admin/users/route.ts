@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { adminEmailsStillSet, bearerToken, requireAdmin } from '@/lib/cockpit/auth';
 import { getSupabaseAsUser, getSupabaseServiceRole } from '@/lib/supabase';
 import { sendEmail } from '@/lib/notify';
+import { realSendAllowed } from '@/lib/ops/settings';
 import { dbErrorCode, isPanelRole, normalizeEmail, passwordProblem, validEmail, validName, type PanelRole, type UserRow } from '@/lib/admin/roles';
 import { findAuthUserId, inviteEmail, inviteLink, newInviteToken, setAuthBan } from '@/lib/admin/users';
 
@@ -44,10 +45,12 @@ const dbFail = (e: DbError) => {
 };
 
 async function sendInvite(asUser: NonNullable<ReturnType<typeof getSupabaseAsUser>>, inviteId: string, opts: { email: string; name: string; role: PanelRole; token: string; expiresAt: string; invitedBy?: string }) {
-  const mail = inviteEmail({ name: opts.name, role: opts.role, link: inviteLink(opts.token), expiresAt: opts.expiresAt, invitedBy: opts.invitedBy });
-  const result = await sendEmail(opts.email, mail.subject, mail.html);
+  // Outside production only a test capture endpoint may receive mail (as in Operasyon); marked STAGING TEST.
+  const allowed = realSendAllowed({ VERCEL_ENV: process.env.VERCEL_ENV, NOTIFY_RESEND_ENDPOINT: process.env.NOTIFY_RESEND_ENDPOINT, NOTIFY_TELEGRAM_API: process.env.NOTIFY_TELEGRAM_API });
+  const mail = inviteEmail({ name: opts.name, role: opts.role, link: inviteLink(opts.token), expiresAt: opts.expiresAt, invitedBy: opts.invitedBy, test: process.env.VERCEL_ENV !== 'production' });
+  const result = allowed.email ? await sendEmail(opts.email, mail.subject, mail.html) : 'blocked';
   const ok = result === 'sent';
-  const error = ok ? null : result === 'skipped' ? 'E-posta gönderimi yapılandırılmamış (RESEND_API_KEY yok).' : 'E-posta servisi daveti kabul etmedi.';
+  const error = ok ? null : result === 'blocked' ? 'Bu ortamda gerçek alıcıya gönderim kapalı (test ortamı, yakalama adresi yok).' : result === 'skipped' ? 'E-posta gönderimi yapılandırılmamış (RESEND_API_KEY yok).' : 'E-posta servisi daveti kabul etmedi.';
   const { error: markError } = await asUser.rpc('users_invite_sent', { p_invite: inviteId, p_ok: ok, p_error: error });
   if (markError) console.error('[users] invite result not recorded:', markError.message);
   return { ok, error };
