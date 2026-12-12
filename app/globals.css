@@ -893,6 +893,11 @@
 .page-enter {
   animation: page-fade 0.45s cubic-bezier(0.22, 0.72, 0.32, 1) 0.14s both;
 }
+/* After the fade: no animation → no stacking context, so fixed children
+   (site header, z-100) stack against body-level overlays again. */
+.page-enter-done {
+  animation: none;
+}
 /* `backwards` only: once the rise ends the element has no transform at all. */
 .page-enter main {
   animation: page-rise 0.45s cubic-bezier(0.22, 0.72, 0.32, 1) 0.14s backwards;

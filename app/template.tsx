@@ -28,11 +28,19 @@ import '@/lib/reducedMotion';
  */
 export default function Template({ children }: { children: React.ReactNode }) {
   const [wipeDone, setWipeDone] = useState(false);
+  // While its fade runs, the wrapper is a stacking context (Chrome composites
+  // animated opacity), so the fixed site header inside it (z-100) would sit
+  // under the mobile menu panel portaled to <body> (z-90). Once the fade has
+  // ended the animation is removed, and the header competes at body level again.
+  const [entered, setEntered] = useState(false);
 
   // The wipe is removed from the DOM once its animation ends — and no later
   // than 1.2s regardless (background tabs pause animations).
   useEffect(() => {
-    const timer = window.setTimeout(() => setWipeDone(true), 1200);
+    const timer = window.setTimeout(() => {
+      setWipeDone(true);
+      setEntered(true);
+    }, 1200);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -45,7 +53,14 @@ export default function Template({ children }: { children: React.ReactNode }) {
           onAnimationEnd={() => setWipeDone(true)}
         />
       )}
-      <div className="page-enter">{children}</div>
+      <div
+        className={entered ? 'page-enter page-enter-done' : 'page-enter'}
+        onAnimationEnd={(event) => {
+          if (event.target === event.currentTarget) setEntered(true);
+        }}
+      >
+        {children}
+      </div>
     </>
   );
 }
