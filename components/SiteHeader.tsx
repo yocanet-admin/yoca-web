@@ -167,6 +167,8 @@ export default async function SiteHeader({ t, path = '/', localePaths }: SiteHea
               path={path}
               localePaths={localePaths}
               languageLabel={t.common.languageSwitcher}
+              openLabel={t.common.openMenu}
+              closeLabel={t.common.closeMenu}
             />
           </div>
         </div>

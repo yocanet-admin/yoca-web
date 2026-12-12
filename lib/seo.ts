@@ -50,16 +50,20 @@ export function buildMetadata(opts: {
   title: string;
   description: string;
   ogImagePath?: string;
+  /** Locales that actually have this page (default: all). The sitemap lists
+   *  the same set, so hreflang never points search engines at an empty page. */
+  locales?: readonly Locale[];
 }): Metadata {
   const { ctx, path, title, description } = opts;
+  const hreflangLocales = opts.locales && opts.locales.length > 0 ? opts.locales : LOCALES;
   const canonical = absoluteLocalizedUrl(ctx.host, ctx.locale, path);
   const ogImage = absoluteUrl(ctx.host, opts.ogImagePath ?? '/brand/og-default.png');
 
   const languages: Record<string, string> = {};
-  for (const locale of LOCALES) {
+  for (const locale of hreflangLocales) {
     languages[HREFLANG[locale]] = absoluteLocalizedUrl(ctx.host, locale, path);
   }
-  languages['x-default'] = absoluteLocalizedUrl(ctx.host, DEFAULT_LOCALE, path);
+  languages['x-default'] = absoluteLocalizedUrl(ctx.host, hreflangLocales.includes(DEFAULT_LOCALE) ? DEFAULT_LOCALE : hreflangLocales[0], path);
 
   return {
     metadataBase: new URL(`https://${ctx.host}`),

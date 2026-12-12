@@ -29,6 +29,11 @@ export interface InsightSummary {
 }
 
 const SUMMARY_COLS = 'id,group_id,locale,slug,title,excerpt,cover_url,cover_alt,category_key,publish_at,reading_minutes,featured,author_name';
+/** Every column the public article page may read. Internal review fields
+ *  (language_reviewed_by — an admin e-mail — and source_hash) are not granted
+ *  to the anon role (v32), so the public reader must not `select('*')`. */
+const ARTICLE_COLS =
+  'id,group_id,locale,slug,title,excerpt,body_md,cover_url,cover_alt,cover_caption,category_key,tags,author_name,author_role,status,publish_at,featured,related_service,related_product,related_insight_id,cta_type,seo_title,meta_description,canonical_override,og_title,og_description,og_image,noindex,sources,faq,reading_minutes,created_at,updated_at,source_insight_id,language_reviewed,language_reviewed_at';
 
 export const getInsightCategories = cache(async (): Promise<InsightCategoryRow[]> => {
   const supabase = getSupabase();
@@ -103,7 +108,7 @@ export async function getFeaturedInsight(locale: Locale): Promise<InsightSummary
 export async function getInsight(locale: Locale, slug: string): Promise<InsightRow | null> {
   const supabase = getSupabase();
   if (!supabase) return null;
-  const { data } = await supabase.from('insights').select('*').eq('locale', locale).eq('slug', slug).maybeSingle();
+  const { data } = await supabase.from('insights').select(ARTICLE_COLS).eq('locale', locale).eq('slug', slug).maybeSingle();
   return (data as InsightRow | null) ?? null;
 }
 

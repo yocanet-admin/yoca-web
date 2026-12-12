@@ -246,6 +246,9 @@ export interface Dict {
   common: {
     languageSwitcher: string;
     loading: string;
+    openMenu: string;
+    closeMenu: string;
+    cookies: string;
   };
   hero: {
     eyebrow: string;
@@ -635,6 +638,9 @@ const en: Dict = {
   common: {
     languageSwitcher: 'Language',
     loading: 'Loading…',
+    openMenu: 'Open menu',
+    closeMenu: 'Close menu',
+    cookies: 'Cookies',
   },
   hero: {
     eyebrow: 'Independent Creative Growth Partner',
@@ -1079,6 +1085,9 @@ const tr: Dict = {
   common: {
     languageSwitcher: 'Dil',
     loading: 'Yükleniyor…',
+    openMenu: 'Menüyü aç',
+    closeMenu: 'Menüyü kapat',
+    cookies: 'Çerezler',
   },
   hero: {
     eyebrow: 'Bağımsız Yaratıcı Büyüme Partneri',
@@ -1523,6 +1532,9 @@ const az: Dict = {
   common: {
     languageSwitcher: 'Dil',
     loading: 'Yüklənir…',
+    openMenu: 'Menyunu aç',
+    closeMenu: 'Menyunu bağla',
+    cookies: 'Kukilər',
   },
   hero: {
     eyebrow: 'Müstəqil Kreativ İnkişaf Tərəfdaşı',
@@ -1943,6 +1955,9 @@ const ar: Dict = {
   common: {
     languageSwitcher: 'اللغة',
     loading: 'جارٍ التحميل…',
+    openMenu: 'افتح القائمة',
+    closeMenu: 'أغلق القائمة',
+    cookies: 'ملفات تعريف الارتباط',
   },
   hero: {
     eyebrow: 'شريك نمو إبداعي مستقل',
