@@ -38,12 +38,29 @@ export default function MobileMenu({ items, cta, secondaryCta, locale, path, loc
   const pathname = usePathname();
   useEffect(() => setMounted(true), []);
 
-  // Lock body scroll while the panel is open.
+  // Lock body scroll while the panel is open; the page behind the dialog is
+  // made inert (keyboard and screen readers stay inside the menu) and the
+  // cookie banner steps aside (html[data-menu-open], see globals.css).
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : '';
+    const behind = Array.from(document.querySelectorAll<HTMLElement>('main, footer'));
+    if (open) {
+      document.documentElement.setAttribute('data-menu-open', '');
+      behind.forEach((el) => el.setAttribute('inert', ''));
+    }
     return () => {
       document.body.style.overflow = '';
+      document.documentElement.removeAttribute('data-menu-open');
+      behind.forEach((el) => el.removeAttribute('inert'));
     };
+  }, [open]);
+
+  // Focus moves into the panel when it opens (after the enter animation starts).
+  const panelRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const id = window.setTimeout(() => panelRef.current?.querySelector<HTMLElement>('a, button')?.focus(), 50);
+    return () => window.clearTimeout(id);
   }, [open]);
 
   // Close on navigation and on Escape (focus back on the toggle).
@@ -65,6 +82,7 @@ export default function MobileMenu({ items, cta, secondaryCta, locale, path, loc
         ref={toggleRef}
         type="button"
         aria-expanded={open}
+        aria-controls="mobile-menu"
         aria-label={open ? 'Close menu' : 'Open menu'}
         onClick={() => setOpen((value) => !value)}
         className="relative z-[120] flex h-12 w-12 flex-col items-center justify-center gap-[5px] rounded-sm border border-line bg-surface"
@@ -98,6 +116,10 @@ export default function MobileMenu({ items, cta, secondaryCta, locale, path, loc
             className="fixed inset-0 z-[90] bg-surface-deep"
           >
             <motion.nav
+              ref={panelRef}
+              id="mobile-menu"
+              role="dialog"
+              aria-modal="true"
               aria-label="Mobile"
               initial={{ y: 16, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
