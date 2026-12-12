@@ -57,6 +57,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <ScrollProgress />
         {children}
         <CookieConsent
+          label={t.common.cookies}
           text={t.cookies.text}
           acceptAll={t.cookies.acceptAll}
           essentialOnly={t.cookies.essentialOnly}

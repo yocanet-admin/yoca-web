@@ -29,9 +29,11 @@ interface MobileMenuProps {
   path: string;
   localePaths?: Partial<Record<Locale, string>>;
   languageLabel: string;
+  openLabel: string;
+  closeLabel: string;
 }
 
-export default function MobileMenu({ items, cta, secondaryCta, locale, path, localePaths, languageLabel }: MobileMenuProps) {
+export default function MobileMenu({ items, cta, secondaryCta, locale, path, localePaths, languageLabel, openLabel, closeLabel }: MobileMenuProps) {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -83,7 +85,7 @@ export default function MobileMenu({ items, cta, secondaryCta, locale, path, loc
         type="button"
         aria-expanded={open}
         aria-controls="mobile-menu"
-        aria-label={open ? 'Close menu' : 'Open menu'}
+        aria-label={open ? closeLabel : openLabel}
         onClick={() => setOpen((value) => !value)}
         className="relative z-[120] flex h-12 w-12 flex-col items-center justify-center gap-[5px] rounded-sm border border-line bg-surface"
       >

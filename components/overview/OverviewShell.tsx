@@ -461,7 +461,7 @@ function ProductsScene({ t, open, reveal, cta, base, onCta, reduced }: { t: Arra
 function GlobalScene({ locale, address, clocks, line, reduced }: { locale: Locale; address: string; clocks: Dict['clocks']; line: string; reduced: boolean }) {
   const [now, setNow] = useState<Date>(() => new Date());
   useEffect(() => { const timer = setInterval(() => setNow(new Date()), 30_000); return () => clearInterval(timer); }, []);
-  const time = (tz: string) => new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: tz }).format(now);
+  const time = (tz: string) => new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: tz }).format(now);
   const cities: Array<[string, string]> = [[clocks.baku, 'Asia/Baku'], [clocks.london, 'Europe/London'], [clocks.dubai, 'Asia/Dubai']];
   return (
     <div className="grid gap-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:items-end">

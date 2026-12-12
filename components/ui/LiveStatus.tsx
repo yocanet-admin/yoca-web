@@ -38,7 +38,7 @@ export default function LiveStatus({ locale, heading, sub, activeLabel, cityLabe
 
   /** Minutes since local midnight for a time zone (0..1440). */
   const dayFraction = (timeZone: string) => {
-    const parts = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone }).formatToParts(now);
+    const parts = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone }).formatToParts(now);
     const h = Number(parts.find((p) => p.type === 'hour')?.value ?? 0) % 24;
     const m = Number(parts.find((p) => p.type === 'minute')?.value ?? 0);
     return (h * 60 + m) / 1440;
@@ -52,7 +52,7 @@ export default function LiveStatus({ locale, heading, sub, activeLabel, cityLabe
         new Intl.DateTimeFormat(locale, {
           hour: '2-digit',
           minute: '2-digit',
-          hour12: false,
+          hourCycle: 'h23',
           timeZone: city.timeZone,
         }),
       );

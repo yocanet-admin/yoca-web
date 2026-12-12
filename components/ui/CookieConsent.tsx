@@ -13,6 +13,7 @@ import { usePathname } from 'next/navigation';
  */
 
 interface CookieConsentProps {
+  label: string;
   text: string;
   acceptAll: string;
   essentialOnly: string;
@@ -46,7 +47,7 @@ function loadAnalytics(): void {
   window.gtag('config', GA4_ID, { anonymize_ip: true });
 }
 
-export default function CookieConsent({ text, acceptAll, essentialOnly }: CookieConsentProps) {
+export default function CookieConsent({ label, text, acceptAll, essentialOnly }: CookieConsentProps) {
   const [visible, setVisible] = useState(false);
   const pathname = usePathname();
   const admin = isAdminPath(pathname);
@@ -81,7 +82,7 @@ export default function CookieConsent({ text, acceptAll, essentialOnly }: Cookie
   return (
     <div
       role="region"
-      aria-label="Cookies"
+      aria-label={label}
       data-cookie-banner=""
       className="glass fixed bottom-4 right-4 z-[150] grid w-[min(520px,calc(100vw-2rem))] gap-3.5 rounded-md p-5 shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
     >
