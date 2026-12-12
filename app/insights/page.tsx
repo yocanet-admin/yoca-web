@@ -10,16 +10,18 @@ import { newsletterCopy } from '@/lib/newsletter/copy';
 import { getDict } from '@/lib/i18n';
 import { getContent } from '@/lib/content';
 import { buildMetadata, breadcrumbSchema, getRequestContext, jsonLdString } from '@/lib/seo';
-import { categoryName, getFeaturedInsight, getInsightCategories, hasPublishedInsights, INSIGHTS_PAGE_SIZE, listInsights } from '@/lib/insights';
+import { categoryName, getFeaturedInsight, getInsightCategories, getAllPublishedInsights, INSIGHTS_PAGE_SIZE, listInsights } from '@/lib/insights';
 
 /** Yoca — Insights journal: featured essay + latest index, lightweight category filter. */
 
 export async function generateMetadata(): Promise<Metadata> {
   const ctx = getRequestContext();
   const t = getDict(ctx.locale);
-  const meta = buildMetadata({ ctx, path: '/insights', title: t.insights.metaTitle, description: t.insights.metaDescription });
+  // hreflang only for locales with at least one published post (same rule as the sitemap).
+  const liveLocales = Array.from(new Set((await getAllPublishedInsights()).map((row) => row.locale)));
+  const meta = buildMetadata({ ctx, path: '/insights', title: t.insights.metaTitle, description: t.insights.metaDescription, locales: liveLocales });
   // An empty section stays reachable but is not offered to search engines.
-  return (await hasPublishedInsights(ctx.locale)) ? meta : { ...meta, robots: { index: false, follow: true } };
+  return liveLocales.includes(ctx.locale) ? meta : { ...meta, robots: { index: false, follow: true } };
 }
 
 interface PageProps {
