@@ -858,6 +858,55 @@
   }
 }
 
+/* ── Page transition (app/template.tsx) ─────────────────────
+   CSS-driven so the server HTML is readable before JS runs and the content
+   wrapper never carries a transform (a transformed ancestor would become the
+   containing block of the fixed site header). */
+@keyframes page-wipe {
+  from {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+  to {
+    clip-path: polygon(100% 0, 116% 0, 108% 100%, 100% 100%);
+  }
+}
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes page-rise {
+  from {
+    transform: translateY(14px);
+  }
+  to {
+    transform: none;
+  }
+}
+.page-wipe {
+  animation: page-wipe 0.48s cubic-bezier(0.22, 0.72, 0.32, 1) both;
+  will-change: clip-path;
+}
+.page-enter {
+  animation: page-fade 0.45s cubic-bezier(0.22, 0.72, 0.32, 1) 0.14s both;
+}
+/* `backwards` only: once the rise ends the element has no transform at all. */
+.page-enter main {
+  animation: page-rise 0.45s cubic-bezier(0.22, 0.72, 0.32, 1) 0.14s backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-wipe {
+    display: none;
+  }
+  .page-enter,
+  .page-enter main {
+    animation: none;
+  }
+}
+
 /* ── Overview presentation (/overview) ─────────────────────── */
 .ov-root {
   scroll-snap-type: y proximity;
