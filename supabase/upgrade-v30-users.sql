@@ -141,9 +141,12 @@ grant execute on function public.can_content() to anon, authenticated, service_r
 create or replace function public.admin_users_keep_admin() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  -- an EFFECTIVE admin (active, no pending password change) stops being one
+  -- an EFFECTIVE admin (active, no pending password change) stops being one;
+  -- re-binding the row to another auth user or another e-mail counts too,
+  -- because panel_role() matches on both.
   if old.role = 'admin' and old.status = 'active' and not old.must_change_password
-     and (tg_op = 'DELETE' or new.role <> 'admin' or new.status <> 'active' or new.must_change_password) then
+     and (tg_op = 'DELETE' or new.role <> 'admin' or new.status <> 'active' or new.must_change_password
+          or new.email <> old.email or new.user_id is distinct from old.user_id) then
     perform pg_advisory_xact_lock(hashtext('public.admin_users:last_admin'));
     if not exists (select 1 from public.admin_users
                     where role = 'admin' and status = 'active' and not must_change_password and email <> old.email) then
@@ -495,10 +498,13 @@ create policy "admin update team photos" on storage.objects for update to authen
 drop policy if exists "admin delete team photos" on storage.objects;
 create policy "admin delete team photos" on storage.objects for delete to authenticated using (bucket_id = 'team-photos' and public.can_content());
 
--- Self-check: every existing user is active and keeps their role; at least one active admin.
+-- Self-check: every pre-v30 (legacy) user is still active; at least one active admin.
+-- Accounts the panel disabled later (users_set_access) are expected to be
+-- inactive, so they do not block a re-run.
 do $$
 begin
-  if exists (select 1 from public.admin_users where status <> 'active' and invited_at is null) then
+  if exists (select 1 from public.admin_users
+              where status <> 'active' and created_via = 'legacy' and disabled_at is null and invited_at is null) then
     raise exception 'v30 kontrolü: mevcut bir kullanıcı etkin değil.';
   end if;
   if not exists (select 1 from public.admin_users where role = 'admin' and status = 'active') then
