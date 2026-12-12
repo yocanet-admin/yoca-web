@@ -5,6 +5,7 @@ import type { AddressInfo } from 'node:net';
 import { runSiteChecks } from '../lib/cockpit/siteRunner';
 import type { SiteRunRow } from '../lib/cockpit/siteStatus';
 
+process.env.YOCA_MONITOR_ALLOW_PRIVATE = '1'; // the monitor refuses private targets otherwise
 // TEST ONLY: local stub servers on 127.0.0.1 — no request leaves the machine; messages go to a fake sender.
 function fakeDb(options: { current?: Record<string, string>; failWrites?: string } = {}) {
   const writes: Array<{ table: string; values: Record<string, unknown>; id: string }> = [];

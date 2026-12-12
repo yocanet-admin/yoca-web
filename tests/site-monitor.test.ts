@@ -109,3 +109,19 @@ test('signature: reported once, only when the site answered', () => {
   assert.equal(siteTransition(row(), { state: 'unknown', checkedAt: at, signature: false }).unsigned, false);
   assert.equal(siteTransition(row({ signature_alerted: true }), { state: 'up', checkedAt: at, signature: true }).patch.signature_alerted, false);
 });
+
+test('monitor: private, loopback, link-local and non-standard targets are refused before any request', async () => {
+  const { assertPublicTarget } = await import('../lib/cockpit/monitor');
+  const prev = process.env.YOCA_MONITOR_ALLOW_PRIVATE;
+  delete process.env.YOCA_MONITOR_ALLOW_PRIVATE;
+  try {
+    for (const bad of ['http://127.0.0.1/', 'http://10.1.2.3/', 'http://169.254.169.254/latest/meta-data', 'http://localhost/', 'http://[::1]/', 'http://192.168.1.1/']) {
+      await assert.rejects(assertPublicTarget(new URL(bad)), /private_host/, bad);
+    }
+    await assert.rejects(assertPublicTarget(new URL('http://example.com:8080/')), /unsupported_port/);
+    await assert.rejects(assertPublicTarget(new URL('ftp://example.com/')), /unsupported_scheme/);
+    await assert.rejects(assertPublicTarget(new URL('http://user:pw@example.com/')), /credentials_in_url/);
+  } finally {
+    if (prev !== undefined) process.env.YOCA_MONITOR_ALLOW_PRIVATE = prev;
+  }
+});

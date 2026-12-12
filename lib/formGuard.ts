@@ -30,8 +30,18 @@ function memoryLimited(key: string): boolean {
   return false;
 }
 
+/**
+ * Client IP for rate-limit keys. Vercel sets x-vercel-forwarded-for / x-real-ip
+ * itself (clients cannot spoof them); x-forwarded-for is only a fallback and
+ * then the LAST entry is used, which is the hop the trusted proxy appended.
+ */
 export function clientIp(headers: Headers): string {
-  return headers.get('x-forwarded-for')?.split(',')[0]?.trim() || headers.get('x-real-ip') || 'unknown';
+  const vercel = headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim();
+  if (vercel) return vercel;
+  const real = headers.get('x-real-ip')?.trim();
+  if (real) return real;
+  const forwarded = headers.get('x-forwarded-for')?.split(',').map((s) => s.trim()).filter(Boolean) ?? [];
+  return forwarded[forwarded.length - 1] || 'unknown';
 }
 
 /** True when this IP has used up its submissions for this form in the current window. */

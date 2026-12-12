@@ -37,8 +37,9 @@ export async function POST(request: NextRequest) {
   if (!asUser || !service || !url || !anon) return fail(503, 'not_configured', 'Sunucu yapılandırması eksik.');
 
   // 10 attempts / 15 min per account (shared counter, v13)
-  const { data: allowed } = await service.rpc('hit_rate_limit', { p_key: createHash('sha256').update(`pwchange:${user.id}`).digest('hex'), p_window_seconds: 900, p_max: 10 });
-  if (allowed === false) return fail(429, 'rate_limited', 'Çok fazla deneme. Biraz sonra tekrar deneyin.');
+  const { data: allowed, error: limitError } = await service.rpc('hit_rate_limit', { p_key: createHash('sha256').update(`pwchange:${user.id}`).digest('hex'), p_window_seconds: 900, p_max: 10 });
+  if (limitError) return fail(503, 'not_configured', 'Sunucu yapılandırması eksik.'); // fail closed, like formGuard
+  if (allowed !== true) return fail(429, 'rate_limited', 'Çok fazla deneme. Biraz sonra tekrar deneyin.');
 
   const { data: state } = await asUser.rpc('account_state');
   const own = ((state ?? []) as Array<{ status: string; must_change_password: boolean }>)[0];

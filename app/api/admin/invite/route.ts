@@ -33,8 +33,9 @@ export async function POST(request: NextRequest) {
   const service = getSupabaseServiceRole();
   if (!service) return NextResponse.json({ ok: false, error: 'Sunucu yapılandırması eksik.' }, { status: 503 });
   // Shared counter (v13 hit_rate_limit): 30 attempts / 15 min per IP. The token itself is 256 bits.
-  const { data: allowed } = await service.rpc('hit_rate_limit', { p_key: createHash('sha256').update(`invite:${clientIp(request.headers)}`).digest('hex'), p_window_seconds: 900, p_max: 30 });
-  if (allowed === false) return NextResponse.json({ ok: false, error: 'Çok fazla deneme. Biraz sonra tekrar deneyin.' }, { status: 429 });
+  const { data: allowed, error: limitError } = await service.rpc('hit_rate_limit', { p_key: createHash('sha256').update(`invite:${clientIp(request.headers)}`).digest('hex'), p_window_seconds: 900, p_max: 30 });
+  if (limitError) return NextResponse.json({ ok: false, error: 'Sunucu yapılandırması eksik.' }, { status: 503 }); // fail closed, like formGuard
+  if (allowed !== true) return NextResponse.json({ ok: false, error: 'Çok fazla deneme. Biraz sonra tekrar deneyin.' }, { status: 429 });
   const body = (await request.json().catch(() => ({}))) as { token?: unknown; password?: unknown };
   if (!validTokenShape(body.token)) return NextResponse.json({ ok: true, state: 'invalid', message: STATE_TEXT.invalid });
   const hash = hashInviteToken(body.token);
