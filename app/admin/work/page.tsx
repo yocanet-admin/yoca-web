@@ -515,7 +515,7 @@ export default function AdminWork() {
             />
           </label>
           <label className="admin-label sm:col-span-2 lg:col-span-4">
-            Canlı proje linki (opsiyonel — vaka sayfasında "Canlı Görüntüle" butonu)
+            Canlı proje linki (opsiyonel — vaka sayfasında &ldquo;Canlı Görüntüle&rdquo; butonu)
             <input
               value={editing.live_url ?? ''}
               onChange={(event) => change({ ...editing, live_url: event.target.value })}

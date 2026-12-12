@@ -15,7 +15,10 @@ export default function Honeypot({ id, value, onChange }: HoneypotProps) {
   return (
     <div
       aria-hidden="true"
-      style={{ position: 'absolute', left: '-10000px', top: 'auto', width: 1, height: 1, overflow: 'hidden' }}
+      // Visually hidden without an off-screen offset: in RTL pages (Arabic) a
+      // left:-10000px box extends the scrollable area and the page could be
+      // scrolled ~10 000 px sideways.
+      style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', clipPath: 'inset(50%)', whiteSpace: 'nowrap' }}
     >
       <label htmlFor={id}>Homepage</label>
       <input

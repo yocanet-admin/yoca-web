@@ -130,6 +130,14 @@ export async function middleware(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = rest;
 
+    // /{locale}/admin and /{locale}/api are not routes: without this they would
+    // be rewritten to the flat admin/API routes (serving the panel with the public
+    // cookie banner and analytics, and giving every API a second address).
+    if (/^\/(admin|api|media)(\/|$)/.test(rest)) {
+      url.pathname = NOT_FOUND_PATH;
+      return NextResponse.rewrite(url);
+    }
+
     const slug = insightSlugFromPath(rest);
     if (slug && !request.nextUrl.searchParams.has('preview')) {
       const exists = await insightExists(segment, slug);

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
-import { getSupabaseAdmin } from '@/lib/supabase';
+import { getSupabaseServiceRole } from '@/lib/supabase';
 import { CHECKUP_WEIGHTS, getDict } from '@/lib/i18n';
 import { notifyCheckup } from '@/lib/notify';
 import { getFormCopy } from '@/lib/siteSettings';
@@ -103,7 +103,7 @@ export async function POST(request: NextRequest) {
   const finalScore = maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;
 
   // ── Persist ──────────────────────────────────────────────────
-  const supabase = getSupabaseAdmin();
+  const supabase = getSupabaseServiceRole(); // never the anon key: visitor rows are written by the server only
   if (!supabase) {
     return NextResponse.json({ ok: false, error: dict.checkup.errorGeneric }, { status: 503 });
   }

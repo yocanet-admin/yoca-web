@@ -1,8 +1,8 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { motion, type MotionProps } from 'framer-motion';
 import { usePrefersReducedMotion } from '@/lib/reducedMotion';
-import { EASE_YOCA } from '@/lib/motion';
+import { EASE_YOCA, drawTo } from '@/lib/motion';
 
 /**
  * Yoca — per-product motifs (client): each product speaks its own visual
@@ -56,8 +56,8 @@ export default function ProductMotif({ productKey }: { productKey: string }) {
           stroke="rgba(5,5,5,0.2)"
           strokeWidth="1.5"
           fill="none"
-          initial={reduced ? false : { pathLength: 0 }}
-          whileInView={{ pathLength: 1 }}
+          initial={(reduced ? false : drawTo(0)) as MotionProps['initial']}
+          whileInView={drawTo(1)}
           viewport={{ once: true }}
           transition={{ duration: 1, ease: EASE_YOCA }}
         />

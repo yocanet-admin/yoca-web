@@ -21,5 +21,8 @@ export function chooseLocale(event: MouseEvent<HTMLAnchorElement>, locale: strin
   // new tab / window / download: leave the plain link to the browser
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
-  window.location.assign(`${href}${window.location.search}${window.location.hash}`);
+  // A target that already names its fragment (overview scenes) keeps it; otherwise the current one is carried over.
+  const [base, fragment] = href.split('#', 2);
+  const hash = fragment !== undefined ? `#${fragment}` : window.location.hash;
+  window.location.assign(`${base}${window.location.search}${hash}`);
 }

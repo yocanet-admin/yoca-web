@@ -1,4 +1,5 @@
 import { promises as dns } from 'node:dns';
+import { isPrivateAddress } from '@/lib/ai/sourceText';
 import tls from 'node:tls';
 import type { SiteProblem } from '@/lib/cockpit/issues';
 
@@ -163,6 +164,9 @@ export function classifyFetchError(error: unknown): Failure {
   if (code === 'EHOSTUNREACH' || code === 'ENETUNREACH') return { state: 'unknown', problem: 'check_incomplete', reason: 'Sunucuya ağ üzerinden ulaşılamadı' };
   if (code && /TLS|SSL|EPROTO/.test(code)) return { state: 'unknown', problem: 'check_incomplete', reason: `TLS bağlantısı kurulamadı (${code})` };
   const message = (error as { message?: string } | null)?.message?.slice(0, 140);
+  if (message === 'private_host') return { state: 'unknown', problem: 'check_incomplete', reason: 'Adres özel/yerel bir ağa işaret ediyor; kontrol edilmez' };
+  if (message === 'unsupported_port' || message === 'unsupported_scheme' || message === 'credentials_in_url') return { state: 'unknown', problem: 'check_incomplete', reason: 'Adres yalnız http(s) ve standart port olabilir' };
+  if (message === 'too_many_redirects') return { state: 'down', problem: 'http_error', reason: 'Çok fazla yönlendirme' };
   return { state: 'unknown', problem: 'check_incomplete', reason: code ? `Bağlantı hatası (${code})` : message || 'Kontrol tamamlanamadı' };
 }
 
@@ -196,19 +200,50 @@ export function classifyHttpStatus(status: number): Failure | null {
   return { state: 'down', problem: 'http_error', reason: `HTTP ${status}` };
 }
 
+/**
+ * Site checks run from the server with an admin-supplied URL. The host of the
+ * URL and of every redirect hop must resolve to a public address, so a
+ * (compromised) admin account cannot point the monitor at internal services
+ * (10.x, 169.254.169.254, localhost…). Tests set YOCA_MONITOR_ALLOW_PRIVATE=1
+ * for their 127.0.0.1 stub servers; the override is ignored in production.
+ */
+export async function assertPublicTarget(url: URL): Promise<void> {
+  if (process.env.YOCA_MONITOR_ALLOW_PRIVATE === '1' && process.env.NODE_ENV !== 'production') return;
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') throw new Error('unsupported_scheme');
+  if (url.port && url.port !== '80' && url.port !== '443') throw new Error('unsupported_port');
+  if (url.username || url.password) throw new Error('credentials_in_url');
+  const host = url.hostname.replace(/^\[|\]$/g, '');
+  if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || host.endsWith('.internal')) throw new Error('private_host');
+  const addrs = await dns.lookup(host, { all: true });
+  if (addrs.length === 0 || addrs.some((a) => isPrivateAddress(a.address))) throw new Error('private_host');
+}
+
+const MAX_HOPS = 5;
+
 async function fetchPage(url: string): Promise<{ status: number; ms: number; finalUrl: string; html: string }> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 10_000);
   const started = Date.now();
   try {
-    const response = await fetch(url, {
-      signal: controller.signal,
-      redirect: 'follow',
-      cache: 'no-store',
-      headers: { 'User-Agent': 'YocaCockpitMonitor/1.0 (+https://yoca.net)' },
-    });
-    const html = (await response.text()).slice(0, 600_000);
-    return { status: response.status, ms: Date.now() - started, finalUrl: response.url, html };
+    let current = new URL(url);
+    for (let hop = 0; ; hop++) {
+      await assertPublicTarget(current);
+      const response = await fetch(current, {
+        signal: controller.signal,
+        redirect: 'manual',
+        cache: 'no-store',
+        headers: { 'User-Agent': 'YocaCockpitMonitor/1.0 (+https://yoca.net)' },
+      });
+      const location = response.headers.get('location');
+      if (response.status >= 300 && response.status < 400 && location) {
+        await response.body?.cancel().catch(() => undefined);
+        if (hop >= MAX_HOPS) throw new Error('too_many_redirects');
+        current = new URL(location, current);
+        continue;
+      }
+      const html = (await response.text()).slice(0, 600_000);
+      return { status: response.status, ms: Date.now() - started, finalUrl: current.toString(), html };
+    }
   } finally {
     clearTimeout(timer);
   }

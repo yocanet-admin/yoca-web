@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion';
 import { usePrefersReducedMotion } from '@/lib/reducedMotion';
-import { EASE_YOCA } from '@/lib/motion';
+import { EASE_YOCA, drawTo } from '@/lib/motion';
 
 /**
  * Yoca — the one diagram behind the three systems.
@@ -48,7 +48,7 @@ export default function SystemsDiagram({ active, labels }: SystemsDiagramProps) 
           stroke="rgba(5,5,5,0.22)"
           strokeWidth="1.5"
           initial={false}
-          animate={{ pathLength: level >= 1 ? 1 : 0 }}
+          animate={drawTo(level >= 1 ? 1 : 0)}
           transition={{ duration: 0.9, ease: EASE_YOCA }}
         />
         <rect x="420" y="180" width="20" height="20" fill={INK} />
@@ -89,7 +89,7 @@ export default function SystemsDiagram({ active, labels }: SystemsDiagramProps) 
           );
         })}
         <line x1="40" y1="372" x2="480" y2="372" stroke={FAINT} strokeWidth="1" />
-        <motion.line x1="40" y1="372" x2="480" y2="372" stroke="#40C401" strokeWidth="1.5" initial={false} animate={{ pathLength: level / 2 }} transition={{ duration: 0.8, ease: EASE_YOCA }} />
+        <motion.line x1="40" y1="372" x2="480" y2="372" stroke="#40C401" strokeWidth="1.5" initial={false} animate={drawTo(level / 2)} transition={{ duration: 0.8, ease: EASE_YOCA }} />
       </g>
     </svg>
   );

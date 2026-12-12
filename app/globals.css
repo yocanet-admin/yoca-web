@@ -889,3 +889,9 @@
   line-height: 1.35;
   letter-spacing: 0;
 }
+
+/* The open mobile menu is a modal dialog: the cookie banner (z-150) would sit
+   on top of its bottom actions, so it steps aside until the menu closes. */
+html[data-menu-open] [data-cookie-banner] {
+  display: none;
+}

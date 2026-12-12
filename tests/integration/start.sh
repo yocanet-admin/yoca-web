@@ -7,7 +7,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(cd "$HERE/../.." && pwd)"
 APP_DIR=${APP_DIR:-$ROOT}
 [ -f "$HERE/.env.itest" ] || node "$HERE/make-env.mjs" >/dev/null
-pkill -f "tests/integration/gateway/server.js" 2>/dev/null || true
+pkill -f "node gateway/server.js" 2>/dev/null || true; pkill -f "tests/integration/gateway/server.js" 2>/dev/null || true
 pkill -f "next start -p 3190" 2>/dev/null || true; pkill -f "next-server" 2>/dev/null || true; sleep 1
 (cd "$HERE" && nohup node gateway/server.js > "${ITEST_STATE:-/var/tmp/yoca-itest-gw}.log" 2>&1 &)
 FAKETIME_LIB=${FAKETIME_LIB:-$(ls /usr/lib/*/faketime/libfaketimeMT.so.1 /usr/local/lib/faketime/libfaketimeMT.so.1 /opt/homebrew/lib/faketime/libfaketimeMT.1.dylib 2>/dev/null | head -1 || true)}
