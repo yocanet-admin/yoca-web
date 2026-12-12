@@ -1,3 +1,4 @@
+import type { TargetAndTransition } from 'framer-motion';
 /**
  * Yoca — global motion system (single source of truth).
  *
@@ -53,6 +54,13 @@ export const lineDraw = (delay = 0) => ({
   delay,
   ease: EASE_YOCA,
 });
+
+/**
+ * SVG `pathLength` target. framer-motion 11's TypeScript types do not list
+ * `pathLength` as an animatable value even though the runtime supports it
+ * (the cast keeps `next build` green on a fresh install; no runtime change).
+ */
+export const drawTo = (pathLength: number) => ({ pathLength }) as unknown as TargetAndTransition;
 
 /** Structured alias of the same tokens (fast / normal / editorial vocabulary). */
 export const MOTION = {
