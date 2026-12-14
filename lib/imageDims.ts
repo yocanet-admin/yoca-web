@@ -1,13 +1,15 @@
 import { unstable_cache } from 'next/cache';
+import { getSupabaseServiceRole } from '@/lib/supabase';
+import { MEDIA_PREFIX, parseMediaFile } from '@/lib/insightMedia';
 
 /**
  * Yoca — intrinsic size of remote images referenced from article markdown.
  *
  * Markdown images carry no dimensions, so the browser cannot reserve space and
- * the page jumps while they load (layout shift). We read the size from the
- * file header (first 64 KB, Range request) once per URL and cache it for a day.
- * Only images on our own Supabase storage host are probed; anything else is
- * left as-is.
+ * the page jumps while they load (layout shift). Article media (/media/insights/…)
+ * has its size stored in insight_images at upload time; anything on our own
+ * Supabase storage host is probed from the file header (first 64 KB, Range
+ * request) once per URL and cached for a day. Other URLs are left as-is.
  */
 
 export type ImageDims = { width: number; height: number };
@@ -89,20 +91,45 @@ async function probe(url: string): Promise<ImageDims | null> {
 
 const cachedProbe = unstable_cache(probe, ['image-dims-v1'], { revalidate: 86400 });
 
+/** Stored sizes for article media paths, keyed by the markdown URL. */
+async function mediaDims(urls: string[]): Promise<Record<string, ImageDims>> {
+  const byId = new Map<string, string>();
+  for (const url of urls) {
+    if (!url.startsWith(MEDIA_PREFIX)) continue;
+    const parsed = parseMediaFile(url.slice(MEDIA_PREFIX.length));
+    if (parsed) byId.set(parsed.id, url);
+  }
+  if (byId.size === 0) return {};
+  const service = getSupabaseServiceRole();
+  if (!service) return {};
+  const { data } = await service
+    .from('insight_images')
+    .select('id, width, height')
+    .in('id', Array.from(byId.keys()));
+  const out: Record<string, ImageDims> = {};
+  for (const row of (data ?? []) as Array<{ id: string; width: number | null; height: number | null }>) {
+    const url = byId.get(row.id);
+    if (url && row.width && row.height) out[url] = { width: row.width, height: row.height };
+  }
+  return out;
+}
+
 /** Dimensions for every markdown image in `md` that we could read; misses are omitted. */
 export async function markdownImageDims(md: string): Promise<Record<string, ImageDims>> {
   const urls: string[] = [];
   const re = /!\[[^\]]*\]\(([^)\s]+)\)/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(md)) !== null) {
-    if (isProbeableImage(m[1]) && !urls.includes(m[1])) urls.push(m[1]);
+    if (!urls.includes(m[1])) urls.push(m[1]);
   }
-  const out: Record<string, ImageDims> = {};
-  await Promise.all(
-    urls.map(async (url) => {
-      const dims = await cachedProbe(url);
-      if (dims) out[url] = dims;
-    }),
-  );
+  if (urls.length === 0) return {};
+  const [stored, probed] = await Promise.all([
+    mediaDims(urls).catch(() => ({}) as Record<string, ImageDims>),
+    Promise.all(
+      urls.filter(isProbeableImage).map(async (url) => [url, await cachedProbe(url)] as const),
+    ),
+  ]);
+  const out: Record<string, ImageDims> = { ...stored };
+  for (const [url, dims] of probed) if (dims && !out[url]) out[url] = dims;
   return out;
 }
