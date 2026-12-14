@@ -50,6 +50,9 @@
   .intro-slab {
     position: relative;
     isolation: isolate;
+    /* The ::after module bleeds 6px past the edge by design; clip it here so the
+       page never gains horizontal scroll (iOS ignores body overflow-x). */
+    overflow-x: clip;
   }
   .intro-slab::before,
   .intro-slab::after {

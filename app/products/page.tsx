@@ -62,7 +62,7 @@ export default async function ProductsPage() {
             <a
               key={product.key}
               href={`#${product.key}`}
-              className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.12em] text-subtle transition-colors hover:text-yoca-lime"
+              className="-my-1.5 flex items-center gap-2 py-1.5 text-[12px] font-bold uppercase tracking-[0.12em] text-subtle transition-colors hover:text-yoca-lime"
             >
               <span aria-hidden="true" className="slant block h-2 w-2.5 bg-yoca-green" />
               <span lang="en">{product.name}</span>
@@ -110,7 +110,7 @@ export default async function ProductsPage() {
                       {getProductMedia(product.key) ? (
                         <ProductMedia media={getProductMedia(product.key)!} name={product.name} />
                       ) : (
-                        <div aria-hidden="true" className="[&_svg]:h-16 [&_svg]:w-auto">
+                        <div aria-hidden="true" className="[&_svg]:h-16 [&_svg]:w-auto [&_svg]:max-w-full">
                           <ProductMotif productKey={product.key} />
                         </div>
                       )}
