@@ -55,6 +55,13 @@ export default function OverviewShell({ locale, base, address, t }: ShellProps) 
   const rootRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
+  // The open menu is a modal layer: the cookie banner steps aside meanwhile
+  // (html[data-menu-open], see globals.css), as for the site's mobile menu.
+  useEffect(() => {
+    if (!menuOpen) return;
+    document.documentElement.setAttribute('data-menu-open', '');
+    return () => document.documentElement.removeAttribute('data-menu-open');
+  }, [menuOpen]);
   const seen = useRef<Set<number>>(new Set());
   const ov = t.overview;
   const isRtl = locale === 'ar';
@@ -85,7 +92,11 @@ export default function OverviewShell({ locale, base, address, t }: ShellProps) 
           window.history.replaceState(null, '', `#${SCENES[index]}`);
         }
       },
-      { root, threshold: 0.55 },
+      // The active scene is the one crossing the viewport's centre line. A visibility
+      // threshold (previously 55 %) never fired for scenes taller than ~2× the
+      // viewport (landscape phones, short windows), so the counter, the rail and
+      // the menu's current item stayed on 01 and the hash never updated.
+      { root, rootMargin: '-50% 0px -50% 0px', threshold: 0 },
     );
     root.querySelectorAll('[data-scene]').forEach((el) => io.observe(el));
     // Deep link (#services) on load
@@ -131,7 +142,7 @@ export default function OverviewShell({ locale, base, address, t }: ShellProps) 
           <img src="/brand/yoca-logo-primary.svg" alt="Yoca" width={96} height={26} className="h-6 w-auto" />
         </Link>
         <div className="flex items-center gap-3">
-          <p className="text-[12px] font-extrabold tabular-nums tracking-[0.12em] text-muted">
+          <p className="whitespace-nowrap text-[12px] font-extrabold tabular-nums tracking-[0.12em] text-muted">
             <span className="sr-only" aria-live="polite">{ov.sceneOf.replace('{n}', String(active + 1)).replace('{total}', String(total))}</span>
             <span aria-hidden="true">{pad(active + 1)} <span className="text-subtle">/ {pad(total)}</span></span>
           </p>
@@ -156,7 +167,7 @@ export default function OverviewShell({ locale, base, address, t }: ShellProps) 
       {/* Menu overlay */}
       <AnimatePresence>
         {menuOpen && (
-          <motion.nav id="ov-menu" aria-label={ov.title} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} className="fixed inset-0 z-[55] grid content-center bg-surface-deep/95 px-6 backdrop-blur-sm">
+          <motion.nav id="ov-menu" aria-label={ov.title} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} className="fixed inset-0 z-[55] grid overflow-y-auto overscroll-contain bg-surface-deep/95 px-6 pb-10 pt-24 backdrop-blur-sm [align-content:safe_center]">
             <ol className="mx-auto grid w-full max-w-[720px] gap-1">
               {SCENES.map((id, i) => (
                 <li key={id}>
