@@ -54,6 +54,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             __html: jsonLdString(professionalServiceSchema(ctx.host, ctx.locale)),
           }}
         />
+        <a href="#main" className="skip-link">
+          {t.common.skipToContent}
+        </a>
         <ScrollProgress />
         {children}
         <CookieConsent

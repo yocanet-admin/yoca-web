@@ -96,7 +96,7 @@ async function workExists(request: NextRequest, locale: AppLocale, slug: string)
   const url = new URL('/api/work-visibility', request.url);
   url.search = new URLSearchParams({ locale, slug }).toString();
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 1500);
+  const timer = setTimeout(() => controller.abort(), 3000);
   try {
     const res = await fetch(url, { headers: protectionHeaders(request), redirect: 'manual', signal: controller.signal, cache: 'no-store' });
     if (!res.ok) return null;

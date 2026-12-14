@@ -125,7 +125,16 @@ export function markdownHeadings(md: string): Array<{ level: 2 | 3; text: string
     .map((b) => ({ level: b.type === 'h2' ? 2 : 3, text: b.text }));
 }
 
-export function Markdown({ md, className }: { md: string; className?: string }) {
+export function Markdown({
+  md,
+  className,
+  imageDims,
+}: {
+  md: string;
+  className?: string;
+  /** Intrinsic sizes by URL (lib/imageDims) so the browser reserves space before images load. */
+  imageDims?: Record<string, { width: number; height: number }>;
+}) {
   const blocks = parseMarkdown(md);
   return (
     <div className={className}>
@@ -142,7 +151,14 @@ export function Markdown({ md, className }: { md: string; className?: string }) 
             return (
               <figure key={key}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={block.src} alt={block.alt} loading="lazy" />
+                <img
+                  src={block.src}
+                  alt={block.alt}
+                  loading="lazy"
+                  decoding="async"
+                  width={imageDims?.[block.src]?.width}
+                  height={imageDims?.[block.src]?.height}
+                />
                 {block.caption && <figcaption>{block.caption}</figcaption>}
               </figure>
             );

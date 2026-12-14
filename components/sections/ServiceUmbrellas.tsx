@@ -41,12 +41,21 @@ const TAB_ORDER: TabKey[] = ['problem', 'deliverables', 'stack', 'changes'];
 
 export default function ServiceUmbrellas({ t, serviceNames, base }: ServiceUmbrellasProps) {
   const [activeTabs, setActiveTabs] = useState<Record<string, TabKey>>({});
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const tabRefs = useRef<Record<string, Array<HTMLButtonElement | null>>>({});
 
   const tabFor = (groupKey: string): TabKey => activeTabs[groupKey] ?? 'problem';
 
-  const setTab = (groupKey: string, tab: TabKey) =>
+  const setTab = (groupKey: string, tab: TabKey) => {
     setActiveTabs((prev) => ({ ...prev, [groupKey]: tab }));
+    setCollapsed((prev) => (prev[groupKey] ? { ...prev, [groupKey]: false } : prev));
+  };
+
+  /** Mobile accordion only: tapping the open item folds it (the "×" affordance). */
+  const toggleAccordion = (groupKey: string, tab: TabKey) => {
+    if (tabFor(groupKey) === tab) setCollapsed((prev) => ({ ...prev, [groupKey]: !prev[groupKey] }));
+    else setTab(groupKey, tab);
+  };
 
   /** Arrow-key navigation inside a tablist (RTL-aware via document.dir). */
   const onTablistKeyDown = (groupKey: string, index: number) => (event: React.KeyboardEvent) => {
@@ -189,14 +198,14 @@ export default function ServiceUmbrellas({ t, serviceNames, base }: ServiceUmbre
               {/* ── Mobile: accordion (<md) — same content, always in DOM ── */}
               <div className="grid gap-2 md:hidden">
                 {TAB_ORDER.map((tab) => {
-                  const open = active === tab;
+                  const open = active === tab && !collapsed[group.key];
                   return (
                     <div key={tab} className="rounded-sm border border-line">
                       <button
                         type="button"
                         aria-expanded={open}
                         aria-controls={`acc-${group.key}-${tab}`}
-                        onClick={() => setTab(group.key, tab)}
+                        onClick={() => toggleAccordion(group.key, tab)}
                         className={`flex min-h-[48px] w-full items-center justify-between gap-3 px-4 py-3 text-start text-[14px] font-bold transition-colors ${
                           open ? 'text-yoca-lime' : 'text-soft'
                         }`}

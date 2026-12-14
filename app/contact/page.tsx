@@ -79,7 +79,7 @@ export default async function ContactPage({ searchParams }: { searchParams?: { p
                 href="https://instagram.com/thisisyoca"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[15px] font-semibold text-muted transition-colors hover:text-white"
+                className="-my-1 py-1 text-[15px] font-semibold text-muted transition-colors hover:text-white"
               >
                 @thisisyoca
               </a>

@@ -1,8 +1,16 @@
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import { getDict } from '@/lib/i18n';
 import { getRequestContext } from '@/lib/seo';
 
 /** Yoca — branded 404 page (locale-aware via the request host). */
+
+export function generateMetadata(): Metadata {
+  const ctx = getRequestContext();
+  const t = getDict(ctx.locale);
+  // Tab title says what happened instead of repeating the home page title.
+  return { title: `404 — ${t.notFound.heading}`, robots: { index: false, follow: false } };
+}
 
 export default function NotFound() {
   const ctx = getRequestContext();

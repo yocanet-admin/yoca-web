@@ -247,6 +247,8 @@ export interface Dict {
     languageSwitcher: string;
     loading: string;
     openMenu: string;
+    /** Keyboard-only link that jumps past the header to the page content. */
+    skipToContent: string;
     closeMenu: string;
     cookies: string;
   };
@@ -316,6 +318,8 @@ export interface Dict {
     /** Neutral fallback; the live text comes from lib/responseCopy.ts. */
     success: string;
     errorRequired: string;
+    /** Fewer than the minimum number of answered questions (mirrors the API rule). */
+    errorAnswers: string;
     errorEmail: string;
     errorGeneric: string;
     questions: CheckupQuestion[];
@@ -639,6 +643,7 @@ const en: Dict = {
     languageSwitcher: 'Language',
     loading: 'Loading…',
     openMenu: 'Open menu',
+    skipToContent: 'Skip to content',
     closeMenu: 'Close menu',
     cookies: 'Cookies',
   },
@@ -746,6 +751,7 @@ const en: Dict = {
     phone: 'Phone Number',
     success: 'Your answers have arrived. We will prepare your assessment and send it to your e-mail address.',
     errorRequired: 'Please fill in the required fields.',
+    errorAnswers: 'Please answer at least 5 questions so we can score your check-up.',
     errorEmail: 'Please enter a valid email address.',
     errorGeneric: 'Something went wrong. Please try again or email us directly.',
     questions: [
@@ -1086,6 +1092,7 @@ const tr: Dict = {
     languageSwitcher: 'Dil',
     loading: 'Yükleniyor…',
     openMenu: 'Menüyü aç',
+    skipToContent: 'İçeriğe atla',
     closeMenu: 'Menüyü kapat',
     cookies: 'Çerezler',
   },
@@ -1193,6 +1200,7 @@ const tr: Dict = {
     phone: 'Telefon Numarası',
     success: 'Yanıtlarınız ulaştı. Değerlendirmenizi hazırlayıp e-posta adresinize göndereceğiz.',
     errorRequired: 'Lütfen zorunlu alanları doldurun.',
+    errorAnswers: 'Check-up’ı puanlayabilmemiz için lütfen en az 5 soruyu yanıtlayın.',
     errorEmail: 'Lütfen geçerli bir e-posta adresi girin.',
     errorGeneric: 'Bir sorun oluştu. Lütfen tekrar deneyin veya doğrudan e-posta gönderin.',
     questions: [
@@ -1533,6 +1541,7 @@ const az: Dict = {
     languageSwitcher: 'Dil',
     loading: 'Yüklənir…',
     openMenu: 'Menyunu aç',
+    skipToContent: 'Məzmuna keç',
     closeMenu: 'Menyunu bağla',
     cookies: 'Kukilər',
   },
@@ -1640,6 +1649,7 @@ const az: Dict = {
     phone: 'Telefon Nömrəsi',
     success: 'Cavablarınız çatdı. Qiymətləndirmənizi hazırlayıb e-poçt ünvanınıza göndərəcəyik.',
     errorRequired: 'Zəhmət olmasa, vacib xanaları doldurun.',
+    errorAnswers: 'Check-up’ı qiymətləndirə bilməyimiz üçün ən azı 5 suala cavab verin.',
     errorEmail: 'Zəhmət olmasa, düzgün e-poçt ünvanı daxil edin.',
     errorGeneric: 'Xəta baş verdi. Yenidən cəhd edin və ya birbaşa e-poçt göndərin.',
     questions: [
@@ -1956,6 +1966,7 @@ const ar: Dict = {
     languageSwitcher: 'اللغة',
     loading: 'جارٍ التحميل…',
     openMenu: 'افتح القائمة',
+    skipToContent: 'الانتقال إلى المحتوى',
     closeMenu: 'أغلق القائمة',
     cookies: 'ملفات تعريف الارتباط',
   },
@@ -2087,6 +2098,7 @@ const ar: Dict = {
     phone: 'رقم الهاتف',
     success: 'وصلت إجاباتك. سنُعدّ تقييمك ونرسله إلى بريدك الإلكتروني.',
     errorRequired: 'يرجى تعبئة الحقول المطلوبة.',
+    errorAnswers: 'يرجى الإجابة عن 5 أسئلة على الأقل حتى نتمكن من تقييم الفحص.',
     errorEmail: 'يرجى إدخال بريد إلكتروني صحيح.',
     errorGeneric: 'حدث خطأ ما. حاول مرة أخرى أو راسلنا مباشرة عبر البريد الإلكتروني.',
     questions: [

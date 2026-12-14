@@ -47,9 +47,35 @@
   }
   /* Page-intro signature: the stacked lime/green modules from the mark,
      sitting at the top-end corner of every inner-page intro. */
+  /* Keyboard users: first Tab stop jumps past the header to <main id="main">.
+     Visually hidden until focused. */
+  .skip-link {
+    position: fixed;
+    inset-inline-start: 16px;
+    top: 16px;
+    z-index: 130;
+    padding: 10px 14px;
+    border-radius: 2px;
+    background: #a2ff00;
+    color: #000;
+    font-size: 14px;
+    font-weight: 700;
+    transform: translateY(-200%);
+    opacity: 0;
+  }
+  .skip-link:focus-visible {
+    transform: none;
+    opacity: 1;
+    outline: 2px solid #000;
+    outline-offset: 2px;
+  }
+
   .intro-slab {
     position: relative;
     isolation: isolate;
+    /* The ::after module bleeds 6px past the edge by design; clip it here so the
+       page never gains horizontal scroll (iOS ignores body overflow-x). */
+    overflow-x: clip;
   }
   .intro-slab::before,
   .intro-slab::after {

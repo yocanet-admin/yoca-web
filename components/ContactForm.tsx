@@ -50,6 +50,7 @@ export default function ContactForm({
   }, []);
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState('');
+  const [invalid, setInvalid] = useState<Array<'name' | 'email' | 'message'>>([]);
   const [successMessage, setSuccessMessage] = useState('');
 
   const toggleSystem = (system: string) => {
@@ -63,13 +64,27 @@ export default function ContactForm({
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     setError('');
+    setInvalid([]);
 
-    if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
-      setError(errorRequired);
+    // Validation feedback has to be where the user is looking: mark the fields,
+    // move focus (and the viewport) to the first one, and keep the alert next to
+    // the submit button rather than at the top of a long form.
+    const fail = (message: string, fields: Array<'name' | 'email' | 'message'>) => {
+      setError(message);
+      setInvalid(fields);
+      const first = document.getElementById(`cf-${fields[0]}`);
+      if (first) {
+        first.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        (first as HTMLElement).focus({ preventScroll: true });
+      }
+    };
+    const missing = (['name', 'email', 'message'] as const).filter((key) => !form[key].trim());
+    if (missing.length > 0) {
+      fail(errorRequired, missing);
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      setError(errorEmail);
+      fail(errorEmail, ['email']);
       return;
     }
 
@@ -144,20 +159,20 @@ export default function ContactForm({
     );
   }
 
+  // Inline note under the field that received focus after a failed submit.
+  const fieldNote = (key: 'name' | 'email' | 'message') =>
+    error && invalid[0] === key ? (
+      <p id={`cf-${key}-error`} className="text-[12px] font-semibold text-red-400">
+        {error}
+      </p>
+    ) : null;
+
   const inputClass =
     'min-h-12 w-full rounded-sm border border-line bg-surface-secondary px-3.5 text-[15px] text-white transition-colors focus:border-yoca-lime focus:outline-none';
 
   return (
     <form id="contact-form" onSubmit={submit} noValidate className="relative grid scroll-mt-28 gap-5">
       <Honeypot id="cf-homepage" value={honeypot} onChange={setHoneypot} />
-      {error && (
-        <div
-          role="alert"
-          className="rounded-sm border border-red-500 bg-red-500/10 px-4 py-3 text-[14px] font-semibold text-red-400"
-        >
-          {error}
-        </div>
-      )}
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="grid gap-2">
           <label htmlFor="cf-name" className="text-[13px] font-bold text-soft">
@@ -166,12 +181,15 @@ export default function ContactForm({
           <input
             id="cf-name"
             required
+            aria-invalid={invalid.includes('name') || undefined}
+            aria-describedby={error && invalid[0] === 'name' ? 'cf-name-error' : undefined}
             maxLength={190}
             autoComplete="name"
             value={form.name}
             onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-            className={inputClass}
+            className={`${inputClass} ${invalid.includes('name') ? 'border-red-500' : ''}`}
           />
+          {fieldNote('name')}
         </div>
         <div className="grid gap-2">
           <label htmlFor="cf-email" className="text-[13px] font-bold text-soft">
@@ -181,12 +199,15 @@ export default function ContactForm({
             id="cf-email"
             type="email"
             required
+            aria-invalid={invalid.includes('email') || undefined}
+            aria-describedby={error && invalid[0] === 'email' ? 'cf-email-error' : undefined}
             maxLength={190}
             autoComplete="email"
             value={form.email}
             onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-            className={inputClass}
+            className={`${inputClass} ${invalid.includes('email') ? 'border-red-500' : ''}`}
           />
+          {fieldNote('email')}
         </div>
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
@@ -313,12 +334,15 @@ export default function ContactForm({
         <textarea
           id="cf-message"
           required
+          aria-invalid={invalid.includes('message') || undefined}
+          aria-describedby={error && invalid[0] === 'message' ? 'cf-message-error' : undefined}
           rows={6}
           maxLength={5000}
           value={form.message}
           onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
-          className={`${inputClass} min-h-[140px] resize-y py-3`}
+          className={`${inputClass} min-h-[140px] resize-y py-3 ${invalid.includes('message') ? 'border-red-500' : ''}`}
         />
+        {fieldNote('message')}
       </div>
       <p className="text-[13px] leading-relaxed text-muted">
         {legal.formNoticeBefore}
@@ -327,6 +351,14 @@ export default function ContactForm({
         </a>
         {legal.formNoticeAfter}
       </p>
+      {error && invalid.length === 0 && (
+        <div
+          role="alert"
+          className="rounded-sm border border-red-500 bg-red-500/10 px-4 py-3 text-[14px] font-semibold text-red-400"
+        >
+          {error}
+        </div>
+      )}
       <div>
         <button
           type="submit"

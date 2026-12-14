@@ -14,10 +14,25 @@ export default function HeaderShell({ children }: { children: ReactNode }) {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
+    // Hysteresis: switch to the compact surface past 56px and back only under
+    // 8px, so a scroll position hovering around one threshold cannot toggle the
+    // header (and its 10px height change) back and forth — that read as a
+    // flickering menu on desktop trackpads. Reads are batched to one per frame.
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const y = window.scrollY;
+      setScrolled((prev) => (y > 56 ? true : y < 8 ? false : prev));
+    };
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
   }, []);
 
   return (

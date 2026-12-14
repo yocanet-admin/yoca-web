@@ -64,7 +64,7 @@ export default function PageIntro({
             {crumbs.map((crumb, index) => (
               <span key={crumb.label + index} className="flex gap-2.5">
                 {crumb.href ? (
-                  <Link href={crumb.href} className="transition-colors hover:text-yoca-lime">
+                  <Link href={crumb.href} className="-my-1 py-1 transition-colors hover:text-yoca-lime">
                     {crumb.label}
                   </Link>
                 ) : (
