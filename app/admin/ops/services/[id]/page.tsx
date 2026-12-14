@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { LabeledDate } from '@/components/admin/DateField';
-import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode, use } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import ServiceForm, { EMAIL_RE, PAY_TONE, RENEW_TONE, StatusBadges, looksSecret } from '@/components/admin/ops/ServiceForm';
 import { Badge, DateOr, Documents, Empty, EntityLink, Flash, PageHead, Unknown, field, fmtDate, fmtDateTime, label as labelCls, small, ScrollArea } from '@/components/admin/ops/ui';
@@ -1045,7 +1045,8 @@ function ServiceDetailInner({ id }: { id: string }) {
   );
 }
 
-export default function ServiceDetailPage({ params }: { params: { id: string } }) {
+export default function ServiceDetailPage(props: { params: Promise<{ id: string }> }) {
+  const params = use(props.params);
   return (
     <Suspense fallback={<p className="text-[14px] text-muted">Yükleniyor…</p>}>
       <ServiceDetailInner id={params.id} />

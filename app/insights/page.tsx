@@ -15,7 +15,7 @@ import { categoryName, getFeaturedInsight, getInsightCategories, getAllPublished
 /** Yoca — Insights journal: featured essay + latest index, lightweight category filter. */
 
 export async function generateMetadata(): Promise<Metadata> {
-  const ctx = getRequestContext();
+  const ctx = await getRequestContext();
   const t = getDict(ctx.locale);
   // hreflang only for locales with at least one published post (same rule as the sitemap).
   const liveLocales = Array.from(new Set((await getAllPublishedInsights()).map((row) => row.locale)));
@@ -25,11 +25,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 interface PageProps {
-  searchParams: { category?: string; page?: string };
+  searchParams: Promise<{ category?: string; page?: string }>;
 }
 
-export default async function InsightsPage({ searchParams }: PageProps) {
-  const ctx = getRequestContext();
+export default async function InsightsPage(props: PageProps) {
+  const searchParams = await props.searchParams;
+  const ctx = await getRequestContext();
   const t = await getContent(ctx.locale);
   const base = ctx.base;
   const page = Math.max(1, parseInt(searchParams.page ?? '1', 10) || 1);

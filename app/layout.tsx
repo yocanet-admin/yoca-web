@@ -21,8 +21,8 @@ const manrope = Manrope({
   variable: '--font-manrope',
 });
 
-export function generateMetadata(): Metadata {
-  const ctx = getRequestContext();
+export async function generateMetadata(): Promise<Metadata> {
+  const ctx = await getRequestContext();
   const t = getDict(ctx.locale);
   const meta = buildMetadata({
     ctx,
@@ -37,7 +37,7 @@ export function generateMetadata(): Metadata {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const ctx = getRequestContext();
+  const ctx = await getRequestContext();
   const t = await getContent(ctx.locale);
 
   return (

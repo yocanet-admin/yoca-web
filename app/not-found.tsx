@@ -5,15 +5,15 @@ import { getRequestContext } from '@/lib/seo';
 
 /** Yoca — branded 404 page (locale-aware via the request host). */
 
-export function generateMetadata(): Metadata {
-  const ctx = getRequestContext();
+export async function generateMetadata(): Promise<Metadata> {
+  const ctx = await getRequestContext();
   const t = getDict(ctx.locale);
   // Tab title says what happened instead of repeating the home page title.
   return { title: `404 — ${t.notFound.heading}`, robots: { index: false, follow: false } };
 }
 
-export default function NotFound() {
-  const ctx = getRequestContext();
+export default async function NotFound() {
+  const ctx = await getRequestContext();
   const t = getDict(ctx.locale);
 
   return (

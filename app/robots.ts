@@ -4,8 +4,8 @@ import { absoluteUrl, canonicalHostFor } from '@/lib/domains';
 
 /** Yoca — host-aware robots.txt (each domain points at its own sitemap). */
 
-export default function robots(): MetadataRoute.Robots {
-  const host = canonicalHostFor(headers().get('host'));
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const host = canonicalHostFor((await headers()).get('host'));
 
   return {
     rules: [

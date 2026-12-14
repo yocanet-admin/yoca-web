@@ -17,8 +17,8 @@ import { buildMetadata, breadcrumbSchema, getRequestContext, jsonLdString } from
 import { brandText } from '@/components/ui/BrandText';
 import { getAboutIntro } from '@/lib/siteSettings';
 
-export function generateMetadata(): Metadata {
-  const ctx = getRequestContext();
+export async function generateMetadata(): Promise<Metadata> {
+  const ctx = await getRequestContext();
   const t = getDict(ctx.locale);
   return buildMetadata({
     ctx,
@@ -46,7 +46,7 @@ const STACK = [
 ];
 
 export default async function AboutPage() {
-  const ctx = getRequestContext();
+  const ctx = await getRequestContext();
   const t = await getContent(ctx.locale);
   const base = ctx.base;
   const a = t.about;

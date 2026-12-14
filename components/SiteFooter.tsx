@@ -26,7 +26,7 @@ interface SiteFooterProps {
 }
 
 export default async function SiteFooter({ t }: SiteFooterProps) {
-  const ctx = getRequestContext();
+  const ctx = await getRequestContext();
   const base = ctx.base;
   const withBase = (url: string) => (url === '/' ? base : `${base}${url}`);
 

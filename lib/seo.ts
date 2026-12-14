@@ -21,8 +21,8 @@ export interface RequestSeoContext {
 }
 
 /** Read the locale/host that the middleware attached to the request. */
-export function getRequestContext(): RequestSeoContext {
-  const h = headers();
+export async function getRequestContext(): Promise<RequestSeoContext> {
+  const h = await headers();
   const locale = (h.get('x-yoca-locale') as Locale) || DEFAULT_LOCALE;
   const host = canonicalHostFor(h.get('x-yoca-host') ?? h.get('host'));
   const base = h.get('x-yoca-base') ?? `/${locale}`;

@@ -23,15 +23,16 @@ import { SERVICE_PAGES } from '@/lib/servicePages';
 const SERVICES = SERVICE_PAGES;
 
 interface PageProps {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 function resolve(slug: string) {
   return SERVICES.find((entry) => entry.slug === slug) ?? null;
 }
 
-export function generateMetadata({ params }: PageProps): Metadata {
-  const ctx = getRequestContext();
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
+  const params = await props.params;
+  const ctx = await getRequestContext();
   const t = getDict(ctx.locale);
   const entry = resolve(params.slug);
   if (!entry) {
@@ -52,8 +53,9 @@ export function generateMetadata({ params }: PageProps): Metadata {
   });
 }
 
-export default async function ServiceDetailPage({ params }: PageProps) {
-  const ctx = getRequestContext();
+export default async function ServiceDetailPage(props: PageProps) {
+  const params = await props.params;
+  const ctx = await getRequestContext();
   const t = await getContent(ctx.locale);
   const base = ctx.base;
   const entry = resolve(params.slug);

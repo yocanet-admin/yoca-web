@@ -54,7 +54,7 @@ function localizedTitle(url: string, fallback: string, t: Dict): string {
 const NON_NAV_URLS = new Set(['/', '/checkup', '/contact']);
 
 export default async function SiteHeader({ t, path = '/', localePaths }: SiteHeaderProps) {
-  const ctx = getRequestContext();
+  const ctx = await getRequestContext();
   const base = ctx.base;
   const withBase = (url: string) => (url === '/' ? base : `${base}${url}`);
 
