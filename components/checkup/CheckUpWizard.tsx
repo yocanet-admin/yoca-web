@@ -120,6 +120,12 @@ export default function CheckUpWizard({ locale, t, legal, privacyHref, receiptNo
       setErrorMessage(t.errorEmail);
       return;
     }
+    // Same rule as the API: a score needs at least 5 answered questions. Say so
+    // here instead of letting the server reply with a generic "required fields".
+    if (Object.keys(answers).length < 5) {
+      setErrorMessage(t.errorAnswers);
+      return;
+    }
 
     setStatus('submitting');
     const payload: CheckupPayload = {
@@ -297,6 +303,7 @@ export default function CheckUpWizard({ locale, t, legal, privacyHref, receiptNo
       {errorMessage && (
         <div
           role="alert"
+          ref={(node) => node?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })}
           className="mb-6 rounded-sm border border-red-500 bg-red-500/10 px-4 py-3 text-[14px] font-semibold text-red-400"
         >
           {errorMessage}

@@ -97,7 +97,6 @@ export default function LanguageMenu({ current, path, localePaths, ariaLabel }: 
                       href={localizePath(locale, localePaths?.[locale] ?? path)}
                       hrefLang={HREFLANG[locale]}
                       lang={locale}
-                      dir={locale === 'ar' ? 'rtl' : 'ltr'}
                       aria-current={isActive ? 'true' : undefined}
                       onClick={(event) => {
                         setOpen(false);
@@ -108,7 +107,10 @@ export default function LanguageMenu({ current, path, localePaths, ariaLabel }: 
                         isActive ? 'bg-yoca-lime text-black' : 'text-soft hover:bg-surface-elevated hover:text-white'
                       }`}
                     >
-                      <span>{NATIVE[locale].name}</span>
+                      {/* dir on the label only: the row keeps the menu's own direction so
+                          name/code columns line up for every language (the Arabic row was
+                          mirrored in LTR menus, and the others in the Arabic menu). */}
+                      <span dir={locale === 'ar' ? 'rtl' : 'ltr'}>{NATIVE[locale].name}</span>
                       <span className={`text-[11px] font-bold tracking-[0.1em] ${isActive ? 'text-black/70' : 'text-subtle'}`}>
                         {NATIVE[locale].code}
                       </span>

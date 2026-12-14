@@ -7,6 +7,7 @@ import SiteFooter from '@/components/SiteFooter';
 import PageIntro from '@/components/ui/PageIntro';
 import InsightCard from '@/components/insights/InsightCard';
 import { Markdown } from '@/lib/markdown';
+import { markdownImageDims } from '@/lib/imageDims';
 import { getDict } from '@/lib/i18n';
 import { getContent } from '@/lib/content';
 import { SERVICE_SLUGS } from '@/lib/serviceSlugs';
@@ -94,10 +95,11 @@ export default async function InsightPage({ params, searchParams }: PageProps) {
   const { article, preview } = await load(ctx.locale, params.slug, searchParams);
   if (!article) notFound();
 
-  const [categories, related, alternates] = await Promise.all([
+  const [categories, related, alternates, imageDims] = await Promise.all([
     getInsightCategories(),
     preview ? Promise.resolve([]) : getRelatedInsights(article),
     preview ? Promise.resolve([]) : getInsightAlternates(article.group_id),
+    markdownImageDims(article.body_md),
   ]);
   // Language menu: the same article in each language, or that language's Insights index.
   const localePaths = insightLocalePaths(alternates, { locale: ctx.locale, slug: article.slug });
@@ -190,7 +192,7 @@ export default async function InsightPage({ params, searchParams }: PageProps) {
 
         <article className="relative z-[7] py-12 lg:py-20">
           <div className="container-y">
-            <Markdown md={article.body_md} className="prose-yoca mx-auto" />
+            <Markdown md={article.body_md} className="prose-yoca mx-auto" imageDims={imageDims} />
 
             {article.faq && article.faq.length > 0 && (
               <section className="prose-yoca mx-auto mt-14 border-t border-line pt-10" aria-label={t.insights.faq}>
