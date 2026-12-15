@@ -64,10 +64,12 @@ async function serve(file: string, head: boolean) {
   return new NextResponse(Buffer.from(await dl.data.arrayBuffer()), { status: 200, headers });
 }
 
-export async function GET(_request: NextRequest, { params }: { params: { file: string } }) {
+export async function GET(_request: NextRequest, props: { params: Promise<{ file: string }> }) {
+  const params = await props.params;
   return serve(params.file, false);
 }
 
-export async function HEAD(_request: NextRequest, { params }: { params: { file: string } }) {
+export async function HEAD(_request: NextRequest, props: { params: Promise<{ file: string }> }) {
+  const params = await props.params;
   return serve(params.file, true);
 }

@@ -21,7 +21,7 @@ import { noticeIsFinal } from '@/lib/companyInfo';
  */
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const host = canonicalHostFor(headers().get('host'));
+  const host = canonicalHostFor((await headers()).get('host'));
   const lastModified = new Date();
   const slugs = await getAllSlugs();
 

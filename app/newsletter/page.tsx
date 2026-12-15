@@ -20,13 +20,13 @@ import { isTokenShape } from '@/lib/newsletter/core';
 
 export const dynamic = 'force-dynamic';
 
-export function generateMetadata(): Metadata {
-  const ctx = getRequestContext();
+export async function generateMetadata(): Promise<Metadata> {
+  const ctx = await getRequestContext();
   return { title: newsletterCopy(ctx.locale).page.metaTitle, robots: { index: false, follow: false } };
 }
 
 interface PageProps {
-  searchParams: { s?: string; u?: string };
+  searchParams: Promise<{ s?: string; u?: string }>;
 }
 
 async function subscriberByKey(token: string): Promise<{ locale: string; status: string } | null> {
@@ -36,8 +36,9 @@ async function subscriberByKey(token: string): Promise<{ locale: string; status:
   return (data as { locale: string; status: string } | null) ?? null;
 }
 
-export default async function NewsletterPage({ searchParams }: PageProps) {
-  const ctx = getRequestContext();
+export default async function NewsletterPage(props: PageProps) {
+  const searchParams = await props.searchParams;
+  const ctx = await getRequestContext();
   const t = await getContent(ctx.locale);
   const all = newsletterCopy(ctx.locale);
   const copy = all.page;

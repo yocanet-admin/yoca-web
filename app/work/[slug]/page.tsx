@@ -24,11 +24,12 @@ import {
 } from '@/lib/seo';
 
 interface PageProps {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const ctx = getRequestContext();
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
+  const params = await props.params;
+  const ctx = await getRequestContext();
   const t = getDict(ctx.locale);
   const study = await getCaseStudy(ctx.locale, params.slug);
   if (!study) {
@@ -48,8 +49,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   });
 }
 
-export default async function CaseStudyPage({ params }: PageProps) {
-  const ctx = getRequestContext();
+export default async function CaseStudyPage(props: PageProps) {
+  const params = await props.params;
+  const ctx = await getRequestContext();
   const t = await getContent(ctx.locale);
   const base = ctx.base;
   const study = await getCaseStudy(ctx.locale, params.slug);

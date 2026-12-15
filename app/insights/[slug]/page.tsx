@@ -35,11 +35,11 @@ import { categoryOgImage } from '@/lib/visuals';
  */
 
 interface PageProps {
-  params: { slug: string };
-  searchParams: { preview?: string; token?: string };
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ preview?: string; token?: string }>;
 }
 
-async function load(locale: InsightRow['locale'], slug: string, sp: PageProps['searchParams']): Promise<{ article: InsightRow | null; preview: boolean }> {
+async function load(locale: InsightRow['locale'], slug: string, sp: Awaited<PageProps['searchParams']>): Promise<{ article: InsightRow | null; preview: boolean }> {
   if (sp.preview && previewOk(sp.token)) {
     const draft = await getInsightForPreview(sp.preview);
     if (draft && draft.slug === slug) return { article: draft, preview: true };
@@ -47,8 +47,10 @@ async function load(locale: InsightRow['locale'], slug: string, sp: PageProps['s
   return { article: await getInsight(locale, slug), preview: false };
 }
 
-export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
-  const ctx = getRequestContext();
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
+  const ctx = await getRequestContext();
   const t = getDict(ctx.locale);
   const { article, preview } = await load(ctx.locale, params.slug, searchParams);
   if (!article) return { title: t.insights.metaTitle, robots: { index: false } };
@@ -88,8 +90,10 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
   };
 }
 
-export default async function InsightPage({ params, searchParams }: PageProps) {
-  const ctx = getRequestContext();
+export default async function InsightPage(props: PageProps) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
+  const ctx = await getRequestContext();
   const t = await getContent(ctx.locale);
   const base = ctx.base;
   const { article, preview } = await load(ctx.locale, params.slug, searchParams);

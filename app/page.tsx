@@ -17,8 +17,8 @@ import { getContent } from '@/lib/content';
 import { getFormCopy } from '@/lib/siteSettings';
 import { buildMetadata, getRequestContext, jsonLdString, breadcrumbSchema } from '@/lib/seo';
 
-export function generateMetadata(): Metadata {
-  const ctx = getRequestContext();
+export async function generateMetadata(): Promise<Metadata> {
+  const ctx = await getRequestContext();
   const t = getDict(ctx.locale);
   return buildMetadata({
     ctx,
@@ -29,7 +29,7 @@ export function generateMetadata(): Metadata {
 }
 
 export default async function HomePage() {
-  const ctx = getRequestContext();
+  const ctx = await getRequestContext();
   const t = await getContent(ctx.locale);
   const copy = await getFormCopy(ctx.locale);
   const base = ctx.base;

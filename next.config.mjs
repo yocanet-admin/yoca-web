@@ -4,14 +4,20 @@ const isDev = process.env.NODE_ENV !== 'production';
 const isPreview = process.env.VERCEL_ENV === 'preview';
 
 /** Only this project's Supabase host is allowed as a remote origin (images, API, realtime). */
-const supabaseHost = (() => {
+const supabaseUrl = (() => {
   try {
-    return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').host;
+    return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? '');
   } catch {
-    return '';
+    return null;
   }
 })();
-const supabaseOrigins = supabaseHost ? `https://${supabaseHost} wss://${supabaseHost}` : '';
+const supabaseHost = supabaseUrl?.host ?? '';
+// Production is always https; the local integration stack (tests/integration) is a
+// plain-http gateway, so the scheme follows the configured URL instead of being forced.
+const supabaseSecure = supabaseUrl?.protocol !== 'http:';
+const supabaseOrigins = supabaseHost
+  ? `${supabaseSecure ? 'https' : 'http'}://${supabaseHost} ${supabaseSecure ? 'wss' : 'ws'}://${supabaseHost}`
+  : '';
 
 /**
  * Content-Security-Policy (phase 1).
@@ -49,16 +55,15 @@ const cspHeaderName = process.env.CSP_REPORT_ONLY === '1' ? 'Content-Security-Po
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  experimental: {
-    // Next 14: loads instrumentation.ts (GlitchTip server SDK).
-    instrumentationHook: true,
-    // Document PDFs read the embedded fonts and the original logo SVG from disk.
-    outputFileTracingIncludes: {
+  // Local test stacks reach `next dev` through 127.0.0.1 as well as localhost.
+  allowedDevOrigins: ['127.0.0.1'],
+  // instrumentation.ts (GlitchTip server SDK) is loaded by default since Next 15.
+  // Document PDFs read the embedded fonts and the original logo SVG from disk.
+  outputFileTracingIncludes: {
       // pdfkit loads its built-in font metrics (Helvetica, used as the initial
       // font of every PDF) through package "imports" at runtime; the file tracer
       // does not see them, so they are listed here.
       '/api/admin/documents/**': ['./lib/documents/fonts/**', './public/brand/*.svg', './node_modules/pdfkit/js/standard-fonts/**', './node_modules/pdfkit/js/data/**'],
-    },
   },
   images: {
     formats: ['image/avif', 'image/webp'],
@@ -66,7 +71,7 @@ const nextConfig = {
       // Only this project's Supabase Storage public buckets (team photos, media);
       // a wildcard would let anyone route foreign images through the optimizer.
       ...(supabaseHost
-        ? [{ protocol: 'https', hostname: supabaseHost, pathname: '/storage/v1/object/public/**' }]
+        ? [{ protocol: supabaseSecure ? 'https' : 'http', hostname: supabaseUrl.hostname, ...(supabaseUrl.port ? { port: supabaseUrl.port } : {}), pathname: '/storage/v1/object/public/**' }]
         : []),
     ],
   },

@@ -6,7 +6,8 @@ import InsightWorkspace from '@/components/admin/insights/InsightWorkspace';
  * 'new' → a new article (single editor; after the first save it opens as a workspace).
  * <id>  → the article of that row, all languages in tabs (InsightWorkspace).
  */
-export default function AdminInsightEditorPage({ params }: { params: { id: string } }) {
-  if (params.id === 'new') return <InsightEditor id="new" />;
-  return <InsightWorkspace id={params.id} />;
+export default async function AdminInsightEditorPage(props: { params: Promise<{ id: string }> }) {
+ const params = await props.params;
+ if (params.id === 'new') return <InsightEditor id="new" />;
+ return <InsightWorkspace id={params.id} />;
 }

@@ -12,14 +12,14 @@ import { buildMetadata, breadcrumbSchema, getRequestContext, jsonLdString } from
  * footer: reduced presentation chrome with an exit back to the full site.
  */
 
-export function generateMetadata(): Metadata {
-  const ctx = getRequestContext();
+export async function generateMetadata(): Promise<Metadata> {
+  const ctx = await getRequestContext();
   const t = getDict(ctx.locale);
   return buildMetadata({ ctx, path: '/overview', title: t.overview.metaTitle, description: t.overview.metaDescription });
 }
 
 export default async function OverviewPage() {
-  const ctx = getRequestContext();
+  const ctx = await getRequestContext();
   const t = await getContent(ctx.locale);
   const base = ctx.base;
 

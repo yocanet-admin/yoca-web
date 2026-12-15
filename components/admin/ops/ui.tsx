@@ -99,7 +99,7 @@ export function Empty({ text, action }: { text: string; action?: ReactNode }) {
  * column as data-label, so `.admin-table-cards` can show "Column: value" rows
  * under 768px. Runs after every render (rows change with filters); cheap.
  */
-export function useCellLabels(ref: RefObject<HTMLTableElement>) {
+export function useCellLabels(ref: RefObject<HTMLTableElement | null>) {
   useLayoutEffect(() => {
     const table = ref.current;
     if (!table) return;

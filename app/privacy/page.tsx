@@ -45,7 +45,7 @@ const NOTE: Record<string, string> = {
 };
 
 export async function generateMetadata(): Promise<Metadata> {
-  const ctx = getRequestContext();
+  const ctx = await getRequestContext();
   const t = getDict(ctx.locale);
   const [company, flag] = await Promise.all([getCompanyInfo(), getKvkkPublish()]);
   const draft = !noticeIsFinal(company, flag);
@@ -80,7 +80,7 @@ function Section({ n, title, children }: { n: number; title: string; children: R
 }
 
 export default async function PrivacyPage() {
-  const ctx = getRequestContext();
+  const ctx = await getRequestContext();
   const t = await getContent(ctx.locale);
   const [c, flag] = await Promise.all([getCompanyInfo(), getKvkkPublish()]);
   const missing = missingForNotice(c);

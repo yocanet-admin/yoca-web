@@ -13,8 +13,8 @@ import { getContent } from '@/lib/content';
 import { buildMetadata, breadcrumbSchema, getRequestContext, jsonLdString } from '@/lib/seo';
 import { brandText } from '@/components/ui/BrandText';
 
-export function generateMetadata(): Metadata {
-  const ctx = getRequestContext();
+export async function generateMetadata(): Promise<Metadata> {
+  const ctx = await getRequestContext();
   const t = getDict(ctx.locale);
   return buildMetadata({
     ctx,
@@ -25,7 +25,7 @@ export function generateMetadata(): Metadata {
 }
 
 export default async function ProductsPage() {
-  const ctx = getRequestContext();
+  const ctx = await getRequestContext();
   const t = await getContent(ctx.locale);
   const base = ctx.base;
   const p = t.products;
