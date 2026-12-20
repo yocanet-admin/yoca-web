@@ -11,7 +11,7 @@ import { addCollection, cancelReceivable, correctReceivableAmount, loadIncome, u
 import { buildIncomeItems, incomeStateText } from '@/lib/fin/income';
 import { FIN_STATE_TONE, METHOD_LABEL } from '@/lib/fin/model';
 import { dueText, istanbulDay } from '@/lib/ops/model';
-import { formatAmount, minorToDb, parseAmount } from '@/lib/ops/money';
+import { amountToInput, formatAmount, minorToDb, parseAmount } from '@/lib/ops/money';
 
 /**
  * Yoca Finans — one manual receivable: expected amount vs. real collections.
@@ -102,7 +102,7 @@ export default function ReceivablePage() {
               }}>Düzeltmeyi kaydet</button>
               <button type="button" className={small} onClick={() => setFixing(false)}>Vazgeç</button>
             </div>
-          ) : <button type="button" className={`${small} justify-self-start`} onClick={() => { setFixing(true); setFixAmount(rec.amount ? rec.amount.replace('.', ',') : ''); setFixWhy(''); }}>Tutarı düzelt</button>}
+          ) : <button type="button" className={`${small} justify-self-start`} onClick={() => { setFixing(true); setFixAmount(amountToInput(rec.amount)); setFixWhy(''); }}>Tutarı düzelt</button>}
         </section>
       )}
 

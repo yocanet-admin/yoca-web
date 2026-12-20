@@ -6,7 +6,7 @@ import { field, label } from '@/components/admin/ops/ui';
 import type { ExpenseInput } from '@/lib/fin/data';
 import { CATEGORIES, CATEGORY_LABEL, METHODS, METHOD_LABEL, RECURRENCES, RECURRENCE_LABEL, RECURRING_HINT, defaultFirstDue, type Category, type Expense, type FinParty, type Recurrence } from '@/lib/fin/model';
 import { istanbulDay } from '@/lib/ops/model';
-import { CURRENCIES, minorToDb, parseAmount } from '@/lib/ops/money';
+import { CURRENCIES, amountToInput, minorToDb, parseAmount } from '@/lib/ops/money';
 
 /**
  * Gider tanımı formu (yeni / düzenle). For a recurring expense the schedule
@@ -28,7 +28,6 @@ interface Props {
   onCancel?: () => void;
 }
 
-const amountText = (v: string | null) => (v ? v.replace('.', ',') : '');
 
 export function ExpenseForm({ initial: edit, prefill, parties, opsProviders, locked = false, busy = false, onSubmit, onCancel }: Props) {
   const today = istanbulDay();
@@ -40,7 +39,7 @@ export function ExpenseForm({ initial: edit, prefill, parties, opsProviders, loc
   const [recurrence, setRecurrence] = useState<Recurrence>(initial?.recurrence ?? 'monthly');
   const [firstDue, setFirstDue] = useState(initial?.first_due_on ?? (prefill ? '' : defaultFirstDue(today, 1)));
   const [endsOn, setEndsOn] = useState(initial?.ends_on ?? '');
-  const [amount, setAmount] = useState(amountText(initial?.amount ?? null));
+  const [amount, setAmount] = useState(amountToInput(initial?.amount ?? null));
   const [currency, setCurrency] = useState(initial?.currency ?? 'TRY');
   const [providerId, setProviderId] = useState(initial?.provider_id ?? '');
   const [vendor, setVendor] = useState(initial?.vendor_name ?? '');
