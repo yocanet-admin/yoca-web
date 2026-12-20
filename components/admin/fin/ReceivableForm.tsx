@@ -8,7 +8,7 @@ import type { ReceivableInput } from '@/lib/fin/incomeData';
 import { INCOME_CATEGORIES, INCOME_CATEGORY_LABEL, type FinClient, type IncomeCategory, type Receivable } from '@/lib/fin/income';
 import { METHODS, METHOD_LABEL } from '@/lib/fin/model';
 import { istanbulDay } from '@/lib/ops/model';
-import { CURRENCIES, minorToDb, parseAmount } from '@/lib/ops/money';
+import { CURRENCIES, amountToInput, minorToDb, parseAmount } from '@/lib/ops/money';
 
 /**
  * Gelir / alacak formu (yeni / düzenle). Not tied to Operasyon or to a customer:
@@ -27,7 +27,6 @@ interface Props {
   onCancel?: () => void;
 }
 
-const amountText = (v: string | null) => (v ? v.replace('.', ',') : '');
 
 export function ReceivableForm({ initial, clients, amountLocked = false, busy = false, onSubmit, onCancel }: Props) {
   const thisMonth = istanbulDay().slice(0, 7);
@@ -37,7 +36,7 @@ export function ReceivableForm({ initial, clients, amountLocked = false, busy = 
   const [payer, setPayer] = useState(initial?.payer_name ?? '');
   const [month, setMonth] = useState(initial?.period_month ?? thisMonth);
   const [dueOn, setDueOn] = useState(initial?.due_on ?? '');
-  const [amount, setAmount] = useState(amountText(initial?.amount ?? null));
+  const [amount, setAmount] = useState(amountToInput(initial?.amount ?? null));
   const [currency, setCurrency] = useState(initial?.currency ?? 'TRY');
   const [owner, setOwner] = useState(initial?.owner_email ?? '');
   const [account, setAccount] = useState(initial?.pay_account ?? '');

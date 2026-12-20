@@ -10,7 +10,7 @@ import { FinDocs, FinHistory, PaymentForm, PaymentList, StateBadge, money } from
 import { addPayment, archiveExpense, cancelPeriod, clearReview, importRowsOfExpense, loadFinance, updateExpense, updatePeriod, voidPayment, type ExpenseInput, type FinData, type ImportRowRecord } from '@/lib/fin/data';
 import { CATEGORY_LABEL, METHOD_LABEL, RECURRENCE_LABEL, buildItems, type Item } from '@/lib/fin/model';
 import { dueText, istanbulDay } from '@/lib/ops/model';
-import { formatAmount, minorToDb, parseAmount } from '@/lib/ops/money';
+import { amountToInput, formatAmount, minorToDb, parseAmount } from '@/lib/ops/money';
 
 /**
  * Yoca — gider ayrıntısı: tanım, dönemler (her biri kendi tutarıyla), ödeme
@@ -122,7 +122,7 @@ function PeriodCard({ it, data, today, open, onToggle, onDone }: { it: Item; dat
   const per = data.periods.find((p) => p.id === it.periodId)!;
   const valid = it.payments.some((p) => !p.voided_at);
   const [mode, setMode] = useState<'none' | 'edit' | 'cancel'>('none');
-  const [amount, setAmount] = useState(per.amount ? per.amount.replace('.', ',') : '');
+  const [amount, setAmount] = useState(amountToInput(per.amount));
   const [due, setDue] = useState(per.due_on);
   const [reason, setReason] = useState('');
   const [err, setErr] = useState<string | null>(null);

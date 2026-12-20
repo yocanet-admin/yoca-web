@@ -41,6 +41,16 @@ export function parseAmount(input: string | number | null | undefined): Minor | 
   try { return toMinor(input); } catch { return undefined; }
 }
 
+/**
+ * Database amount → text for an input field ("1234.56" or 1234.56 → "1234,56").
+ * PostgREST may serialise numeric columns as JSON numbers, so never call
+ * .replace on an amount straight from a row.
+ */
+export function amountToInput(value: string | number | null | undefined): string {
+  if (value === null || value === undefined || value === '') return '';
+  return String(value).replace('.', ',');
+}
+
 /** 123456n → "1234.56" (for the database). */
 export function minorToDb(value: Minor): string {
   const neg = value < ZERO;
