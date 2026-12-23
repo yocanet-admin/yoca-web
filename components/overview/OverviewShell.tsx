@@ -263,13 +263,13 @@ export default function OverviewShell({ locale, base, address, t }: ShellProps) 
 
       <Scene id="services" index={4} tone="dark">
         <Reveal reduced={!!reduced}><p className="eyebrow mb-8">{t.nav.services}</p></Reveal>
-        <ol className="grid gap-x-10 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ol className="grid gap-x-10 gap-y-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {t.services.items.map((s, i) => (
             <Reveal key={s.name} reduced={!!reduced} delay={0.05 * i}>
               <li className="group border-t border-line py-4" tabIndex={0}>
                 <p className="flex items-baseline gap-3">
                   <span className="text-[12px] font-extrabold tracking-[0.1em] text-yoca-lime">{pad(i + 1)}</span>
-                  <span className="text-[clamp(18px,1.9vw,26px)] font-extrabold tracking-[-0.02em] transition-colors group-hover:text-yoca-lime">{s.name}</span>
+                  <span className="text-[clamp(18px,1.6vw,26px)] font-extrabold tracking-[-0.02em] transition-colors group-hover:text-yoca-lime">{s.name}</span>
                 </p>
                 {/* One semantic instance: always visible ≤lg, revealed on hover/focus ≥lg (visibility stays in the a11y tree via opacity only) */}
                 <p className="mt-2 max-w-[38ch] text-[14px] leading-relaxed text-muted transition-opacity duration-300 lg:opacity-40 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100">{s.changes}</p>

@@ -5,6 +5,7 @@ import { useRef } from 'react';
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion';
 import { usePrefersReducedMotion } from '@/lib/reducedMotion';
 import HeroSymbol from '@/components/ui/HeroSymbol';
+import HeroTiles from '@/components/tiles/HeroTiles';
 import SplitWords from '@/components/ui/SplitWords';
 import Magnetic from '@/components/ui/Magnetic';
 import type { Dict } from '@/lib/i18n';
@@ -26,9 +27,11 @@ interface HeroProps {
   base: string;
   /** System names for the bottom rail (01 → 02 → 03). */
   rail?: string[];
+  /** Labels for the tile shapes (mark, web, growth, automation, product); empty = the classic assembling mark. */
+  tileLabels?: string[];
 }
 
-export default function Hero({ t, base, rail = [] }: HeroProps) {
+export default function Hero({ t, base, rail = [], tileLabels }: HeroProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
   // Scroll parallax: the mark drifts up and leans as the hero leaves the viewport.
@@ -49,9 +52,10 @@ export default function Hero({ t, base, rail = [] }: HeroProps) {
     gy.set(-ny * MOTION.pointer.max * 2);
   };
 
+  // Text is visible in the HTML (no opacity 0): it paints at once and only settles upwards.
   const item = (delay: number) => ({
     'data-reveal': true,
-    initial: { opacity: prefersReducedMotion ? 1 : 0, y: prefersReducedMotion ? 0 : 22 },
+    initial: { opacity: 1, y: prefersReducedMotion ? 0 : 14 },
     animate: { opacity: 1, y: 0 },
     transition: { duration: DUR.slow, delay, ease: EASE_YOCA },
   });
@@ -78,12 +82,11 @@ export default function Hero({ t, base, rail = [] }: HeroProps) {
           <motion.p {...item(0)} className="eyebrow">
             {t.eyebrow}
           </motion.p>
-          <motion.h1
-            {...item(0.1)}
+          <h1
             className="mt-6 max-w-[16ch] text-[clamp(38px,5vw,76px)] font-extrabold leading-[1.04] tracking-[-0.03em]"
           >
-            <SplitWords text={t.title} emphasis={t.emphasis} trigger="load" delay={0.15} />
-          </motion.h1>
+            <SplitWords text={t.title} emphasis={t.emphasis} trigger="load" />
+          </h1>
           <motion.p
             {...item(0.2)}
             className="mt-7 max-w-[52ch] text-[16px] leading-relaxed text-muted lg:text-[18px]"
@@ -103,14 +106,20 @@ export default function Hero({ t, base, rail = [] }: HeroProps) {
         </motion.div>
 
         {/* The mark — allowed to run past the container edge on wide screens */}
-        <motion.div
-          {...item(0.15)}
-          className="relative max-lg:mx-auto max-lg:w-[min(70vw,340px)] lg:-me-[6vw] lg:justify-self-end lg:w-[min(38vw,560px)]"
-        >
-          <motion.div style={{ y: prefersReducedMotion ? 0 : markY, rotate: prefersReducedMotion ? 0 : markRotate }}>
-            <HeroSymbol />
+        {tileLabels ? (
+          <div className="relative max-lg:mx-auto max-lg:mb-8 max-lg:w-[min(78vw,360px)] lg:-me-[2vw] lg:w-[min(35vw,540px)] lg:justify-self-end">
+            <HeroTiles labels={tileLabels} />
+          </div>
+        ) : (
+          <motion.div
+            {...item(0.15)}
+            className="relative max-lg:mx-auto max-lg:w-[min(70vw,340px)] lg:-me-[6vw] lg:justify-self-end lg:w-[min(38vw,560px)]"
+          >
+            <motion.div style={{ y: prefersReducedMotion ? 0 : markY, rotate: prefersReducedMotion ? 0 : markRotate }}>
+              <HeroSymbol />
+            </motion.div>
           </motion.div>
-        </motion.div>
+        )}
       </div>
 
       {/* Bottom rail: index line · system order · scroll hint */}

@@ -7,7 +7,7 @@ import { SERVICE_PAGES } from '../lib/servicePages';
 test('sitemap lists every service detail page once (the page and the sitemap share one list)', () => {
   const paths = sitemapPaths(['prime-wash-car']).map((p) => p.path);
   for (const { slug } of SERVICE_PAGES) assert.equal(paths.filter((p) => p === `/services/${slug}`).length, 1, slug);
-  assert.equal(SERVICE_PAGES.length, 6);
+  assert.equal(SERVICE_PAGES.length, 7);
   assert.equal(new Set(paths).size, paths.length, 'no duplicates');
   for (const p of ['/', '/about', '/overview', '/services', '/work', '/work/prime-wash-car', '/products', '/checkup', '/contact']) assert.ok(paths.includes(p), p);
   // the service page uses the same list (no second copy that could drift)

@@ -35,6 +35,8 @@ interface PageIntroProps {
   /** Tight bottom spacing when the next section is visually attached. */
   compact?: boolean;
   titleMax?: string;
+  /** Moving figure beside the text on wide screens. */
+  aside?: ReactNode;
 }
 
 export default function PageIntro({
@@ -47,6 +49,7 @@ export default function PageIntro({
   rail,
   compact = false,
   titleMax = 'max-w-[18ch]',
+  aside,
 }: PageIntroProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
   const item = (delay: number) => ({
@@ -57,8 +60,9 @@ export default function PageIntro({
   });
 
   return (
-    <section className={`intro-slab relative z-[7] bg-surface-deep pt-32 lg:pt-40 ${compact ? 'pb-8' : 'pb-12 lg:pb-16'}`}>
-      <div className="container-y">
+    <section className={`intro-slab ${aside ? 'intro-slab-quiet' : ''} relative z-[7] bg-surface-deep pt-32 lg:pt-40 ${compact ? 'pb-8' : 'pb-12 lg:pb-16'}`}>
+      <div className="container-y relative">
+        {aside && <div className="absolute bottom-28 end-6 top-0 hidden w-[38%] content-center lg:grid">{aside}</div>}
         {crumbs && crumbs.length > 0 && (
           <motion.nav {...item(0)} aria-label="Breadcrumb" className="flex flex-wrap gap-2.5 text-[13px] text-subtle">
             {crumbs.map((crumb, index) => (
@@ -82,7 +86,7 @@ export default function PageIntro({
             {brandText(eyebrow)}
           </motion.p>
         )}
-        <h1 className={`mt-6 ${titleMax} text-[clamp(36px,4.8vw,72px)] font-extrabold leading-[1.04] tracking-[-0.03em]`}>
+        <h1 className={`mt-6 ${titleMax} ${aside ? 'lg:max-w-[58%]' : ''} text-[clamp(36px,4.8vw,72px)] font-extrabold leading-[1.04] tracking-[-0.03em]`}>
           <SplitWords text={title} trigger="load" delay={0.12} />
         </h1>
         {sub && (
@@ -91,7 +95,7 @@ export default function PageIntro({
             className={
               subTone === 'lime'
                 ? 'mt-6 max-w-[40ch] text-[15px] font-extrabold uppercase tracking-[0.14em] text-yoca-lime sm:text-[17px]'
-                : 'mt-6 max-w-[58ch] text-[17px] leading-relaxed text-muted lg:text-[18px]'
+                : `mt-6 max-w-[58ch] text-[17px] leading-relaxed text-muted lg:text-[18px] ${aside ? 'lg:max-w-[52%]' : ''}`
             }
           >
             {brandText(sub)}

@@ -11,11 +11,21 @@ import ToolsStrip from '@/components/sections/ToolsStrip';
 import TeamSection from '@/components/sections/TeamSection';
 import ServicesGrid from '@/components/sections/ServicesGrid';
 import CtaSection from '@/components/sections/CtaSection';
+import SplitWords from '@/components/ui/SplitWords';
+import TileField from '@/components/tiles/TileField';
+import ServicesReel from '@/components/tiles/ServicesReel';
+import SystemCards from '@/components/tiles/SystemCards';
+import WordPanels from '@/components/tiles/WordPanels';
 import LiveStatus from '@/components/ui/LiveStatus';
 import { getDict } from '@/lib/i18n';
 import { getContent } from '@/lib/content';
 import { getFormCopy } from '@/lib/siteSettings';
+import { fetchSections } from '@/lib/supabase';
+import { SERVICE_SLUGS } from '@/lib/serviceSlugs';
 import { buildMetadata, getRequestContext, jsonLdString, breadcrumbSchema } from '@/lib/seo';
+
+/** Order and shape of the services on the homepage: [index in services.items, tile shape]. */
+const REEL: Array<[number, string]> = [[0, 'type'], [1, 'web'], [2, 'growth'], [3, 'media'], [6, 'creator'], [4, 'flow'], [5, 'phone']];
 
 export async function generateMetadata(): Promise<Metadata> {
   const ctx = await getRequestContext();
@@ -33,6 +43,9 @@ export default async function HomePage() {
   const t = await getContent(ctx.locale);
   const copy = await getFormCopy(ctx.locale);
   const base = ctx.base;
+  // Admin → Bölümler → “Ana sayfa hareketi”: off brings back the classic homepage.
+  const tiles = (await fetchSections()).motion ?? true;
+  const service = (index: number) => t.services.items[index]?.name ?? '';
 
   return (
     <>
@@ -43,36 +56,69 @@ export default async function HomePage() {
         }}
       />
       <SiteHeader t={t} path="/" />
+      {tiles && <TileField />}
       <main id="main">
         <SectionWrapper sectionKey="hero">
-          <Hero t={t.hero} base={base} rail={t.systems.items.map((system) => system.name)} />
+          <Hero t={t.hero} base={base} rail={t.systems.items.map((system) => system.name)} tileLabels={tiles ? [0, 1, 2, 4, 5].map(service) : undefined} />
         </SectionWrapper>
 
         {/* Brand band — the index line as a full-bleed lime strip */}
         <SectionWrapper sectionKey="clients">
-          <BrandBand line={t.hero.line} />
+          {tiles ? <WordPanels line={t.hero.line} /> : <BrandBand line={t.hero.line} />}
         </SectionWrapper>
 
         {/* System architecture — canonical order: Brand → Growth → Scale */}
         <SectionWrapper sectionKey="bento">
-          <SystemPillars t={t.systems} base={base} />
+          {tiles ? (
+            <SystemCards
+              heading={<SplitWords text={t.systems.heading} />}
+              sub={t.systems.sub}
+              more={t.services.explore}
+              cards={t.systems.items.slice(0, 3).map((system, i) => ({
+                name: system.name,
+                tagline: system.tagline,
+                body: system.body,
+                points: system.points,
+                href: `${base}/services#${['brand', 'growth', 'scale'][i]}`,
+              }))}
+            />
+          ) : (
+            <SystemPillars t={t.systems} base={base} />
+          )}
         </SectionWrapper>
 
         {/* Selected work — typographic index, honest status labels */}
         <SectionWrapper sectionKey="work">
-          <WorkShowcase t={t.work} locale={ctx.locale} base={base} />
+          <WorkShowcase t={t.work} locale={ctx.locale} base={base} tiles={tiles} />
         </SectionWrapper>
 
         <SectionWrapper sectionKey="services">
-          <ServicesGrid t={t.services} flows={t.servicesPage.flows} ctaLabel={t.cta.button} base={base} />
+          {tiles ? (
+            <ServicesReel
+              heading={<SplitWords text={t.services.heading} />}
+              sub={t.services.sub}
+              more={t.services.explore}
+              items={REEL.flatMap(([index, shape]) => {
+                const item = t.services.items[index];
+                return item ? [{ name: item.name, desc: item.desc, result: item.changes, href: `${base}/services/${SERVICE_SLUGS[index]}`, shape }] : [];
+              })}
+              actions={
+                <Link href={`${base}/contact`} className="inline-flex min-h-[50px] items-center rounded-[3px] bg-black px-7 text-[15px] font-bold text-white transition-colors hover:bg-[#2a2d33]">
+                  {t.cta.button}
+                </Link>
+              }
+            />
+          ) : (
+            <ServicesGrid t={t.services} flows={t.servicesPage.flows} ctaLabel={t.cta.button} base={base} />
+          )}
         </SectionWrapper>
 
         {/* Digital Check-Up — full-bleed lime band (secondary lead magnet) */}
         <SectionWrapper sectionKey="checkup_banner">
-          <section className="relative z-[7] overflow-hidden bg-yoca-lime py-16 text-black lg:py-24">
+          <section className={`relative z-[7] overflow-hidden py-16 text-black lg:py-24 ${tiles ? 'bg-yoca-green' : 'bg-yoca-lime'}`}>
             <span
               aria-hidden="true"
-              className="slant absolute -bottom-10 end-[6%] hidden h-[220px] w-[240px] bg-black/10 lg:block"
+              className={`slant absolute -bottom-10 end-[6%] hidden h-[220px] w-[240px] lg:block ${tiles ? 'bg-yoca-lime' : 'bg-black/10'}`}
             />
             <div className="container-y relative grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
               <div>
@@ -118,7 +164,7 @@ export default async function HomePage() {
         </SectionWrapper>
 
         <SectionWrapper sectionKey="cta">
-          <CtaSection t={t.cta} base={base} />
+          <CtaSection t={t.cta} base={base} tiles={tiles} />
         </SectionWrapper>
       </main>
 

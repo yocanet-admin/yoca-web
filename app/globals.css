@@ -844,6 +844,173 @@
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
     mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
   }
+  /* Page titles rise word by word from the first paint (SplitWords trigger="load"). */
+  .word-rise {
+    animation: word-rise 0.7s cubic-bezier(0.22, 0.72, 0.32, 1) backwards;
+  }
+  @keyframes word-rise {
+    from {
+      transform: translateY(125%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .word-rise {
+      animation: none;
+    }
+  }
+  /* Word panels under the hero: neighbours overlap along the lean of the Y. */
+  .word-panel {
+    position: absolute;
+    inset: 0;
+    transform: translateY(calc(var(--start) * 100%));
+    transition: transform 0.75s cubic-bezier(0.22, 0.72, 0.32, 1);
+  }
+  .word-panel-text {
+    position: absolute;
+    top: 0;
+    inset-inline-start: 20px;
+    font-size: 58px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+    transform: translateY(11px) scale(0.42);
+    transform-origin: 0 0;
+    transition: transform 0.75s cubic-bezier(0.22, 0.72, 0.32, 1);
+  }
+  .is-open > .word-panel-text {
+    transform: translateY(48px);
+  }
+  [dir='rtl'] .word-panel-text {
+    transform-origin: 100% 0;
+  }
+  @media (min-width: 1024px) {
+    .word-panel {
+      --lean: 46px;
+      transform: translateX(calc(var(--start) * 100%));
+    }
+    .word-panel:not(:first-child) {
+      clip-path: polygon(var(--lean) 0, 100% 0, 100% 100%, 0 100%);
+    }
+    .word-panel-text,
+    [dir='rtl'] .word-panel-text {
+      top: 50%;
+      inset-inline-start: 78px;
+      font-size: clamp(72px, 8.4vw, 150px);
+      transform: translateY(-50%) scale(0.235);
+      transform-origin: 0 50%;
+    }
+    .word-panel:first-child > .word-panel-text {
+      inset-inline-start: 48px;
+    }
+    .is-open > .word-panel-text,
+    [dir='rtl'] .is-open > .word-panel-text {
+      transform: translateY(-50%);
+    }
+    [dir='rtl'] .word-panel-text {
+      transform-origin: 100% 50%;
+    }
+    [dir='rtl'] .word-panel {
+      transform: translateX(calc(var(--start) * -100%));
+    }
+    [dir='rtl'] .word-panel:not(:first-child) {
+      clip-path: polygon(0 0, calc(100% - var(--lean)) 0, 100% 100%, 0 100%);
+    }
+  }
+  /* Three systems: each card stops under the header and the next one covers it. */
+  @media (min-height: 600px) {
+    .system-card {
+      position: sticky;
+      top: calc(84px + var(--i) * 18px);
+      height: calc(100svh - 84px - 60px);
+      max-height: 760px;
+    }
+  }
+  /* Services reel */
+  .reel-panel {
+    width: min(82vw, 420px);
+  }
+  .reel-track {
+    padding-inline: 20px;
+  }
+  .reel-scroll {
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .reel-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  @media (min-width: 1024px) {
+    .reel-panel {
+      width: clamp(460px, 40vw, 640px);
+    }
+    .reel-track {
+      padding-inline: max(48px, calc((100vw - 1200px) / 2 + 48px));
+    }
+  }
+  /* The corner tiles make room for a moving figure. */
+  @media (min-width: 1024px) {
+    .intro-slab-quiet::before,
+    .intro-slab-quiet::after {
+      display: none;
+    }
+  }
+  /* On wide screens a live screen leaves the text column and runs towards the edge. */
+  @media (min-width: 1024px) {
+    .live-bleed-end {
+      margin-inline-end: calc(min(0px, (1152px - 100vw) / 2) + 16px);
+    }
+    .live-bleed-start {
+      margin-inline-start: calc(min(0px, (1152px - 100vw) / 2) + 16px);
+    }
+  }
+  /* Small cue on the Play button. */
+  @media (prefers-reduced-motion: no-preference) {
+    .game-cue {
+      animation: game-cue 1.6s ease-in-out infinite;
+    }
+    .tool-tile {
+      animation: tool-turn 0.7s cubic-bezier(0.22, 0.72, 0.32, 1) both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 90%;
+    }
+  }
+  @keyframes game-cue {
+    50% {
+      transform: translateY(-4px) scale(1.18);
+    }
+  }
+  @keyframes tool-turn {
+    from {
+      transform: perspective(500px) rotateY(calc(-90deg - var(--i, 0) * 24deg)) scale(0.8);
+    }
+  }
+  /* Deliverables: dealt from one deck on wide screens (values come from the scroll). */
+  @media (min-width: 1024px) {
+    .deal-card {
+      transform: translateX(var(--deal-x, 0%)) rotate(calc(var(--deal-r, 0) * 1deg));
+    }
+  }
+  .deal-stamp {
+    transform: scale(var(--stamp, 1)) rotate(calc((1 - var(--stamp, 1)) * -90deg));
+  }
+  @media (max-width: 1023px) {
+    .deal-stamp {
+      transform: none;
+    }
+  }
+  /* Live screen: the picture underneath stays until the screen is drawn. */
+  .live-canvas {
+    opacity: 0;
+    transition: opacity 0.35s;
+  }
+  .live-canvas[data-on] {
+    opacity: 1;
+  }
+  /* Tile field: the still mark steps aside once the tiles stand in its place. */
+  html[data-tiles-on] .tiles-fallback {
+    visibility: hidden;
+  }
   /* Hover-only preview (pointer devices, desktop) */
   .hover-preview {
     display: none;

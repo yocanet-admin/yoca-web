@@ -1,5 +1,6 @@
 'use client';
 
+import { SERVICE_SLUGS } from '@/lib/serviceSlugs';
 import { useState } from 'react';
 import { adminFetch, callAi, INSIGHT_LOCALES, type AiRunInfo, type EditableInsight } from '@/lib/insightsAdmin';
 import type { ArticleDraft, SeoPack, SourceClaim, StyleFinding, Translation } from '@/lib/ai/schemas';
@@ -35,7 +36,7 @@ const STEPS: Array<{ key: Step; label: string }> = [
   { key: 'publish', label: 'Yayın' },
 ];
 
-const SERVICES = ['brand-strategy-identity', 'web-digital-experiences', 'growth-performance', 'creative-production', 'ai-automation', 'digital-product-development'];
+const SERVICES: readonly string[] = SERVICE_SLUGS;
 const PATTERN_LABEL = Object.fromEntries(SLOP_PATTERNS.map((p) => [p.id, p.label]));
 
 interface FetchedInfo {

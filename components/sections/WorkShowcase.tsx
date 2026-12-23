@@ -5,6 +5,7 @@ import type { Locale } from '@/types';
 import { getCaseStudies } from '@/lib/work';
 import { getWorkMedia } from '@/lib/workMedia';
 import SplitWords from '@/components/ui/SplitWords';
+import WorkStage, { type StageProject } from '@/components/tiles/WorkStage';
 
 /**
  * Yoca — homepage work showcase (Server Component).
@@ -19,6 +20,8 @@ interface WorkShowcaseProps {
   t: Dict['work'];
   locale: Locale;
   base: string;
+  /** The tile field builds one large project at a time (replaces the desktop strip). */
+  tiles?: boolean;
 }
 
 interface Shot {
@@ -72,7 +75,7 @@ function Row({ shots, base, phone, viewCase, reverse }: { shots: Shot[]; base: s
   );
 }
 
-export default async function WorkShowcase({ t, locale, base }: WorkShowcaseProps) {
+export default async function WorkShowcase({ t, locale, base, tiles = false }: WorkShowcaseProps) {
   const studies = await getCaseStudies(locale);
   if (studies.length === 0) return null;
 
@@ -84,6 +87,13 @@ export default async function WorkShowcase({ t, locale, base }: WorkShowcaseProp
     (media.desktop?.length ? media.desktop : study.image ? [study.image] : []).forEach((src, i) => desktop.push(shot(src, i)));
     (media.mobile ?? []).forEach((src, i) => phones.push(shot(src, i)));
   }
+  // Projects added in the admin panel without recordings still get a stage picture.
+  const stage: StageProject[] = studies.flatMap((study) => {
+    const media = getWorkMedia(study.slug);
+    const poster = media.interaction?.poster ?? media.desktop?.[0] ?? study.image;
+    return poster ? [{ slug: study.slug, name: study.name, sector: study.sector, poster, video: media.interaction?.video }] : [];
+  });
+  const showStage = tiles && stage.length > 0;
   // Interleave projects so the same site never sits twice in a row.
   const interleave = (list: Shot[]) => {
     const groups = new Map<string, Shot[]>();
@@ -113,10 +123,17 @@ export default async function WorkShowcase({ t, locale, base }: WorkShowcaseProp
         </div>
       </div>
 
-      <div className="mt-12 grid gap-5 lg:mt-16 lg:gap-7">
-        <Row shots={interleave(desktop)} base={base} viewCase={t.viewCase} />
-        <Row shots={interleave(phones)} base={base} viewCase={t.viewCase} phone reverse />
-      </div>
+      {showStage && (
+        <div className="container-y mt-10 lg:mt-14">
+          <WorkStage projects={stage} base={base} viewCase={t.viewCase} />
+        </div>
+      )}
+      {!showStage && (
+        <div className="mt-12 grid gap-5 lg:mt-16 lg:gap-7">
+          <Row shots={interleave(desktop)} base={base} viewCase={t.viewCase} />
+          <Row shots={interleave(phones)} base={base} viewCase={t.viewCase} phone reverse />
+        </div>
+      )}
     </section>
   );
 }

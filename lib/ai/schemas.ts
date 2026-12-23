@@ -49,7 +49,7 @@ export const ArticleDraftSchema = {
       faq: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['q', 'a'], properties: { q: str, a: str } } },
       suggestedCategory: { type: 'string', enum: ['strategy', 'brand', 'digital', 'growth', 'ai', 'product', ''] },
       suggestedTags: strArr,
-      suggestedService: { type: 'string', enum: ['brand-strategy-identity', 'web-digital-experiences', 'growth-performance', 'creative-production', 'ai-automation', 'digital-product-development', ''] },
+      suggestedService: { type: 'string', enum: ['brand-strategy-identity', 'web-digital-experiences', 'growth-performance', 'creative-production', 'ai-automation', 'digital-product-development', 'ugc-creator-content', ''] },
       cta: { type: 'object', additionalProperties: false, required: ['headline', 'text'], properties: { headline: str, text: str } },
     },
   },

@@ -76,6 +76,29 @@ export default function SplitWords({
     );
   }
 
+  // Page titles: plain CSS, so the words are already in place without JavaScript
+  // and the reveal starts with the first paint instead of after hydration.
+  if (trigger === 'load') {
+    return (
+      <span className={className}>
+        {words.map(({ word, sentence }, index) => (
+          <span key={index}>
+            <span className="inline-block overflow-hidden align-bottom pb-[0.3em] -mb-[0.3em] pt-[0.12em] -mt-[0.12em] pe-[0.08em] -me-[0.08em]">
+              <span className="word-rise inline-block" style={{ animationDelay: `${(delay + index * stagger).toFixed(3)}s` }}>
+                {isEmphasis(word) ? (
+                  <span className="underline decoration-yoca-lime decoration-[0.045em] underline-offset-[0.06em]">{word}</span>
+                ) : (
+                  word
+                )}
+              </span>
+            </span>
+            {index < words.length - 1 ? (multi && words[index + 1].sentence !== sentence ? <br /> : ' ') : ''}
+          </span>
+        ))}
+      </span>
+    );
+  }
+
   const wordVariants = {
     hidden: { y: '125%' },
     visible: (index: number) => ({
@@ -87,10 +110,7 @@ export default function SplitWords({
   // The observer must watch the un-clipped wrapper: words start translated
   // out of their overflow-hidden boxes, so observing them directly would
   // never report an intersection.
-  const trigger_props =
-    trigger === 'load'
-      ? { initial: 'hidden', animate: 'visible' }
-      : { initial: 'hidden', whileInView: 'visible', viewport: VIEWPORT_ONCE };
+  const trigger_props = { initial: 'hidden', whileInView: 'visible', viewport: VIEWPORT_ONCE };
 
   return (
     <motion.span className={className} {...trigger_props}>

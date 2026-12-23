@@ -1,6 +1,7 @@
 'use client';
 
 /* eslint-disable @next/next/no-img-element */
+import { SERVICE_SLUGS } from '@/lib/serviceSlugs';
 import { DateTimeField } from '@/components/admin/DateField';
 import { usePanelRole } from '@/lib/admin/roleContext';
 import { useEffect, useRef, useState } from 'react';
@@ -58,7 +59,7 @@ const REVISION_KIND: Record<string, string> = { snapshot: 'Anlık görüntü', a
 const EDITABLE_STATUSES: Array<EditableInsight['status']> = ['DRAFT', 'IN_REVIEW', 'ARCHIVED'];
 const localKey = (id: string) => `yoca-insight-unsaved:${id}`;
 
-const SERVICES = ['brand-strategy-identity', 'web-digital-experiences', 'growth-performance', 'creative-production', 'ai-automation', 'digital-product-development'];
+const SERVICES: readonly string[] = SERVICE_SLUGS;
 const PRODUCTS = ['yocaserve', 'wonkick', 'yocastudio', 'demo-hub', 'labs'];
 const SIBLING_COLUMNS = 'id,locale,title,status,source_insight_id,source_hash,language_reviewed,updated_at';
 const SIBLING_COLUMNS_LEGACY = 'id,locale,title,status,updated_at';
