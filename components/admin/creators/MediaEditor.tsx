@@ -77,6 +77,8 @@ export default function MediaEditor() {
     setSaved(JSON.stringify(kept));
     setExpected(result.updated_at ?? null);
     setMessage({ text: 'Taslak kaydedildi. Site değişmedi.' });
+    // An open preview always shows the draft that has just been stored.
+    setPreview((p) => p && { ...p, key: Date.now() });
     return result.updated_at ?? null;
   };
   const publish = async () => {
