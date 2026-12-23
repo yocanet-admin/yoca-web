@@ -7,11 +7,11 @@
  * They are illustrations: no real interface, number, client or result.
  */
 
-type G = CanvasRenderingContext2D;
-type Pt = [number, number];
-export interface Env { x0: number; x1: number; y0: number; y1: number; mx: number | null; my: number; tap: number; font: string }
+export type G = CanvasRenderingContext2D;
+export type Pt = [number, number];
+export interface Env { x0: number; x1: number; y0: number; y1: number; mx: number | null; my: number; tap: number; tx: number | null; ty: number | null; font: string; report: (score: number, over: boolean) => void }
 export type Scene = (g: G, t: number, env: Env) => void;
-interface SceneSpec { make: () => Scene; /** Moment shown with "reduce motion". */ still: number }
+export interface SceneSpec { make: () => Scene; /** Moment shown with "reduce motion". */ still: number; /** The pointer plays instead of pushing tiles aside. */ game?: boolean }
 
 export const INK = '#F4F4F1';
 export const LIME = '#A2FF00';
@@ -20,60 +20,60 @@ export const DEEP = '#267800';
 export const GREY = '#5B616D';
 export const DIM = '#2A2E37';
 export const COLORS = [INK, LIME, GREEN, DEEP, GREY, DIM, '#0D0E12'];
-const BLACK = '#0D0E12';
+export const BLACK = '#0D0E12';
 
-const clamp = (v: number) => Math.min(1, Math.max(0, v));
+export const clamp = (v: number) => Math.min(1, Math.max(0, v));
 /** 0 → 1 between two moments, eased. */
-const seg = (t: number, a: number, b: number) => {
+export const seg = (t: number, a: number, b: number) => {
   const u = clamp((t - a) / (b - a));
   return u * u * (3 - 2 * u);
 };
 /** 0 → 1 with a small overshoot. */
-const pop = (t: number, a: number, d = 0.45) => {
+export const pop = (t: number, a: number, d = 0.45) => {
   const u = clamp((t - a) / d);
   return u === 0 ? 0 : 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2;
 };
-const mix = (a: number, b: number, u: number) => a + (b - a) * u;
+export const mix = (a: number, b: number, u: number) => a + (b - a) * u;
 
-const box = (g: G, x: number, y: number, w: number, h: number, c: string) => {
+export const box = (g: G, x: number, y: number, w: number, h: number, c: string) => {
   if (w <= 0 || h <= 0) return;
   g.fillStyle = c;
   g.fillRect(x, y, w, h);
 };
-const ring = (g: G, x: number, y: number, w: number, h: number, s: number, c: string) => {
+export const ring = (g: G, x: number, y: number, w: number, h: number, s: number, c: string) => {
   box(g, x, y, w, s, c);
   box(g, x, y + h - s, w, s, c);
   box(g, x, y, s, h, c);
   box(g, x + w - s, y, s, h, c);
 };
-const poly = (g: G, pts: Pt[], c: string) => {
+export const poly = (g: G, pts: Pt[], c: string) => {
   g.fillStyle = c;
   g.beginPath();
   pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
   g.fill();
 };
-const disc = (g: G, x: number, y: number, r: number, c: string) => {
+export const disc = (g: G, x: number, y: number, r: number, c: string) => {
   if (r <= 0) return;
   g.fillStyle = c;
   g.beginPath();
   g.arc(x, y, r, 0, Math.PI * 2);
   g.fill();
 };
-const line = (g: G, pts: Pt[], w: number, c: string) => {
+export const line = (g: G, pts: Pt[], w: number, c: string) => {
   g.strokeStyle = c;
   g.lineWidth = w;
   g.beginPath();
   pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
   g.stroke();
 };
-const slab = (g: G, x: number, y: number, s: number, c: string) => poly(g, [[x + s * 0.09, y], [x + s, y], [x + s * 0.91, y + s], [x, y + s]], c);
-const heart = (g: G, x: number, y: number, s: number, c: string) =>
+export const slab = (g: G, x: number, y: number, s: number, c: string) => poly(g, [[x + s * 0.09, y], [x + s, y], [x + s * 0.91, y + s], [x, y + s]], c);
+export const heart = (g: G, x: number, y: number, s: number, c: string) =>
   poly(g, [[-5, -3], [-3, -5], [0, -2.6], [3, -5], [5, -3], [5, 0], [0, 5.6], [-5, 0]].map(([a, b]) => [x + a * s, y + b * s] as Pt), c);
-const cursor = (g: G, x: number, y: number) => {
+export const cursor = (g: G, x: number, y: number) => {
   poly(g, [[x - 1, y - 2], [x - 1, y + 10], [x + 2, y + 8], [x + 4.4, y + 12], [x + 7, y + 11], [x + 5, y + 7], [x + 9, y + 7]], BLACK);
   poly(g, [[x, y], [x, y + 8], [x + 2.4, y + 6], [x + 4.6, y + 10], [x + 6, y + 9.4], [x + 4, y + 5.6], [x + 7, y + 5.6]], INK);
 };
-const clipped = (g: G, x: number, y: number, w: number, h: number, draw: () => void) => {
+export const clipped = (g: G, x: number, y: number, w: number, h: number, draw: () => void) => {
   g.save();
   g.beginPath();
   g.rect(x, y, w, h);
@@ -88,10 +88,10 @@ const MARK: Array<[Pt[], string]> = [
   [[[9.31, 16.09], [25.49, 16.09], [24.13, 32.18], [7.95, 32.18]], GREEN],
   [[[50.92, 0], [67.43, 0], [42.59, 68.42], [26.18, 68.42], [33.49, 48.29], [15.43, 48.29], [16.66, 32.18], [39.56, 32.18]], INK],
 ];
-const mark = (g: G, x: number, y: number, s: number, off: Pt[] = [[0, 0], [0, 0], [0, 0]], stem = INK) =>
+export const mark = (g: G, x: number, y: number, s: number, off: Pt[] = [[0, 0], [0, 0], [0, 0]], stem = INK) =>
   MARK.forEach(([pts, c], i) => poly(g, pts.map(([a, b]) => [x + a * s + off[i][0], y + b * s + off[i][1]] as Pt), i === 2 ? stem : c));
 
-const phone = (g: G, x: number, y: number, w: number, h: number, c = INK) => {
+export const phone = (g: G, x: number, y: number, w: number, h: number, c = INK) => {
   box(g, x, y, w, h, BLACK);
   ring(g, x, y, w, h, 1.5, c);
   box(g, x + w / 2 - 3, y + 2.6, 6, 1, c);
@@ -723,7 +723,7 @@ const orbit: Scene = (g, t) => {
   }
 };
 
-const plain = (scene: Scene, still: number): SceneSpec => ({ make: () => scene, still });
+export const plain = (scene: Scene, still: number): SceneSpec => ({ make: () => scene, still });
 
 export const SCENES: Record<string, SceneSpec> = {
   brand: plain(brand, 2.8),

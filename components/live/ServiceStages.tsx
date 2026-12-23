@@ -3,7 +3,9 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { Dict } from '@/lib/i18n';
-import LiveScreen from '@/components/live/LiveScreen';
+import GameScreen from '@/components/live/GameScreen';
+import ToolLogos from '@/components/ui/ToolLogos';
+import type { Locale } from '@/types';
 import { SERVICE_PAGES } from '@/lib/servicePages';
 
 /**
@@ -23,19 +25,20 @@ interface Props {
   items: Dict['services']['items'];
   more: string;
   base: string;
+  locale: Locale;
 }
 
-export default function ServiceStages({ t, items, more, base }: Props) {
+export default function ServiceStages({ t, items, more, base, locale }: Props) {
   return (
     <>
       {t.groups.map((group, index) => (
-        <Chapter key={group.key} t={t} group={group} index={index} items={items} more={more} base={base} />
+        <Chapter key={group.key} t={t} group={group} index={index} items={items} more={more} base={base} locale={locale} />
       ))}
     </>
   );
 }
 
-function Chapter({ t, group, index, items, more, base }: Props & { group: Dict['servicesPage']['groups'][number]; index: number }) {
+function Chapter({ t, group, index, items, more, base, locale }: Props & { group: Dict['servicesPage']['groups'][number]; index: number }) {
   const pages = SERVICE_PAGES.filter((page) => page.group === index);
   const ground = GROUNDS[index % GROUNDS.length];
   const list = useRef<HTMLDivElement>(null);
@@ -89,7 +92,9 @@ function Chapter({ t, group, index, items, more, base }: Props & { group: Dict['
               if (!item) return null;
               return (
                 <article key={page.slug} data-service id={page.slug} className="mt-16 scroll-mt-24 border-t-2 border-black pt-8 lg:mt-0 lg:flex lg:min-h-[78svh] lg:flex-col lg:justify-center lg:border-t-0 lg:pt-0">
-                  <LiveScreen scene={page.scene} photo={`/visuals/services/${page.slug}.webp`} className="mb-8 aspect-[4/3] lg:hidden" />
+                  <div className="mb-8 lg:hidden">
+                    <GameScreen scene={page.scene} locale={locale} photo={`/visuals/services/${page.slug}.webp`} className="aspect-[4/3]" />
+                  </div>
                   <h3 className="text-[clamp(30px,3.2vw,48px)] font-extrabold leading-[1.05] tracking-[-0.035em]">
                     <Link href={`${base}/services/${page.slug}`} className="underline-offset-[6px] hover:underline hover:decoration-4">
                       {item.name}
@@ -121,26 +126,16 @@ function Chapter({ t, group, index, items, more, base }: Props & { group: Dict['
             <h3 className="text-[13px] font-extrabold">{t.tabs.changes}</h3>
             <p className="mt-2 max-w-[34ch] text-[clamp(20px,1.7vw,26px)] font-extrabold leading-snug tracking-[-0.02em]">{group.changes}</p>
             <h3 className="mt-7 text-[13px] font-extrabold">{t.tabs.stack}</h3>
-            <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1.5 text-[15px] font-bold">
-              {group.stack.map((tool) => (
-                <span key={tool}>{tool}</span>
-              ))}
-            </p>
-            <p className="mt-2 text-[14px] font-medium text-black/70">{t.stackNote}</p>
+            <div className="mt-4">
+              <ToolLogos stack={group.stack} tone={index ? 'color' : 'light'} />
+            </div>
+            <p className="mt-5 text-[14px] font-medium text-black/70">{t.stackNote}</p>
           </footer>
         </div>
 
         <div className="live-bleed-end hidden lg:block">
           <div className="sticky top-0 flex h-[100svh] flex-col justify-center pt-[72px]">
-            <LiveScreen scene={pages[active]?.scene ?? pages[0].scene} photo={`/visuals/services/${pages[0].slug}.webp`} className="h-[min(calc(100svh-190px),62vw)] w-full" />
-            <div aria-hidden="true" className="mt-4 flex items-center justify-between gap-6 text-[14px] font-extrabold">
-              <span>{items[pages[active]?.item]?.name}</span>
-              <span className="flex gap-1.5">
-                {pages.map((page, i) => (
-                  <span key={page.slug} className={`slant block h-3 transition-all duration-300 ${i === active ? 'w-9 bg-black' : 'w-4 bg-black/25'}`} />
-                ))}
-              </span>
-            </div>
+            <GameScreen scene={pages[active]?.scene ?? pages[0].scene} locale={locale} photo={`/visuals/services/${pages[0].slug}.webp`} className="h-[min(calc(100svh-210px),62vw)] w-full" />
           </div>
         </div>
       </div>

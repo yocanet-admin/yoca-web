@@ -964,6 +964,41 @@
       margin-inline-start: calc(min(0px, (1152px - 100vw) / 2) + 16px);
     }
   }
+  /* Small cue on the Play button. */
+  @media (prefers-reduced-motion: no-preference) {
+    .game-cue {
+      animation: game-cue 1.6s ease-in-out infinite;
+    }
+    .tool-tile {
+      animation: tool-turn 0.7s cubic-bezier(0.22, 0.72, 0.32, 1) both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 90%;
+    }
+  }
+  @keyframes game-cue {
+    50% {
+      transform: translateY(-4px) scale(1.18);
+    }
+  }
+  @keyframes tool-turn {
+    from {
+      transform: perspective(500px) rotateY(calc(-90deg - var(--i, 0) * 24deg)) scale(0.8);
+    }
+  }
+  /* Deliverables: dealt from one deck on wide screens (values come from the scroll). */
+  @media (min-width: 1024px) {
+    .deal-card {
+      transform: translateX(var(--deal-x, 0%)) rotate(calc(var(--deal-r, 0) * 1deg));
+    }
+  }
+  .deal-stamp {
+    transform: scale(var(--stamp, 1)) rotate(calc((1 - var(--stamp, 1)) * -90deg));
+  }
+  @media (max-width: 1023px) {
+    .deal-stamp {
+      transform: none;
+    }
+  }
   /* Live screen: the picture underneath stays until the screen is drawn. */
   .live-canvas {
     opacity: 0;

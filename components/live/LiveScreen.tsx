@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type MutableRefObject } from 'react';
 import { usePrefersReducedMotion } from '@/lib/reducedMotion';
 import type { Screen } from '@/components/live/screen';
 
@@ -13,16 +13,19 @@ interface LiveScreenProps {
   priority?: boolean;
   bare?: boolean;
   className?: string;
-  /** Number that grows with every tap (the playable scene). */
-  taps?: number;
+  /** Gives the parent the running screen, so it can pass on taps. */
+  control?: MutableRefObject<Screen | null>;
+  onScore?: (score: number, over: boolean) => void;
 }
 
 /** Decorative: everything it shows is also said in the text beside it. */
-export default function LiveScreen({ scene, photo, priority = false, bare = false, className = '', taps = 0 }: LiveScreenProps) {
+export default function LiveScreen({ scene, photo, priority = false, bare = false, className = '', control, onScore }: LiveScreenProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const image = useRef<HTMLImageElement>(null);
   const screen = useRef<Screen | null>(null);
   const wanted = useRef(scene);
+  const score = useRef(onScore);
+  score.current = onScore;
   const reduced = usePrefersReducedMotion();
 
   useEffect(() => {
@@ -30,7 +33,8 @@ export default function LiveScreen({ scene, photo, priority = false, bare = fals
     const begin = async () => {
       const [{ startScreen }] = await Promise.all([import('@/components/live/screen'), document.fonts?.ready]);
       if (cancelled || !canvas.current) return;
-      screen.current = startScreen(canvas.current, { still: reduced, bare, scene: wanted.current, photo: image.current });
+      screen.current = startScreen(canvas.current, { still: reduced, bare, scene: wanted.current, photo: image.current, onScore: (value, over) => score.current?.(value, over) });
+      if (control) control.current = screen.current;
     };
     const handle = window.setTimeout(begin, 150);
     return () => {
@@ -38,16 +42,14 @@ export default function LiveScreen({ scene, photo, priority = false, bare = fals
       window.clearTimeout(handle);
       screen.current?.stop();
       screen.current = null;
+      if (control) control.current = null;
     };
-  }, [reduced, bare]);
+  }, [reduced, bare, control]);
 
   useEffect(() => {
     wanted.current = scene;
     screen.current?.show(scene);
   }, [scene]);
-  useEffect(() => {
-    if (taps) screen.current?.tap();
-  }, [taps]);
 
   return (
     <div aria-hidden="true" className={`relative overflow-hidden ${bare ? '' : 'bg-[#0D0E12]'} ${className}`}>

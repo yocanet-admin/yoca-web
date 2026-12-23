@@ -13,6 +13,10 @@ import { getContent } from '@/lib/content';
 import { fetchSections } from '@/lib/supabase';
 import TileField from '@/components/tiles/TileField';
 import LiveScreen from '@/components/live/LiveScreen';
+import GameScreen from '@/components/live/GameScreen';
+import FlowStage from '@/components/live/FlowStage';
+import DealCards from '@/components/live/DealCards';
+import ToolLogos from '@/components/ui/ToolLogos';
 import { buildMetadata, breadcrumbSchema, getRequestContext, jsonLdString } from '@/lib/seo';
 import { SERVICE_PAGES } from '@/lib/servicePages';
 
@@ -107,7 +111,7 @@ export default async function ServiceDetailPage(props: PageProps) {
         {live ? (
           <section className="relative z-[7] bg-surface-deep pb-12 lg:pb-20">
             <div className="container-y">
-              <LiveScreen scene={entry.scene} photo={`/visuals/services/${entry.slug}.webp`} priority className="aspect-[4/3] w-full border border-line lg:aspect-[21/9]" />
+              <GameScreen scene={entry.scene} locale={ctx.locale} photo={`/visuals/services/${entry.slug}.webp`} priority dark className="aspect-[4/3] w-full border border-line lg:aspect-[21/9]" />
             </div>
           </section>
         ) : (
@@ -160,7 +164,10 @@ export default async function ServiceDetailPage(props: PageProps) {
         )}
 
         {/* How this becomes real — one localized flow, animates once */}
-        {t.servicesPage.flows?.[entry.item] && (
+        {live && t.servicesPage.flows?.[entry.item] && (
+          <FlowStage title={t.servicesPage.flowTitle} steps={t.servicesPage.flows[entry.item]} icons={entry.icons} />
+        )}
+        {!live && t.servicesPage.flows?.[entry.item] && (
           <section className="relative z-[7] border-t border-line bg-surface py-16 lg:py-24">
             <div className="container-y">
               <h2 className="max-w-[16ch] text-[clamp(26px,3vw,40px)] font-extrabold leading-[1.08] tracking-[-0.02em]">
@@ -173,50 +180,28 @@ export default async function ServiceDetailPage(props: PageProps) {
           </section>
         )}
 
-        {/* Deliverables index + stack */}
-        <section className="relative z-[7] bg-surface-deep py-16 lg:py-28">
-          <div className="container-y grid gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-20">
-            <Reveal>
-              <div>
-                <h2 className="text-[clamp(26px,3vw,40px)] font-extrabold leading-[1.08] tracking-[-0.02em]">
-                  {t.servicesPage.tabs.deliverables}
-                </h2>
-                <ol className="mt-8 border-t border-line">
-                  {service.points.map((point, index) => (
-                    <li key={point} className="group relative grid grid-cols-[48px_minmax(0,1fr)] items-baseline gap-4 border-b border-line py-5 ps-5">
-                      <span aria-hidden="true" className="absolute inset-y-0 start-0 w-px bg-line transition-all duration-300 group-hover:w-[3px] group-hover:bg-yoca-lime" />
-                      <span className="text-[13px] font-extrabold tracking-[0.1em] text-yoca-lime">{String(index + 1).padStart(2, '0')}</span>
-                      <span className="text-[clamp(17px,1.6vw,22px)] font-bold tracking-[-0.01em] text-soft">{point}</span>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            </Reveal>
-            <Reveal delay={0.08}>
-              <div>
-                <h2 className="text-[clamp(26px,3vw,40px)] font-extrabold leading-[1.08] tracking-[-0.02em]">
-                  {t.servicesPage.tabs.stack}
-                </h2>
-                <p className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[15px] font-semibold text-muted">
-                  {(service.stack ?? group.stack).map((tool) => (
-                    <span key={tool}>{tool}</span>
-                  ))}
-                </p>
-                <p className="mt-4 text-[13px] text-subtle">{t.servicesPage.stackNote}</p>
-
+        {/* Deliverables + stack */}
+        {live ? (
+          <section className="relative z-[7] overflow-x-clip bg-[#F4F4F1] py-20 text-black lg:py-32">
+            <div className="container-y">
+              <h2 className="text-[clamp(36px,4.6vw,72px)] font-extrabold leading-[1.02] tracking-[-0.04em]">{t.servicesPage.tabs.deliverables}</h2>
+              <DealCards items={service.points} rtl={ctx.locale === 'ar'} />
+              <div className="mt-20 grid gap-14 border-t-2 border-black pt-10 lg:mt-28 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-20">
+                <div>
+                  <h2 className="text-[clamp(24px,2.4vw,36px)] font-extrabold tracking-[-0.03em]">{t.servicesPage.tabs.stack}</h2>
+                  <div className="mt-7">
+                    <ToolLogos stack={service.stack ?? group.stack} />
+                  </div>
+                  <p className="mt-7 text-[15px] font-medium text-black/70">{t.servicesPage.stackNote}</p>
+                </div>
                 {related.length > 0 && (
-                  <div className="mt-10 border-t border-line pt-6">
-                    <h3 className="text-[12px] font-bold uppercase tracking-[0.12em] text-subtle">
-                      {group.title}
-                    </h3>
-                    <ul className="mt-3 grid gap-2">
+                  <div>
+                    <h2 className="text-[clamp(24px,2.4vw,36px)] font-extrabold tracking-[-0.03em]">{group.title}</h2>
+                    <ul className="mt-5">
                       {related.map((item) => (
-                        <li key={item.slug}>
-                          <Link
-                            href={`${base}/services/${item.slug}`}
-                            className="group inline-flex items-center gap-2 text-[15px] font-bold text-muted transition-colors hover:text-yoca-lime"
-                          >
-                            <span aria-hidden="true" className="icon-arrow">→</span> {t.services.items[item.item].name}
+                        <li key={item.slug} className="border-b border-black/20">
+                          <Link href={`${base}/services/${item.slug}`} className="group flex min-h-14 items-center justify-between gap-4 py-3 text-[18px] font-extrabold tracking-[-0.02em] transition-colors hover:text-[#267800]">
+                            {t.services.items[item.item].name} <span aria-hidden="true" className="icon-arrow">→</span>
                           </Link>
                         </li>
                       ))}
@@ -224,9 +209,63 @@ export default async function ServiceDetailPage(props: PageProps) {
                   </div>
                 )}
               </div>
-            </Reveal>
-          </div>
-        </section>
+            </div>
+          </section>
+        ) : (
+          <section className="relative z-[7] bg-surface-deep py-16 lg:py-28">
+            <div className="container-y grid gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-20">
+              <Reveal>
+                <div>
+                  <h2 className="text-[clamp(26px,3vw,40px)] font-extrabold leading-[1.08] tracking-[-0.02em]">
+                    {t.servicesPage.tabs.deliverables}
+                  </h2>
+                  <ol className="mt-8 border-t border-line">
+                    {service.points.map((point, index) => (
+                      <li key={point} className="group relative grid grid-cols-[48px_minmax(0,1fr)] items-baseline gap-4 border-b border-line py-5 ps-5">
+                        <span aria-hidden="true" className="absolute inset-y-0 start-0 w-px bg-line transition-all duration-300 group-hover:w-[3px] group-hover:bg-yoca-lime" />
+                        <span className="text-[13px] font-extrabold tracking-[0.1em] text-yoca-lime">{String(index + 1).padStart(2, '0')}</span>
+                        <span className="text-[clamp(17px,1.6vw,22px)] font-bold tracking-[-0.01em] text-soft">{point}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </Reveal>
+              <Reveal delay={0.08}>
+                <div>
+                  <h2 className="text-[clamp(26px,3vw,40px)] font-extrabold leading-[1.08] tracking-[-0.02em]">
+                    {t.servicesPage.tabs.stack}
+                  </h2>
+                  <p className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[15px] font-semibold text-muted">
+                    {(service.stack ?? group.stack).map((tool) => (
+                      <span key={tool}>{tool}</span>
+                    ))}
+                  </p>
+                  <p className="mt-4 text-[13px] text-subtle">{t.servicesPage.stackNote}</p>
+
+                  {related.length > 0 && (
+                    <div className="mt-10 border-t border-line pt-6">
+                      <h3 className="text-[12px] font-bold uppercase tracking-[0.12em] text-subtle">
+                        {group.title}
+                      </h3>
+                      <ul className="mt-3 grid gap-2">
+                        {related.map((item) => (
+                          <li key={item.slug}>
+                            <Link
+                              href={`${base}/services/${item.slug}`}
+                              className="group inline-flex items-center gap-2 text-[15px] font-bold text-muted transition-colors hover:text-yoca-lime"
+                            >
+                              <span aria-hidden="true" className="icon-arrow">→</span> {t.services.items[item.item].name}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              </Reveal>
+            </div>
+          </section>
+        )}
 
         {/* The next service, already playing */}
         {live && next && nextService && (

@@ -73,7 +73,7 @@ export default async function ServicesPage() {
 
         {/* ── Three umbrellas with problem/deliverables/stack tabs ─ */}
         {live ? (
-          <ServiceStages t={sp} items={t.services.items} more={t.services.explore} base={base} />
+          <ServiceStages t={sp} items={t.services.items} more={t.services.explore} base={base} locale={ctx.locale} />
         ) : (
           <section className="relative z-[7] bg-surface py-16">
             <div className="container-y">

@@ -1,4 +1,6 @@
-import { COLORS, SCENES, type Env, type Scene } from '@/components/live/scenes';
+import { COLORS, SCENES as STORIES, type Env, type Scene, type SceneSpec } from '@/components/live/scenes';
+import { GAMES } from '@/components/live/games';
+import { ICONS } from '@/components/live/icons';
 
 /**
  * Yoca — the live screen: a display whose pixels are the slanted tile of the
@@ -10,6 +12,8 @@ import { COLORS, SCENES, type Env, type Scene } from '@/components/live/scenes';
  * - It only works while it is on screen; with "reduce motion" it draws one
  *   still moment and stops.
  */
+
+const SCENES: Record<string, SceneSpec> = { ...STORIES, ...GAMES, ...ICONS };
 
 const STAGE_W = 88;
 const STAGE_H = 54;
@@ -25,10 +29,14 @@ export interface ScreenOptions {
   bare: boolean;
   scene: string;
   photo?: HTMLImageElement | null;
+  onScore?: (score: number, over: boolean) => void;
 }
 export interface Screen {
   show: (scene: string) => void;
-  tap: () => void;
+  /** A tap at a place on the page; without a place (keyboard) the scene decides. */
+  tap: (clientX?: number, clientY?: number) => void;
+  /** Moves the hand by tiles (arrow keys). */
+  nudge: (tiles: number) => void;
   stop: () => void;
 }
 
@@ -55,7 +63,7 @@ export function startScreen(canvas: HTMLCanvasElement, options: ScreenOptions): 
   const ctx = canvas.getContext('2d');
   const small = document.createElement('canvas');
   const g = small.getContext('2d', { willReadFrequently: true });
-  if (!ctx || !g) return { show: () => undefined, tap: () => undefined, stop: () => undefined };
+  if (!ctx || !g) return { show: () => undefined, tap: () => undefined, nudge: () => undefined, stop: () => undefined };
 
   const { still, bare } = options;
   let cols = 0;
@@ -88,6 +96,9 @@ export function startScreen(canvas: HTMLCanvasElement, options: ScreenOptions): 
   let raf = 0;
   let last = 0;
   let taps = 0;
+  let tapAt: [number, number] | null = null;
+  /** Where the player's hand is (any pointer or the arrow keys), in stage units. */
+  let hand: [number, number] | null = null;
   const pointer = { x: -999, y: -999 };
   const font = getComputedStyle(document.body).fontFamily;
 
@@ -95,7 +106,10 @@ export function startScreen(canvas: HTMLCanvasElement, options: ScreenOptions): 
     const x0 = -(cols - STAGE_W) / 2;
     const y0 = -(rows - STAGE_H) / 2;
     const inside = pointer.x > -900;
-    return { x0, x1: x0 + cols, y0, y1: y0 + rows, mx: inside ? (pointer.x - ox) / cell + x0 : null, my: (pointer.y - oy) / cell + y0, tap: taps, font };
+    const game = SCENES[name].game;
+    const mx = game ? (hand ? hand[0] : null) : inside ? (pointer.x - ox) / cell + x0 : null;
+    const my = game && hand ? hand[1] : (pointer.y - oy) / cell + y0;
+    return { x0, x1: x0 + cols, y0, y1: y0 + rows, mx, my, tap: taps, tx: tapAt ? tapAt[0] : null, ty: tapAt ? tapAt[1] : null, font, report: options.onScore ?? (() => undefined) };
   };
 
   const read = (draw: Scene, at: number): Uint16Array => {
@@ -205,7 +219,7 @@ export function startScreen(canvas: HTMLCanvasElement, options: ScreenOptions): 
     if (!pc || !pixels || !gaps) return;
     const { data } = pixels;
     const reach = cell * 9;
-    const near = pointer.x > -900;
+    const near = pointer.x > -900 && !SCENES[name].game;
     const groups = new Map<number, number[]>();
     for (let i = 0; i < cur.length; i += 1) {
       const color = cur[i];
@@ -363,11 +377,13 @@ export function startScreen(canvas: HTMLCanvasElement, options: ScreenOptions): 
   });
   resize.observe(canvas);
 
+  const place = (x: number, y: number): [number, number] => [(x - ox) / cell - (cols - STAGE_W) / 2, (y - oy) / cell - (rows - STAGE_H) / 2];
   const move = (event: PointerEvent) => {
-    if (event.pointerType !== 'mouse') return;
     const box = canvas.getBoundingClientRect();
     const x = event.clientX - box.left;
     const y = event.clientY - box.top;
+    if (SCENES[name].game && box.width) hand = place(x, y);
+    if (event.pointerType !== 'mouse') return;
     const near = x > -20 && y > -20 && x < box.width + 20 && y < box.height + 20;
     pointer.x = near ? x : -999;
     pointer.y = near ? y : -999;
@@ -389,11 +405,18 @@ export function startScreen(canvas: HTMLCanvasElement, options: ScreenOptions): 
       old = { scene, time: Math.max(0, time), cells: null };
       wave = 0;
       name = next;
+      hand = null;
       scene = SCENES[name].make();
       time = 0;
     },
-    tap: () => {
+    tap: (clientX, clientY) => {
+      const box = canvas.getBoundingClientRect();
+      tapAt = clientX === undefined || clientY === undefined ? null : place(clientX - box.left, clientY - box.top);
+      if (tapAt) hand = tapAt;
       taps += 1;
+    },
+    nudge: (tiles) => {
+      hand = [Math.min(88, Math.max(0, (hand ? hand[0] : 44) + tiles)), hand ? hand[1] : 27];
     },
     stop: () => {
       pause();

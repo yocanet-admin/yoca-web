@@ -1,13 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import type { Dict } from '@/lib/i18n';
 import type { Locale } from '@/types';
 import { usePrefersReducedMotion } from '@/lib/reducedMotion';
 import { brandText } from '@/components/ui/BrandText';
 import LiveScreen from '@/components/live/LiveScreen';
+import type { Screen } from '@/components/live/screen';
 
 /** Every product on its own ground with its own live screen. */
 
@@ -40,7 +41,7 @@ export default function ProductStages({ p, base, locale }: { p: Dict['products']
 function Stage({ p, product, index, base, locale }: { p: Dict['products']; product: Item; index: number; base: string; locale: Locale }) {
   const reduced = usePrefersReducedMotion();
   const ref = useRef<HTMLLIElement>(null);
-  const [taps, setTaps] = useState(0);
+  const screen = useRef<Screen | null>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'center center'] });
   const scale = useTransform(scrollYProgress, [0.1, 1], [0.72, 1]);
   const rotate = useTransform(scrollYProgress, [0.1, 1], [index % 2 ? 5 : -5, 0]);
@@ -79,11 +80,11 @@ function Stage({ p, product, index, base, locale }: { p: Dict['products']; produ
           )}
         </div>
         <motion.div style={reduced ? undefined : { scale, rotate }} className={`lg:col-span-7 ${index % 2 ? 'live-bleed-start' : 'live-bleed-end'}`}>
-          <div onPointerDown={play ? () => setTaps((n) => n + 1) : undefined} className={play ? 'cursor-pointer select-none' : undefined}>
-            <LiveScreen scene={look.scene} taps={taps} className={`aspect-[4/3] w-full lg:aspect-auto lg:h-[min(calc(100svh-230px),44vw)] ${look.dark ? 'border border-line' : ''}`} />
+          <div onPointerDown={play ? () => screen.current?.tap() : undefined} className={play ? 'cursor-pointer select-none' : undefined}>
+            <LiveScreen scene={look.scene} control={screen} className={`aspect-[4/3] w-full lg:aspect-auto lg:h-[min(calc(100svh-230px),44vw)] ${look.dark ? 'border border-line' : ''}`} />
           </div>
           {play && !reduced && (
-            <button type="button" onClick={() => setTaps((n) => n + 1)} className="mt-4 inline-flex min-h-12 items-center gap-3 border border-white/40 px-5 text-[15px] font-bold transition-colors hover:border-yoca-lime hover:text-yoca-lime">
+            <button type="button" onClick={() => screen.current?.tap()} className="mt-4 inline-flex min-h-12 items-center gap-3 border border-white/40 px-5 text-[15px] font-bold transition-colors hover:border-yoca-lime hover:text-yoca-lime">
               <span aria-hidden="true" className="slant block h-3.5 w-4 bg-yoca-lime" />
               {PLAY[locale]}
             </button>
