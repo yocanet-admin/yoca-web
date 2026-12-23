@@ -26,7 +26,7 @@ export default function ServicesReel({ items, heading, sub, more, actions }: { i
   const [active, setActive] = useState(0);
 
   useEffect(() => {
-    const query = window.matchMedia('(min-width: 1024px) and (min-height: 620px) and (prefers-reduced-motion: no-preference)');
+    const query = window.matchMedia('(min-width: 1024px) and (min-height: 660px) and (prefers-reduced-motion: no-preference)');
     const apply = () => setPinned(query.matches);
     apply();
     query.addEventListener('change', apply);
@@ -110,7 +110,7 @@ export default function ServicesReel({ items, heading, sub, more, actions }: { i
       <div className={pinned ? 'sticky top-0 flex h-[100svh] flex-col justify-center overflow-x-clip pt-[72px]' : 'py-20'}>
         <div className="container-y">
           <div className="grid gap-4 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:items-end lg:gap-16">
-            <h2 className="max-w-[26ch] text-[clamp(32px,min(3.6vw,6.2svh),54px)] font-extrabold leading-[1.05] tracking-[-0.03em]">{heading}</h2>
+            <h2 className="max-w-[30ch] text-[clamp(30px,min(3.2vw,5.4svh),45px)] font-extrabold leading-[1.05] tracking-[-0.03em]">{heading}</h2>
             <p className="light-muted max-w-[46ch] text-[16px] leading-relaxed lg:justify-self-end">{sub}</p>
           </div>
         </div>
@@ -121,7 +121,7 @@ export default function ServicesReel({ items, heading, sub, more, actions }: { i
               return (
                 <li key={item.name} className="reel-panel snap-center border-s border-black/15 last:border-e">
                   <Link href={item.href} draggable={false} onFocus={() => reveal(index)} className={`group flex h-full flex-col px-6 transition-opacity duration-500 lg:px-10 ${on ? 'opacity-100' : 'opacity-50'}`}>
-                    <div aria-hidden="true" className="relative h-[30svh] w-full lg:h-[clamp(130px,calc(100svh-570px),360px)]">
+                    <div aria-hidden="true" className="relative h-[30svh] w-full lg:h-[clamp(130px,calc(100svh-585px),380px)]">
                       <span className={`absolute bottom-0 start-0 text-[clamp(120px,24svh,230px)] font-extrabold leading-[0.8] tracking-[-0.06em] text-black/10 transition-opacity duration-300 ${on ? 'opacity-0' : ''}`}>{index + 1}</span>
                       <div data-tiles={item.shape} data-tiles-tone="light" data-tiles-idle={on ? undefined : ''} className="absolute inset-0" />
                     </div>
