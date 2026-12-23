@@ -6,13 +6,13 @@ import { usePathname } from 'next/navigation';
 /**
  * Yoca — page scroll progress bar.
  * A 2px Electric Lime line under the fixed header that fills as the
- * visitor scrolls; springs for a fluid feel. Not shown in /admin.
+ * visitor scrolls; springs for a fluid feel. Not shown in /admin and on Yoca Creators (own header).
  */
 export default function ScrollProgress() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 140, damping: 28, mass: 0.4 });
   const pathname = usePathname();
-  if (pathname?.startsWith('/admin')) return null;
+  if (pathname?.startsWith('/admin') || /^\/[a-z]{2}\/creators(\/|$)/.test(pathname ?? '')) return null;
 
   return (
     <motion.div

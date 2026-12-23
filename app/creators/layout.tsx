@@ -1,0 +1,37 @@
+/* eslint-disable @next/next/no-img-element */
+import type { ReactNode } from 'react';
+import CreatorsHeader from '@/components/creators/CreatorsHeader';
+import { CREATORS_COPY } from '@/lib/creators/copy';
+import { getRequestContext } from '@/lib/seo';
+import './creators.css';
+
+/** Yoca Creators — a site of its own inside the Yoca app: own header, footer, type and ground. */
+export default async function CreatorsLayout({ children }: { children: ReactNode }) {
+  const ctx = await getRequestContext();
+  const t = CREATORS_COPY[ctx.locale];
+  const links: Array<[string, string]> = [[t.nav.creators, '#creators'], [t.nav.brands, '#brands'], [t.nav.services, '#services'], [t.nav.stories, '#ugc'], [t.nav.matching, '#matching'], [t.nav.academy, '#academy']];
+  return (
+    <div className="cr" data-creators="">
+      <CreatorsHeader t={t.nav} base={ctx.base} locale={ctx.locale} />
+      <main id="main">{children}</main>
+      <footer className="bg-[#0A0A0A] px-5 pb-8 pt-16 text-white sm:px-8">
+        <div className="grid gap-12 lg:grid-cols-[2fr_1fr_1fr]">
+          <div>
+            <img src="/creators/brand/creators-stacked-dark-ground.svg" alt="Yoca Creators" width={384} height={142} className="h-28 w-auto" />
+            <p className="mt-7 max-w-[30ch] text-[20px] font-bold leading-snug">{t.footer.text}</p>
+            <img src="/creators/brand/creators-signature-dark-ground.svg" alt="Powered by Yoca Growth Engine" width={470} height={40} className="mt-6 h-5 w-auto" />
+          </div>
+          <nav aria-label={t.footer.explore}>
+            <h2 className="text-[16px] font-bold text-white/70">{t.footer.explore}</h2>
+            <ul className="mt-3">{links.map(([name, href]) => <li key={href}><a href={href} className="block py-2 text-[18px] font-bold hover:text-[#A2FF00]">{name}</a></li>)}</ul>
+          </nav>
+          <nav aria-label={t.footer.yoca}>
+            <h2 className="text-[16px] font-bold text-white/70">{t.footer.yoca}</h2>
+            <ul className="mt-3">{([[t.nav.back, ctx.base], [t.nav.contact, `${ctx.base}/contact`], [t.footer.privacy, `${ctx.base}/privacy`]] as Array<[string, string]>).map(([name, href]) => <li key={href}><a href={href} className="block py-2 text-[18px] font-bold hover:text-[#A2FF00]">{name}</a></li>)}</ul>
+          </nav>
+        </div>
+        <p className="mt-14 border-t border-white/20 pt-5 text-[15px] text-white/70">© {new Date().getFullYear()} Yoca</p>
+      </footer>
+    </div>
+  );
+}

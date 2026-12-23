@@ -86,6 +86,7 @@ export default async function SiteHeader({ t, path = '/', localePaths }: SiteHea
   // Overlay menu still lists every page (incl. Check-Up + Contact).
   const overlayItems: MenuItem[] = [
     ...items,
+    { title: 'Creators', url: `${base}/creators` },
     { title: t.nav.checkup, url: `${base}/checkup` },
     { title: t.nav.contact, url: `${base}/contact` },
   ];
@@ -136,6 +137,12 @@ export default async function SiteHeader({ t, path = '/', localePaths }: SiteHea
                 )}
               </li>
             ))}
+            {/* The way into Yoca Creators (components/creators/WorldGate plays the passage) */}
+            <li>
+              <Link href={`${base}/creators`} className="slant ms-1 inline-block whitespace-nowrap bg-yoca-lime px-4 py-1.5 text-[14px] font-extrabold text-black transition-colors hover:bg-white">
+                Creators
+              </Link>
+            </li>
           </ul>
         </nav>
 

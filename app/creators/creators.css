@@ -1,0 +1,79 @@
+/* Yoca Creators — its own type and motion; tokens in docs/creators/DESIGN-SYSTEM.md */
+@font-face { font-family: 'Archivo Creators'; src: url('/creators/fonts/archivo-latin-wdth-normal.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: 'Archivo Creators'; src: url('/creators/fonts/archivo-latin-ext-wdth-normal.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; unicode-range: U+0100-0130, U+0132-02BA, U+02BD-02C5, U+02C7-02CC, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0; }
+@font-face { font-family: 'Kufi Creators'; src: url('/creators/fonts/noto-kufi-arabic-arabic-wght-normal.woff2') format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+
+.cr { position: relative; z-index: 7; background: #f6f3ec; color: #0a0a0a; }
+.cr ::selection { background: #ff4a1c; color: #fff; }
+.cr :focus-visible { outline: 3px solid #ff4a1c; outline-offset: 3px; }
+.cr-display { font-family: 'Archivo Creators', 'Kufi Creators', var(--font-manrope), sans-serif; font-weight: 880; font-stretch: 98%; letter-spacing: -0.045em; text-wrap: balance; word-spacing: 0.1em; }
+/* Dotted capitals and cedillas need room between the lines. */
+.cr-display:lang(tr), .cr-display:lang(az) { line-height: 1.01 !important; }
+[dir='rtl'] .cr-display { letter-spacing: 0; line-height: 1.18; font-weight: 800; }
+.cr-button { display: inline-flex; min-height: 58px; align-items: center; padding: 0 26px; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); transition: clip-path 0.25s, background-color 0.2s, color 0.2s; }
+.cr-button:hover { clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%); }
+.cr-link { position: relative; }
+.cr-link::after { content: ''; position: absolute; inset-inline: 16px; bottom: 9px; height: 3px; background: #a2ff00; transform: scaleX(0); transform-origin: left; transition: transform 0.25s; }
+.cr-link:hover::after { transform: scaleX(1); }
+.cr-tag { clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 100%, 0 100%); padding-inline-end: 20px; }
+[dir='rtl'] .cr-tag { clip-path: polygon(0 0, 100% 0, 100% 100%, 7px 100%); }
+
+/* Hero */
+.cr-room { perspective: 1100px; perspective-origin: 50% 46%; }
+.cr-card { --u: min(1vw, 1.9svh); width: calc(var(--u) * 19); margin: calc(var(--u) * -17) 0 0 calc(var(--u) * -9.5); overflow: hidden; transform: translate3d(calc(var(--x) * 1vw), calc(var(--y) * 1svh), var(--z)) rotate(var(--r)); box-shadow: 0 30px 60px rgba(10, 10, 10, 0.16); }
+.cr-letter { font-variation-settings: 'wdth' var(--w, 98); transition: font-variation-settings 0.22s; }
+.cr-hero-copy { opacity: calc(1 - var(--fly, 0) * 1.6); transform: translateY(calc(var(--fly, 0) * -12svh)); }
+@media (max-width: 767px) { .cr-card { --u: 1.75vw; } .cr-room { bottom: 34%; perspective-origin: 50% 60%; } }
+
+/* Worlds */
+@media (min-width: 1024px) {
+  .cr-worlds { grid-template-columns: 1fr 1fr; transition: grid-template-columns 0.6s cubic-bezier(0.22, 0.72, 0.18, 1); }
+  .cr-worlds[data-open='0'] { grid-template-columns: 1.45fr 1fr; }
+  .cr-worlds[data-open='1'] { grid-template-columns: 1fr 1.45fr; }
+}
+
+/* Wall */
+@media (min-width: 1024px) { .cr-column { transform: translateY(calc((var(--p, 0.5) - 0.5) * var(--c) * 190px)); } }
+
+/* Services */
+.cr-service { transition: font-variation-settings 0.3s, padding 0.3s; font-variation-settings: 'wdth' 72; }
+.cr-service.is-on { font-variation-settings: 'wdth' 104; }
+.cr-fold { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.35s, visibility 0.35s; }
+.cr-fold.is-open { grid-template-rows: 1fr; visibility: visible; }
+.cr-fold > div { min-height: 0; overflow: hidden; }
+.cr-swap { clip-path: inset(100% 0 0 0); transition: clip-path 0.45s cubic-bezier(0.22, 0.72, 0.18, 1), z-index 0s 0.45s; }
+.cr-swap.is-on { clip-path: inset(0); z-index: 1; transition: clip-path 0.45s cubic-bezier(0.22, 0.72, 0.18, 1); }
+
+/* Stories */
+.cr-strip { scroll-snap-type: x proximity; scroll-padding-inline: 20px; scrollbar-width: none; }
+.cr-strip > li { scroll-snap-align: start; }
+
+/* Impact */
+.cr-stage { container-type: size; }
+@media (min-width: 1024px) { .cr-stage { --k: 1.95; } }
+.cr-actor { left: calc(var(--x) * 1%); }
+[dir='rtl'] .cr-actor { left: calc(100% - var(--x) * 1%); }
+.cr-actor { transition: left 0.8s, top 0.8s, width 0.8s, transform 0.8s; transition-timing-function: cubic-bezier(0.3, 0.9, 0.2, 1); }
+.cr-step { visibility: hidden; opacity: 0; transform: translateY(24px); transition: opacity 0.25s, transform 0.35s, visibility 0.25s; }
+.cr-step.is-on { visibility: visible; opacity: 1; transform: none; }
+
+/* Matching */
+.cr-node { aspect-ratio: 1; background-size: cover; background-position: 50% 42%; transform: translate(-50%, -50%); transition: left 0.7s, top 0.7s, width 0.7s, opacity 0.5s; transition-timing-function: cubic-bezier(0.3, 0.9, 0.2, 1); }
+.cr-wire { transition: x2 0.7s, y2 0.7s, opacity 0.5s; }
+
+/* Finale */
+.cr-parade { transform: translateX(calc(var(--p, 0.5) * -60vw)) rotate(-4deg); width: max-content; }
+[dir='rtl'] .cr-parade { transform: translateX(calc(var(--p, 0.5) * 60vw)) rotate(4deg); }
+.cr[data-world='brand'] .cr-finale-actions [data-for='brand'] { order: -1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .cr-line { animation: cr-rise 0.7s cubic-bezier(0.2, 0.9, 0.2, 1) calc(var(--i) * 70ms) backwards; }
+  .cr-card > * { animation: cr-reveal 0.8s cubic-bezier(0.2, 0.9, 0.2, 1) calc(var(--i) * 60ms) backwards; }
+  .cr-index { animation: cr-open 0.35s cubic-bezier(0.2, 0.9, 0.2, 1); }
+  .cr-lockup { animation: cr-lockup linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+}
+@keyframes cr-rise { from { transform: translateY(0.5em); clip-path: inset(0 0 100% 0); } to { transform: none; clip-path: inset(-0.2em -1em -0.3em 0); } }
+@keyframes cr-reveal { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+@keyframes cr-open { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes cr-lockup { from { transform: translateY(80px) skewX(-14deg); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .cr *, .cr *::after { transition-duration: 0.01ms !important; animation: none !important; } }

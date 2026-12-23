@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Manrope } from 'next/font/google';
 import CookieConsent from '@/components/ui/CookieConsent';
 import ScrollProgress from '@/components/ui/ScrollProgress';
+import WorldGate from '@/components/creators/WorldGate';
 import VercelAnalytics from '@/components/ui/VercelAnalytics';
 import { getDict } from '@/lib/i18n';
 import { getContent } from '@/lib/content';
@@ -58,6 +59,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {t.common.skipToContent}
         </a>
         <ScrollProgress />
+        <WorldGate />
         {children}
         <CookieConsent
           label={t.common.cookies}
