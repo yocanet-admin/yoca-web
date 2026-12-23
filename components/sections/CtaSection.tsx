@@ -18,7 +18,7 @@ export default function CtaSection({ t, base, tiles }: CtaSectionProps) {
       <section className="relative z-[7] overflow-hidden bg-yoca-lime py-20 text-black lg:py-32">
         <div className="container-y grid items-center gap-12 lg:grid-cols-2 lg:gap-[6vw]">
           <div>
-            <h2 className="text-[clamp(42px,5.4vw,84px)] font-extrabold leading-[1.02] tracking-[-0.035em]">
+            <h2 className="text-[clamp(40px,4.5vw,70px)] font-extrabold leading-[1.02] tracking-[-0.035em]">
               <SplitWords text={t.heading} />
             </h2>
             <p className="mt-6 max-w-[46ch] text-[17px] font-medium leading-relaxed text-black/75">{t.body}</p>

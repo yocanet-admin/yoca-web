@@ -10,6 +10,11 @@ import ServiceUmbrellas from '@/components/sections/ServiceUmbrellas';
 import Reveal from '@/components/ui/Reveal';
 import { getDict } from '@/lib/i18n';
 import { getContent } from '@/lib/content';
+import { fetchSections } from '@/lib/supabase';
+import LiveScreen from '@/components/live/LiveScreen';
+import ServiceStages from '@/components/live/ServiceStages';
+import TileField from '@/components/tiles/TileField';
+import { SERVICE_PAGES } from '@/lib/servicePages';
 import { buildMetadata, breadcrumbSchema, getRequestContext, jsonLdString } from '@/lib/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -28,6 +33,8 @@ export default async function ServicesPage() {
   const t = await getContent(ctx.locale);
   const base = ctx.base;
   const sp = t.servicesPage;
+  // Admin → Bölümler → “Site hareketi”: off brings back the still page.
+  const live = (await fetchSections()).motion ?? true;
 
   return (
     <>
@@ -43,6 +50,7 @@ export default async function ServicesPage() {
         }}
       />
       <SiteHeader t={t} path="/services" />
+      {live && <TileField />}
       <main id="main">
         {/* ── Intro ─────────────────────────────────────────────── */}
         <PageIntro
@@ -50,20 +58,29 @@ export default async function ServicesPage() {
           title={t.services.heading}
           sub={t.services.sub}
           compact
-          rail={t.services.items.map((item, index) => (
-            <span key={item.name} className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.12em] text-subtle">
-              <span className="text-yoca-lime">{String(index + 1).padStart(2, '0')}</span>
-              {item.name}
-            </span>
+          aside={live ? <LiveScreen scene="system" bare className="aspect-[88/54] w-full" /> : undefined}
+          rail={(live ? [...SERVICE_PAGES].sort((a, b) => a.group - b.group) : SERVICE_PAGES).map((page) => (
+            <a
+              key={page.slug}
+              href={live ? `#${page.slug}` : `${base}/services/${page.slug}`}
+              className="-my-1.5 flex items-center gap-2 py-1.5 text-[13px] font-bold text-muted transition-colors hover:text-yoca-lime"
+            >
+              <span aria-hidden="true" className="slant block h-2 w-2.5 bg-yoca-green" />
+              {t.services.items[page.item]?.name}
+            </a>
           ))}
         />
 
         {/* ── Three umbrellas with problem/deliverables/stack tabs ─ */}
-        <section className="relative z-[7] bg-surface py-16">
-          <div className="container-y">
-            <ServiceUmbrellas t={sp} serviceNames={t.services.items.map((item) => item.name)} base={base} />
-          </div>
-        </section>
+        {live ? (
+          <ServiceStages t={sp} items={t.services.items} more={t.services.explore} base={base} />
+        ) : (
+          <section className="relative z-[7] bg-surface py-16">
+            <div className="container-y">
+              <ServiceUmbrellas t={sp} serviceNames={t.services.items.map((item) => item.name)} base={base} />
+            </div>
+          </section>
+        )}
 
         {/* ── Process — soft-white break, one horizontal sequence ── */}
         <section className="section-light relative z-[7] py-20 lg:py-32">
@@ -93,7 +110,7 @@ export default async function ServicesPage() {
           </div>
         </section>
 
-        <CtaSection t={t.cta} base={base} />
+        <CtaSection t={t.cta} base={base} tiles={live} />
       </main>
       <SiteFooter t={t} />
     </>

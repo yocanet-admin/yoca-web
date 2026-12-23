@@ -10,6 +10,9 @@ import CtaSection from '@/components/sections/CtaSection';
 import Reveal from '@/components/ui/Reveal';
 import { getDict } from '@/lib/i18n';
 import { getContent } from '@/lib/content';
+import { fetchSections } from '@/lib/supabase';
+import TileField from '@/components/tiles/TileField';
+import LiveScreen from '@/components/live/LiveScreen';
 import { buildMetadata, breadcrumbSchema, getRequestContext, jsonLdString } from '@/lib/seo';
 import { SERVICE_PAGES } from '@/lib/servicePages';
 
@@ -58,11 +61,15 @@ export default async function ServiceDetailPage(props: PageProps) {
   const ctx = await getRequestContext();
   const t = await getContent(ctx.locale);
   const base = ctx.base;
+  // Admin → Bölümler → “Site hareketi”: off brings back the still picture.
+  const live = (await fetchSections()).motion ?? true;
   const entry = resolve(params.slug);
   if (!entry) notFound();
 
   const service = t.services.items[entry.item];
   const group = t.servicesPage.groups[entry.group];
+  const next = SERVICES[(SERVICES.indexOf(entry) + 1) % SERVICES.length];
+  const nextService = t.services.items[next.item];
   const related = SERVICES.filter(
     (item) => item.group === entry.group && item.slug !== entry.slug,
   );
@@ -82,6 +89,7 @@ export default async function ServiceDetailPage(props: PageProps) {
         }}
       />
       <SiteHeader t={t} path={`/services/${entry.slug}`} />
+      {live && <TileField />}
       <main id="main">
         <PageIntro
           crumbs={[
@@ -96,35 +104,60 @@ export default async function ServiceDetailPage(props: PageProps) {
           compact
         />
 
-        <PageVisual src={`/visuals/services/${entry.slug}.webp`} priority />
+        {live ? (
+          <section className="relative z-[7] bg-surface-deep pb-12 lg:pb-20">
+            <div className="container-y">
+              <LiveScreen scene={entry.scene} photo={`/visuals/services/${entry.slug}.webp`} priority className="aspect-[4/3] w-full border border-line lg:aspect-[21/9]" />
+            </div>
+          </section>
+        ) : (
+          <PageVisual src={`/visuals/services/${entry.slug}.webp`} priority />
+        )}
 
-        {/* Problem → What changes — soft-white editorial spread */}
-        <section className="section-light relative z-[7] py-16 lg:py-28">
-          <div className="container-y grid gap-12 lg:grid-cols-2 lg:gap-20">
-            <Reveal>
-              <div>
-                <p className="flex items-center gap-2.5 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[rgba(5,5,5,0.55)]">
-                  <span aria-hidden="true" className="slant block h-2.5 w-3 bg-[#050505]" />
-                  {t.servicesPage.tabs.problem}
-                </p>
-                <p className="mt-6 max-w-[40ch] text-[clamp(22px,2.4vw,32px)] font-bold leading-[1.35] tracking-[-0.02em]">
-                  {service.problem ?? group.problem}
-                </p>
-              </div>
-            </Reveal>
-            <Reveal delay={0.1}>
-              <div className="lg:border-s lg:border-[rgba(5,5,5,0.16)] lg:ps-16">
-                <p className="flex items-center gap-2.5 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[#267800]">
-                  <span aria-hidden="true" className="slant block h-2.5 w-3 bg-yoca-green" />
-                  {t.servicesPage.tabs.changes}
-                </p>
-                <p className="mt-6 max-w-[40ch] text-[clamp(22px,2.4vw,32px)] font-bold leading-[1.35] tracking-[-0.02em]">
-                  {service.changes}
-                </p>
-              </div>
-            </Reveal>
-          </div>
-        </section>
+        {/* Problem → What changes: two grounds, one turn */}
+        {live ? (
+          <section className="relative z-[7] grid text-black lg:grid-cols-2">
+            <div className="bg-[#F4F4F1] px-6 py-16 lg:py-28 lg:pe-[5vw] lg:ps-[max(24px,calc((100vw-1152px)/2+24px))]">
+              <h2 className="text-[15px] font-extrabold">{t.servicesPage.tabs.problem}</h2>
+              <Reveal>
+                <p className="mt-5 max-w-[30ch] text-[clamp(24px,2.5vw,38px)] font-extrabold leading-[1.22] tracking-[-0.025em]">{service.problem ?? group.problem}</p>
+              </Reveal>
+            </div>
+            <div className="bg-yoca-lime px-6 py-16 lg:py-28 lg:pe-[max(24px,calc((100vw-1152px)/2+24px))] lg:ps-[5vw]">
+              <h2 className="text-[15px] font-extrabold">{t.servicesPage.tabs.changes}</h2>
+              <Reveal delay={0.12}>
+                <p className="mt-5 max-w-[24ch] text-[clamp(28px,3.2vw,50px)] font-extrabold leading-[1.1] tracking-[-0.035em]">{service.changes}</p>
+              </Reveal>
+            </div>
+          </section>
+        ) : (
+          <section className="section-light relative z-[7] py-16 lg:py-28">
+            <div className="container-y grid gap-12 lg:grid-cols-2 lg:gap-20">
+              <Reveal>
+                <div>
+                  <p className="flex items-center gap-2.5 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[rgba(5,5,5,0.55)]">
+                    <span aria-hidden="true" className="slant block h-2.5 w-3 bg-[#050505]" />
+                    {t.servicesPage.tabs.problem}
+                  </p>
+                  <p className="mt-6 max-w-[40ch] text-[clamp(22px,2.4vw,32px)] font-bold leading-[1.35] tracking-[-0.02em]">
+                    {service.problem ?? group.problem}
+                  </p>
+                </div>
+              </Reveal>
+              <Reveal delay={0.1}>
+                <div className="lg:border-s lg:border-[rgba(5,5,5,0.16)] lg:ps-16">
+                  <p className="flex items-center gap-2.5 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[#267800]">
+                    <span aria-hidden="true" className="slant block h-2.5 w-3 bg-yoca-green" />
+                    {t.servicesPage.tabs.changes}
+                  </p>
+                  <p className="mt-6 max-w-[40ch] text-[clamp(22px,2.4vw,32px)] font-bold leading-[1.35] tracking-[-0.02em]">
+                    {service.changes}
+                  </p>
+                </div>
+              </Reveal>
+            </div>
+          </section>
+        )}
 
         {/* How this becomes real — one localized flow, animates once */}
         {t.servicesPage.flows?.[entry.item] && (
@@ -195,7 +228,22 @@ export default async function ServiceDetailPage(props: PageProps) {
           </div>
         </section>
 
-        <CtaSection t={t.cta} base={base} />
+        {/* The next service, already playing */}
+        {live && next && nextService && (
+          <section className="relative z-[7] bg-yoca-green text-black">
+            <Link href={`${base}/services/${next.slug}`} className="group container-y grid items-center gap-8 py-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16 lg:py-20">
+              <span>
+                <span className="block text-[clamp(34px,4.6vw,72px)] font-extrabold leading-[1.02] tracking-[-0.04em]">
+                  {nextService.name} <span aria-hidden="true" className="icon-arrow">→</span>
+                </span>
+                <span className="mt-4 block max-w-[48ch] text-[17px] font-medium leading-relaxed text-black/75">{nextService.desc}</span>
+              </span>
+              <LiveScreen scene={next.scene} className="aspect-[3/2] w-full" />
+            </Link>
+          </section>
+        )}
+
+        <CtaSection t={t.cta} base={base} tiles={live} />
       </main>
       <SiteFooter t={t} />
     </>

@@ -948,6 +948,30 @@
       padding-inline: max(48px, calc((100vw - 1200px) / 2 + 48px));
     }
   }
+  /* The corner tiles make room for a moving figure. */
+  @media (min-width: 1024px) {
+    .intro-slab-quiet::before,
+    .intro-slab-quiet::after {
+      display: none;
+    }
+  }
+  /* On wide screens a live screen leaves the text column and runs towards the edge. */
+  @media (min-width: 1024px) {
+    .live-bleed-end {
+      margin-inline-end: calc(min(0px, (1152px - 100vw) / 2) + 16px);
+    }
+    .live-bleed-start {
+      margin-inline-start: calc(min(0px, (1152px - 100vw) / 2) + 16px);
+    }
+  }
+  /* Live screen: the picture underneath stays until the screen is drawn. */
+  .live-canvas {
+    opacity: 0;
+    transition: opacity 0.35s;
+  }
+  .live-canvas[data-on] {
+    opacity: 1;
+  }
   /* Tile field: the still mark steps aside once the tiles stand in its place. */
   html[data-tiles-on] .tiles-fallback {
     visibility: hidden;

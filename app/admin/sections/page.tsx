@@ -8,7 +8,7 @@ import type { SectionRow } from '@/types';
 
 const LABELS: Record<string, string> = {
   hero: 'Hero (giriş)',
-  motion: 'Ana sayfa hareketi (parçalar) — kapatınca sade görünüme döner',
+  motion: 'Site hareketi (ana sayfa, hizmetler, ürünler) — kapatınca sade görünüme döner',
   bento: 'Üç sistem (Brand → Growth → Scale)',
   work: 'Projeler',
   services: 'Hizmetler',
