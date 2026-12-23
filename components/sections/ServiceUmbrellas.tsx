@@ -25,6 +25,7 @@ const GROUP_SERVICES: Array<Array<[number, string]>> = [
   [
     [0, 'brand-strategy-identity'],
     [3, 'creative-production'],
+    [6, 'ugc-creator-content'],
   ],
   [
     [1, 'web-digital-experiences'],

@@ -134,6 +134,22 @@ const DRAWERS: Record<string, Drawer> = {
     box(g, 17, 38, 10, 6, p.grey);
     box(g, 5, 47, 22, 5, p.lime);
   }],
+  creator: [54, 56, (g, p) => {
+    g.save();
+    g.translate(11, 0);
+    ring(g, 32, 56, 2, p.ink);
+    box(g, 12, 3, 8, 1.5, p.ink);
+    box(g, 4, 8, 24, 32, p.green);
+    poly(g, [[11, 16], [22, 24], [11, 32]], p.lime);
+    box(g, 4, 43, 16, 2, p.ink);
+    box(g, 4, 47, 24, 1, p.grey);
+    box(g, 4, 50, 15, 2, p.lime);
+    g.restore();
+    // reactions on both sides: a heart and a speech bubble
+    poly(g, [[43, 13], [46, 10], [48.5, 12.5], [51, 10], [54, 13], [54, 16], [48.5, 22], [43, 16]], p.lime);
+    box(g, 0, 28, 11, 8, p.ink);
+    poly(g, [[6, 35], [11, 35], [11, 40]], p.ink);
+  }],
   scale: [60, 60, (g, p) => {
     for (let i = 0; i < 9; i += 1) mark(g, (i % 3) * 21, Math.floor(i / 3) * 21, 0.255, p);
   }],

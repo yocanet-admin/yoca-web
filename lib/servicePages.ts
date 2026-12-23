@@ -11,4 +11,5 @@ export const SERVICE_PAGES: ReadonlyArray<{ slug: string; item: number; group: n
   { slug: 'creative-production', item: 3, group: 0 },
   { slug: 'ai-automation', item: 4, group: 2 },
   { slug: 'digital-product-development', item: 5, group: 2 },
+  { slug: 'ugc-creator-content', item: 6, group: 0 },
 ];

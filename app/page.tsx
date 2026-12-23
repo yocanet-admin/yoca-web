@@ -24,6 +24,9 @@ import { fetchSections } from '@/lib/supabase';
 import { SERVICE_SLUGS } from '@/lib/serviceSlugs';
 import { buildMetadata, getRequestContext, jsonLdString, breadcrumbSchema } from '@/lib/seo';
 
+/** Order and shape of the services on the homepage: [index in services.items, tile shape]. */
+const REEL: Array<[number, string]> = [[0, 'type'], [1, 'web'], [2, 'growth'], [3, 'media'], [6, 'creator'], [4, 'flow'], [5, 'phone']];
+
 export async function generateMetadata(): Promise<Metadata> {
   const ctx = await getRequestContext();
   const t = getDict(ctx.locale);
@@ -95,13 +98,10 @@ export default async function HomePage() {
               heading={<SplitWords text={t.services.heading} />}
               sub={t.services.sub}
               more={t.services.explore}
-              items={t.services.items.map((item, i) => ({
-                name: item.name,
-                desc: item.desc,
-                result: item.changes,
-                href: `${base}/services/${SERVICE_SLUGS[i] ?? ''}`,
-                shape: ['type', 'web', 'growth', 'media', 'flow', 'phone'][i] ?? 'mark',
-              }))}
+              items={REEL.flatMap(([index, shape]) => {
+                const item = t.services.items[index];
+                return item ? [{ name: item.name, desc: item.desc, result: item.changes, href: `${base}/services/${SERVICE_SLUGS[index]}`, shape }] : [];
+              })}
               actions={
                 <Link href={`${base}/contact`} className="inline-flex min-h-[50px] items-center rounded-[3px] bg-black px-7 text-[15px] font-bold text-white transition-colors hover:bg-[#2a2d33]">
                   {t.cta.button}

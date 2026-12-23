@@ -6,4 +6,5 @@ export const SERVICE_SLUGS = [
   'creative-production',
   'ai-automation',
   'digital-product-development',
+  'ugc-creator-content',
 ] as const;

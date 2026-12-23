@@ -50,7 +50,7 @@ const lang = (locale: string) => LOCALE_NAMES[locale] ?? locale;
 /** Existing internal paths the model may suggest for internal linking. */
 export const INTERNAL_PATHS = [
   '/services', '/services/brand-strategy-identity', '/services/web-digital-experiences', '/services/growth-performance',
-  '/services/creative-production', '/services/ai-automation', '/services/digital-product-development',
+  '/services/creative-production', '/services/ai-automation', '/services/digital-product-development', '/services/ugc-creator-content',
   '/products', '/work', '/about', '/checkup', '/contact', '/insights',
 ];
 

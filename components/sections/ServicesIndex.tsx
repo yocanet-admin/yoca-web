@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { usePrefersReducedMotion } from '@/lib/reducedMotion';
 import type { Dict } from '@/lib/i18n';
 import { EASE_YOCA } from '@/lib/motion';
+import { SERVICE_SLUGS } from '@/lib/serviceSlugs';
 
 /**
  * Yoca — interactive services index (client).
@@ -17,8 +18,6 @@ import { EASE_YOCA } from '@/lib/motion';
  * devices, so nothing is hover-only. Keyboard focus drives the preview too.
  */
 
-const SERVICE_SLUGS = ['brand-strategy-identity', 'web-digital-experiences', 'growth-performance', 'creative-production', 'ai-automation', 'digital-product-development'];
-
 interface ServicesIndexProps {
   t: Dict['services'];
   /** Localized step flows per service (servicesPage.flows). */
@@ -26,7 +25,7 @@ interface ServicesIndexProps {
   base: string;
 }
 
-/** Six literal previews — each must read as its service in under a second.
+/** Literal previews — each must read as its service in under a second.
  *  Word-based ones use the localized flow labels; none animate while idle. */
 function Preview({ index, reduced, flow }: { index: number; reduced: boolean; flow: string[] }) {
   const swap = {
@@ -117,7 +116,7 @@ function Preview({ index, reduced, flow }: { index: number; reduced: boolean; fl
             </div>
           </div>
         )}
-        {index === 4 && flowNodes(flow)}
+        {(index === 4 || index === 6) && flowNodes(flow)}
         {index === 5 && (
           /* Product: wireframe → interface → product (three frames) + flow words */
           <div className="grid gap-5">

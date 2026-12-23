@@ -125,10 +125,10 @@ export function organizationSchema(host: string): JsonLd {
 
 export function professionalServiceSchema(host: string, locale: Locale): JsonLd {
   const descriptions: Record<Locale, string> = {
-    en: 'Brand strategy, web experiences, growth systems, creative production, AI automation and digital product development.',
-    tr: 'Marka stratejisi, web deneyimleri, büyüme sistemleri, yaratıcı üretim, yapay zekâ otomasyonu ve dijital ürün geliştirme.',
-    az: 'Brend strategiyası, veb təcrübələri, inkişaf sistemləri, kreativ istehsal, süni intellekt avtomatlaşdırması və rəqəmsal məhsul inkişafı.',
-    ar: 'استراتيجية العلامة، التجارب الرقمية، أنظمة النمو، الإنتاج الإبداعي، أتمتة الذكاء الاصطناعي وتطوير المنتجات الرقمية.',
+    en: 'Brand strategy, web experiences, growth systems, creative production, UGC, AI automation and digital product development.',
+    tr: 'Marka stratejisi, web deneyimleri, büyüme sistemleri, yaratıcı üretim, UGC, yapay zekâ otomasyonu ve dijital ürün geliştirme.',
+    az: 'Brend strategiyası, veb təcrübələri, inkişaf sistemləri, kreativ istehsal, UGC, süni intellekt avtomatlaşdırması və rəqəmsal məhsul inkişafı.',
+    ar: 'استراتيجية العلامة، التجارب الرقمية، أنظمة النمو، الإنتاج الإبداعي، UGC، أتمتة الذكاء الاصطناعي وتطوير المنتجات الرقمية.',
   };
   return {
     '@context': 'https://schema.org',

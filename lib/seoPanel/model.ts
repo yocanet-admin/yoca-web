@@ -242,10 +242,10 @@ export function validateKeyword(v: Partial<Record<keyof KeywordInput, unknown>>,
 }
 
 /** Groups for the suggested keyword list (by target page), in display order. */
-export const SUGGESTION_GROUPS = ['Marka', 'Marka stratejisi', 'Web', 'Büyüme', 'Kreatif', 'AI otomasyon', 'Dijital ürün', 'Ürünler', 'Diğer'] as const;
+export const SUGGESTION_GROUPS = ['Marka', 'Marka stratejisi', 'Web', 'Büyüme', 'Kreatif', 'UGC', 'AI otomasyon', 'Dijital ürün', 'Ürünler', 'Diğer'] as const;
 const SERVICE_GROUP: Record<string, (typeof SUGGESTION_GROUPS)[number]> = {
   'brand-strategy-identity': 'Marka stratejisi', 'web-digital-experiences': 'Web', 'growth-performance': 'Büyüme',
-  'creative-production': 'Kreatif', 'ai-automation': 'AI otomasyon', 'digital-product-development': 'Dijital ürün',
+  'creative-production': 'Kreatif', 'ai-automation': 'AI otomasyon', 'digital-product-development': 'Dijital ürün', 'ugc-creator-content': 'UGC',
 };
 export function suggestionGroup(path: string): (typeof SUGGESTION_GROUPS)[number] {
   const parts = path.split('/').filter(Boolean); // ['tr', 'services', 'web-…']
