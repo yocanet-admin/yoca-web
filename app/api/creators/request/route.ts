@@ -2,7 +2,7 @@ import { after, NextRequest, NextResponse } from 'next/server';
 import { clientIp, rateLimited } from '@/lib/formGuard';
 import { notifyCreators } from '@/lib/creators/notify';
 import { fingerprint, readSubmission, type Submission } from '@/lib/creators/request';
-import { previewOnLive } from '@/lib/creators/server';
+import { creatorsClosed } from '@/lib/creators/environment';
 import { logSpam, screenSubmission } from '@/lib/spam';
 import { getSupabaseServiceRole } from '@/lib/supabase';
 
@@ -25,12 +25,14 @@ export async function POST(request: NextRequest) {
   if (!read.ok) return no('fields', 422, { fields: read.fields });
   const one = read.value;
 
+  // Checked before the first connection: a preview never touches the live database.
+  if (creatorsClosed()) return no('preview', 503);
+
   const verdict = screenSubmission({ honeypot: body.website, elapsed: body.elapsed, name: one.name, company: one.company, email: one.email, message: String(one.data.bio ?? one.data.summary ?? '') });
   if (verdict.spam) {
-    if (!previewOnLive()) await logSpam('creators', verdict.reasons);
+    await logSpam('creators', verdict.reasons);
     return no('spam', 422);
   }
-  if (previewOnLive()) return no('preview', 503);
   const db = getSupabaseServiceRole();
   if (!db) return no('failed', 503);
 

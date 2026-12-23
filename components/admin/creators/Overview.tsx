@@ -3,20 +3,24 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { adminApi, fmtDate, timeAgo } from '@/lib/cockpit/client';
+import { CLOSED_TEXT, creatorsClosed } from '@/lib/creators/environment';
 import { TR } from '@/lib/creators/request';
 
 interface Open { id: string; kind: 'creator' | 'brand'; status: string; name: string; company: string; owner_email: string | null; created_at: string; notify_status: string }
-interface Data { ok: boolean; error?: string; open: Open[]; draft: { updated_at: string } | null; published: { published_at: string } | null; articlesWaiting: number; consentsWaiting: number; readOnly: boolean }
+interface Data { ok: boolean; error?: string; open: Open[]; draft: { updated_at: string } | null; published: { published_at: string } | null; articlesWaiting: number; consentsWaiting: number }
 
 export const listOf = (kind: string) => `/admin/creators/${kind === 'brand' ? 'brands' : 'applications'}`;
-export function ReadOnly({ on }: { on?: boolean }) {
-  return on ? <p role="status" className="admin-notice admin-notice-warn mb-5 text-[14px]">Bu önizleme canlı veritabanına bağlı. Creators kayıtları burada yalnız okunur.</p> : null;
+/** Shown while this environment may not use a database. The screens then hold only what ships with the code. */
+export function ReadOnly() {
+  const closed = creatorsClosed();
+  return closed ? <p role="status" className="admin-notice admin-notice-warn text-[14px]">{CLOSED_TEXT[closed]} Ekranlar yalnız görünüm içindir.</p> : null;
 }
 
 /** What waits for somebody. Every number is a count of stored rows; an empty panel says so. */
 export default function Overview() {
   const [data, setData] = useState<Data | null>(null);
-  useEffect(() => { void adminApi<Data>('/api/admin/creators/overview').then(setData); }, []);
+  useEffect(() => { if (!creatorsClosed()) void adminApi<Data>('/api/admin/creators/overview').then(setData); }, []);
+  if (creatorsClosed()) return <div className="grid gap-6"><h1 className="admin-h1">Genel bakış</h1><ReadOnly /></div>;
   if (!data) return <p className="text-muted">Yükleniyor…</p>;
   if (!data.ok) return <p role="alert" className="admin-notice admin-notice-bad">{data.error}</p>;
   const count = (kind: string, only?: (o: Open) => boolean) => data.open.filter((o) => o.kind === kind && (!only || only(o))).length;
@@ -30,7 +34,6 @@ export default function Overview() {
   return (
     <div className="grid gap-6">
       <header className="admin-head"><div className="admin-head-text"><p className="admin-kicker">Yoca Creators</p><h1 className="admin-h1">Genel bakış</h1></div></header>
-      <ReadOnly on={data.readOnly} />
       {failed > 0 && <p className="admin-notice admin-notice-warn text-[14px]">{failed} kaydın bildirimi gönderilemedi. Kayıtların kendisi listelerde.</p>}
       <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {tiles.map((tile) => (

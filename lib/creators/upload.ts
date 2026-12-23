@@ -2,6 +2,7 @@
 
 import { getAdminClient } from '@/lib/adminClient';
 import { adminPost } from '@/lib/cockpit/client';
+import { CLOSED_TEXT, creatorsClosed } from '@/lib/creators/environment';
 import { BUCKET, LIMITS, MEDIA_ROUTE, mediaFile, type SiteDoc, type SiteFilm, TYPES } from '@/lib/creators/site';
 
 /**
@@ -14,6 +15,8 @@ const byType = Object.fromEntries(Object.entries(TYPES).map(([ext, type]) => [ty
 const mb = (n: number) => Math.round(n / 1024 / 1024);
 
 export async function sendFile(file: Blob, progress: (share: number) => void = () => undefined): Promise<string> {
+  const closed = creatorsClosed();
+  if (closed) throw new UploadError(CLOSED_TEXT[closed]);
   const ext = byType[file.type];
   if (!ext) throw new UploadError('Bu dosya türü kabul edilmiyor. Video için MP4 ya da WebM, görsel için WebP, JPG ya da PNG yükleyin.');
   const limit = file.type.startsWith('video/') ? LIMITS.video : LIMITS.image;
@@ -92,7 +95,7 @@ const known = new Map<string, { url: string; until: number }>();
 /** Private files of a draft, as addresses this signed-in editor may open for an hour. */
 export async function signed(src: string): Promise<string> {
   const name = mediaFile(src);
-  if (!name) return src;
+  if (!name || creatorsClosed()) return src;
   const hit = known.get(name);
   if (hit && hit.until > Date.now()) return hit.url;
   const { data } = (await getAdminClient()?.storage.from(BUCKET).createSignedUrl(name, 3600)) ?? {};

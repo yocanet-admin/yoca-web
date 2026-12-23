@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import { checkFile } from '@/lib/creators/files';
-import { creatorsAdmin, dbFail, done, fail, previewOnLive, refreshCreators } from '@/lib/creators/server';
+import { creatorsAdmin, dbFail, done, fail, refreshCreators } from '@/lib/creators/server';
 import { allFilms, mediaFile, problems, readDoc } from '@/lib/creators/site';
 
 /**
@@ -23,11 +23,11 @@ export async function GET(request: NextRequest) {
   ]);
   const error = versions.error ?? consents.error;
   if (error) return dbFail(error);
-  return done({ versions: versions.data ?? [], consents: consents.data ?? [], readOnly: previewOnLive() });
+  return done({ versions: versions.data ?? [], consents: consents.data ?? [] });
 }
 
 export async function POST(request: NextRequest) {
-  const { stop, db } = await creatorsAdmin(request, ['admin', 'editor'], true);
+  const { stop, db } = await creatorsAdmin(request, ['admin', 'editor']);
   if (stop) return stop;
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   const expected = typeof body.expected === 'string' ? body.expected : null;

@@ -4,7 +4,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { ReadOnly } from '@/components/admin/creators/Overview';
 import Guide from '@/components/creators/Guide';
 import { adminApi, adminPost, fmtDate } from '@/lib/cockpit/client';
-import { readText, type Text } from '@/lib/creators/academy';
+import { BUILT_IN_ARTICLES, readText, type Text } from '@/lib/creators/academy';
+import { creatorsClosed } from '@/lib/creators/environment';
 import { CREATORS_COPY } from '@/lib/creators/copy';
 import type { Locale } from '@/types';
 import '@/app/creators/creators.css';
@@ -17,7 +18,7 @@ const same = (a: unknown, b: unknown) => JSON.stringify(readText(a)) === JSON.st
 /** Articles of the Academy: draft and published copy, one switch per language, one for the whole article. */
 export default function AcademyEditor() {
   const [rows, setRows] = useState<Row[] | null>(null);
-  const [readOnly, setReadOnly] = useState(false);
+  const readOnly = creatorsClosed() !== null;
   const [slug, setSlug] = useState<string | null>(null);
   const [text, setText] = useState<Texts>(readText({}));
   const [fresh, setFresh] = useState(false);
@@ -25,10 +26,10 @@ export default function AcademyEditor() {
   const [look, setLook] = useState(false);
   const [message, setMessage] = useState<{ text: string; bad?: boolean } | null>(null);
   const load = useCallback(async () => {
-    const result = await adminApi<{ ok: boolean; error?: string; rows: Row[]; readOnly: boolean }>('/api/admin/creators/academy');
+    if (creatorsClosed()) return setRows(BUILT_IN_ARTICLES.map((a) => ({ slug: a.slug, visible: true, draft: a.text, published: a.text })));
+    const result = await adminApi<{ ok: boolean; error?: string; rows: Row[] }>('/api/admin/creators/academy');
     if (!result.ok) return setMessage({ text: result.error ?? 'Yüklenemedi.', bad: true });
     setRows(result.rows);
-    setReadOnly(result.readOnly);
   }, []);
   useEffect(() => { void load(); }, [load]);
 
@@ -62,7 +63,7 @@ export default function AcademyEditor() {
   return (
     <div className="grid gap-6">
       <header className="admin-head"><div className="admin-head-text"><p className="admin-kicker">Yoca Creators</p><h1 className="admin-h1">Akademi</h1><p className="admin-lede">Yazılar yalnız açık oldukları dilde listelenir.</p></div><div className="admin-head-actions"><button type="button" className="admin-btn" disabled={readOnly} onClick={() => open(null)}>Yeni yazı</button></div></header>
-      <ReadOnly on={readOnly} />
+      <ReadOnly />
       <p role="status" className={`admin-notice text-[14px] empty:hidden ${message?.bad ? 'admin-notice-bad' : 'admin-notice-good'}`}>{message?.text}</p>
       <ul className="grid gap-2">
         {rows?.map((r, i) => {

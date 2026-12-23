@@ -4,7 +4,7 @@ import { checkFile } from '@/lib/creators/files';
 
 /** After an upload: does the stored file hold what it claims? Only then the editor puts it into the draft. */
 export async function POST(request: NextRequest) {
-  const { stop } = await creatorsAdmin(request, ['admin', 'editor'], true);
+  const { stop } = await creatorsAdmin(request, ['admin', 'editor']);
   if (stop) return stop;
   const { file } = (await request.json().catch(() => ({}))) as { file?: string };
   const problem = await checkFile(String(file ?? ''));

@@ -2,7 +2,9 @@
 
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ReadOnly } from '@/components/admin/creators/Overview';
 import { adminApi, adminPost, fmtDate } from '@/lib/cockpit/client';
+import { creatorsClosed } from '@/lib/creators/environment';
 import { BRAND_STATUS, CREATOR_STATUS, OPEN, SERVICES, TR } from '@/lib/creators/request';
 
 interface Row { id: string; kind: 'creator' | 'brand'; status: string; name: string; email: string; company: string; services: string[]; data: Record<string, string | string[] | boolean>; locale: string; source: string; owner_email: string | null; created_at: string; notify_status?: string }
@@ -34,6 +36,7 @@ export default function Requests({ kind }: { kind: 'creator' | 'brand' }) {
   const [service, setService] = useState('');
   const [owner, setOwner] = useState('');
   const load = useCallback(async () => {
+    if (creatorsClosed()) return;
     const result = await adminApi<{ ok: boolean; error?: string; rows: Row[]; owners: string[] }>(`/api/admin/creators/requests?kind=${kind}`);
     if (!result.ok) return setError(result.error ?? 'Yüklenemedi.');
     setError('');
@@ -54,6 +57,7 @@ export default function Requests({ kind }: { kind: 'creator' | 'brand' }) {
   return (
     <div className="grid gap-5">
       <header className="admin-head"><div className="admin-head-text"><p className="admin-kicker">Yoca Creators</p><h1 className="admin-h1">{kind === 'brand' ? 'Marka talepleri' : 'Üretici başvuruları'}</h1></div></header>
+      <ReadOnly />
       {error && <p role="alert" className="admin-notice admin-notice-bad">{error}</p>}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
         <label className="admin-label">Ara<input type="search" className="admin-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ad, e-posta, hesap, konu" /></label>
@@ -64,7 +68,7 @@ export default function Requests({ kind }: { kind: 'creator' | 'brand' }) {
       {rows && <p className="text-[13px] text-subtle" role="status">{found.length} kayıt{rows.length === 1000 ? ' (en yeni 1000 kayıt içinde)' : ''}</p>}
       <div className={`grid items-start gap-5 ${id ? 'xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]' : ''}`}>
         <div className={id ? 'max-xl:order-2' : ''}>
-          {rows === null && !error && <p className="text-muted">Yükleniyor…</p>}
+          {rows === null && !error && !creatorsClosed() && <p className="text-muted">Yükleniyor…</p>}
           {rows?.length === 0 && <p className="admin-card text-[15px] text-muted">Henüz kayıt yok. {kind === 'brand' ? 'Marka talep formundan' : 'Başvuru formundan'} gelenler burada listelenir.</p>}
           {rows && rows.length > 0 && found.length === 0 && <p className="admin-card text-[15px] text-muted">Bu süzgece uyan kayıt yok.</p>}
           <ul className="grid gap-2">
@@ -79,7 +83,7 @@ export default function Requests({ kind }: { kind: 'creator' | 'brand' }) {
             ))}
           </ul>
         </div>
-        {id && <Card key={id} id={id} kind={kind} owners={owners} onChange={load} onClose={() => router.replace(path, { scroll: false })} />}
+        {id && !creatorsClosed() && <Card key={id} id={id} kind={kind} owners={owners} onChange={load} onClose={() => router.replace(path, { scroll: false })} />}
       </div>
     </div>
   );

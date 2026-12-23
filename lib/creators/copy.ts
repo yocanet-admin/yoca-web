@@ -9,7 +9,7 @@ export interface CreatorsCopy {
   concept: string;
   /** lines: the title on wide screens. */
   hero: { title: string; lines: string[]; text: string; creator: string; brand: string };
-  film: { play: string; pause: string; mute: string; unmute: string; captions: string; failed: string; retry: string; noSound: string; noCaptions: string };
+  film: { play: string; pause: string; full: string; leave: string; mute: string; unmute: string; captions: string; failed: string; retry: string; noSound: string; noCaptions: string };
   view: { title: string; text: string; group: string; behind: string; ready: string };
   selected: { title: string; note: string };
   how: { title: string; steps: Named[] };
@@ -24,9 +24,9 @@ export interface CreatorsCopy {
 const tr: CreatorsCopy = {
   meta: { title: 'Yoca Creators — İçerik seninle başlar', description: 'Yoca Creators, markaları ürünlerini kendi tarzıyla anlatan içerik üreticileriyle buluşturur: influencer pazarlaması ve UGC üretimi.' },
   nav: { selected: 'Üretimler', how: 'Nasıl çalışıyoruz?', services: 'Hizmetler', academy: 'Akademi', view: 'Kamera arkası', contact: 'İletişim', apply: 'Başvur', back: 'Yoca’ya dön', menu: 'Menüyü aç', close: 'Menüyü kapat', language: 'Dil seç' },
-  concept: 'Konsept film, yapay zekâ',
+  concept: 'Konsept film · Yapay zekâ',
   hero: { title: 'İçerik seninle başlar.', lines: ['İçerik seninle', 'başlar.'], text: 'İçerik üreticileriyle markaları UGC ve influencer kampanyalarında buluşturuyoruz.', creator: 'İçerik üreticisiyim', brand: 'Markayım' },
-  film: { play: 'Oynat', pause: 'Duraklat', mute: 'Sesi kapat', unmute: 'Sesi aç', captions: 'Altyazı', failed: 'Film yüklenemedi.', retry: 'Yeniden dene', noSound: 'Bu görüntüde ses yok', noCaptions: 'Bu görüntüde altyazı yok' },
+  film: { play: 'Oynat', pause: 'Duraklat', full: 'Tam ekran izle', leave: 'Tam ekrandan çık', mute: 'Sesi kapat', unmute: 'Sesi aç', captions: 'Altyazı', failed: 'Film yüklenemedi.', retry: 'Yeniden dene', noSound: 'Bu görüntüde ses yok', noCaptions: 'Bu görüntüde altyazı yok' },
   view: {
     title: 'Aynı an, iki bakış.', text: 'Bir pencere, bir telefon ve ışığı tanıyan biri. İyi içerik küçük bir ev köşesinden çıkıyor.', group: 'Kamera açısı', behind: 'Kamera arkası', ready: 'Yayına hazır',
   },
@@ -62,9 +62,9 @@ const tr: CreatorsCopy = {
 const en: CreatorsCopy = {
   meta: { title: 'Yoca Creators — It starts with you', description: 'Yoca Creators connects brands with creators who tell product stories in their own way: influencer marketing and UGC production.' },
   nav: { selected: 'Work', how: 'How we work', services: 'Services', academy: 'Academy', view: 'Behind the camera', contact: 'Contact', apply: 'Apply', back: 'Back to Yoca', menu: 'Open menu', close: 'Close menu', language: 'Choose language' },
-  concept: 'Concept film, made with AI',
+  concept: 'Concept film · Made with AI',
   hero: { title: 'It starts with you.', lines: ['It starts', 'with you.'], text: 'We bring creators and brands together in UGC and influencer campaigns.', creator: 'I’m a creator', brand: 'I represent a brand' },
-  film: { play: 'Play', pause: 'Pause', mute: 'Mute', unmute: 'Turn sound on', captions: 'Captions', failed: 'The film could not be loaded.', retry: 'Try again', noSound: 'This picture has no sound', noCaptions: 'This picture has no captions' },
+  film: { play: 'Play', pause: 'Pause', full: 'Watch full screen', leave: 'Leave full screen', mute: 'Mute', unmute: 'Turn sound on', captions: 'Captions', failed: 'The film could not be loaded.', retry: 'Try again', noSound: 'This picture has no sound', noCaptions: 'This picture has no captions' },
   view: {
     title: 'One moment, two views.', text: 'A window, a phone and someone who knows the light. Good content comes out of a small corner at home.', group: 'Camera angle', behind: 'Behind the camera', ready: 'Ready to publish',
   },
@@ -101,9 +101,9 @@ const en: CreatorsCopy = {
 const az: CreatorsCopy = {
   meta: { title: 'Yoca Creators — Məzmun səninlə başlayır', description: 'Yoca Creators brendləri məhsullarını öz tərzində danışan kreatorlarla görüşdürür: influencer marketinqi və UGC istehsalı.' },
   nav: { selected: 'İşlər', how: 'Necə işləyirik?', services: 'Xidmətlər', academy: 'Akademiya', view: 'Kamera arxası', contact: 'Əlaqə', apply: 'Müraciət et', back: 'Yoca’ya qayıt', menu: 'Menyunu aç', close: 'Menyunu bağla', language: 'Dil seç' },
-  concept: 'Konsept film, süni intellekt',
+  concept: 'Konsept film · Süni intellekt',
   hero: { title: 'Məzmun səninlə başlayır.', lines: ['Məzmun səninlə', 'başlayır.'], text: 'Kreatorları və brendləri UGC və influencer kampaniyalarında görüşdürürük.', creator: 'Mən kreatoram', brand: 'Brendi təmsil edirəm' },
-  film: { play: 'Oynat', pause: 'Dayandır', mute: 'Səsi bağla', unmute: 'Səsi aç', captions: 'Altyazı', failed: 'Film yüklənmədi.', retry: 'Yenidən cəhd et', noSound: 'Bu görüntüdə səs yoxdur', noCaptions: 'Bu görüntüdə altyazı yoxdur' },
+  film: { play: 'Oynat', pause: 'Dayandır', full: 'Tam ekranda izlə', leave: 'Tam ekrandan çıx', mute: 'Səsi bağla', unmute: 'Səsi aç', captions: 'Altyazı', failed: 'Film yüklənmədi.', retry: 'Yenidən cəhd et', noSound: 'Bu görüntüdə səs yoxdur', noCaptions: 'Bu görüntüdə altyazı yoxdur' },
   view: {
     title: 'Eyni an, iki baxış.', text: 'Bir pəncərə, bir telefon və işığı tanıyan biri. Yaxşı məzmun evin kiçik bir küncündən çıxır.', group: 'Kamera bucağı', behind: 'Kamera arxası', ready: 'Yayıma hazır',
   },
@@ -139,9 +139,9 @@ const az: CreatorsCopy = {
 const ar: CreatorsCopy = {
   meta: { title: 'Yoca Creators — المحتوى يبدأ بك', description: 'تجمع Yoca Creators العلامات بصنّاع محتوى يروون قصص المنتجات بأسلوبهم: تسويق المؤثرين وإنتاج UGC.' },
   nav: { selected: 'الأعمال', how: 'كيف نعمل؟', services: 'الخدمات', academy: 'الأكاديمية', view: 'خلف الكاميرا', contact: 'تواصل', apply: 'قدّم الآن', back: 'العودة إلى Yoca', menu: 'فتح القائمة', close: 'إغلاق القائمة', language: 'اختر اللغة' },
-  concept: 'فيلم تصوّري بالذكاء الاصطناعي',
+  concept: 'فيلم تصوّري · ذكاء اصطناعي',
   hero: { title: 'المحتوى يبدأ بك.', lines: ['المحتوى', 'يبدأ بك.'], text: 'نجمع صنّاع المحتوى والعلامات في حملات UGC والمؤثرين.', creator: 'أنا صانع محتوى', brand: 'أمثّل علامة تجارية' },
-  film: { play: 'تشغيل', pause: 'إيقاف مؤقت', mute: 'كتم الصوت', unmute: 'تشغيل الصوت', captions: 'الترجمة', failed: 'تعذّر تحميل الفيلم.', retry: 'حاول مجددًا', noSound: 'لا صوت في هذه اللقطة', noCaptions: 'لا ترجمة في هذه اللقطة' },
+  film: { play: 'تشغيل', pause: 'إيقاف مؤقت', full: 'شاهد بملء الشاشة', leave: 'الخروج من ملء الشاشة', mute: 'كتم الصوت', unmute: 'تشغيل الصوت', captions: 'الترجمة', failed: 'تعذّر تحميل الفيلم.', retry: 'حاول مجددًا', noSound: 'لا صوت في هذه اللقطة', noCaptions: 'لا ترجمة في هذه اللقطة' },
   view: {
     title: 'لحظة واحدة، نظرتان.', text: 'نافذة وهاتف وشخص يعرف الضوء. المحتوى الجيد يخرج من ركن صغير في المنزل.', group: 'زاوية الكاميرا', behind: 'خلف الكاميرا', ready: 'جاهز للنشر',
   },

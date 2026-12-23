@@ -4,6 +4,9 @@
 @font-face { font-family: 'Archivo Creators'; src: url('/creators/fonts/archivo-title-latin-ext.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; unicode-range: U+0100-0130, U+0132-02BA, U+02BD-02C5, U+02C7-02CC, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0; }
 @font-face { font-family: 'Kufi Creators'; src: url('/creators/fonts/kufi-title-arabic.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
 
+/* Until the title font is there: the same width, so nothing below the title moves when it arrives. */
+@font-face { font-family: 'Creators Fallback'; src: local('Arial'), local('Roboto'), local('Liberation Sans'); size-adjust: 93%; ascent-override: 94%; descent-override: 23%; line-gap-override: 0%; }
+
 /* The passage of the gate is the only transition here: no lime wipe of the main site. */
 body:has([data-creators]) .page-wipe, html[data-passage] .page-wipe { display: none; }
 body:has([data-creators]) .page-enter, body:has([data-creators]) .page-enter main { animation: none; }
@@ -11,7 +14,7 @@ body:has([data-creators]) .page-enter, body:has([data-creators]) .page-enter mai
 .cr { position: relative; z-index: 7; background: #f6f3ec; color: #0a0a0a; }
 .cr ::selection { background: #a2ff00; color: #0a0a0a; }
 .cr :focus-visible { outline: 3px solid #a2ff00; outline-offset: 2px; box-shadow: 0 0 0 7px #0a0a0a; }
-.cr-display { font-family: 'Archivo Creators', 'Kufi Creators', var(--font-manrope), sans-serif; font-weight: 610; font-stretch: 90%; letter-spacing: -0.045em; word-spacing: 0.07em; text-wrap: balance; }
+.cr-display { font-family: 'Archivo Creators', 'Kufi Creators', 'Creators Fallback', var(--font-manrope), sans-serif; font-weight: 610; font-stretch: 90%; letter-spacing: -0.045em; word-spacing: 0.07em; text-wrap: balance; }
 /* Dotted capitals and cedillas need room between the lines. */
 .cr-display:lang(tr), .cr-display:lang(az) { line-height: 1.02; }
 [dir='rtl'] .cr-display { letter-spacing: 0; line-height: 1.24; font-weight: 650; }
@@ -48,55 +51,51 @@ body:has([data-creators]) .page-enter, body:has([data-creators]) .page-enter mai
   .cr-strip .cr-keys { justify-content: flex-end; }
 }
 
-/* First screen. --film-h and --film-w describe the film, --words the room for title, text and both ways in. */
-.cr-hero { --words: 266px; --strip: 60px; --film-h: max(290px, calc(100svh - 72px - var(--words) - var(--strip))); --film-w: calc(var(--film-h) * 9 / 16); padding-top: 72px; background: #f6f3ec; color: #0a0a0a; }
-.cr-player-side { display: grid; grid-template: 'kind film' auto 'keys film' 1fr 'spoken spoken' auto / minmax(0, 1fr) var(--film-w); }
-.cr-player-side .cr-film { grid-area: film; width: var(--film-w); height: var(--film-h); }
-.cr-player-side .cr-kind { padding: 16px 12px 0 max(20px, env(safe-area-inset-left)); }
-.cr-player-side .cr-keys { flex-direction: column; align-self: end; padding: 0 0 12px max(20px, env(safe-area-inset-left)); }
-[dir='rtl'] .cr-player-side .cr-kind { padding-inline: max(20px, env(safe-area-inset-right)) 12px; }
-[dir='rtl'] .cr-player-side .cr-keys { padding-inline: max(20px, env(safe-area-inset-right)) 0; }
-.cr-player-side .cr-spoken { display: grid; min-height: var(--strip); align-content: center; padding: 6px 20px; }
-.cr-hero-copy { display: flex; min-height: var(--words); flex-direction: column; justify-content: center; padding: 14px max(20px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); }
-.cr-hero h1 { font-size: clamp(38px, 11.6vw, 72px); line-height: 0.98; }
+/* The opening film: free on the ground of the page, in its own proportions (--ar). One row below it, then a fixed place for what is said. */
+.cr-player-open { display: grid; width: var(--film-w); grid-template: 'film film' auto 'kind keys' auto 'spoken spoken' auto / minmax(0, 1fr) auto; background: transparent; color: #0a0a0a; }
+.cr-player-open .cr-film { grid-area: film; width: var(--film-w); aspect-ratio: var(--ar); overflow: hidden; }
+.cr-player-open .cr-kind { align-self: center; font-size: 13px; text-wrap: balance; color: rgba(10, 10, 10, 0.78); }
+.cr-player-open .cr-keys { padding-top: 8px; gap: 2px; }
+.cr-player-open .cr-key { width: 44px; height: 44px; }
+.cr-player-open:not([data-full]) .cr-key:not(:hover):not([aria-pressed='true']):not(.cr-key-play) { background: rgba(10, 10, 10, 0.08); color: #0a0a0a; }
+.cr-player-open:not([data-full]) .cr-key:disabled { color: rgba(10, 10, 10, 0.4); }
+.cr-player-open .cr-spoken { min-height: 54px; padding-top: 8px; }
+.cr-player-open .cr-spoken button { color: inherit; }
+@media (min-width: 1024px) { .cr-player-open .cr-kind { font-size: 14px; } }
+/* Full screen: the film as large as it fits, row and words keep their places below it. */
+.cr-player-open[data-full] { --film-w: min(100vw, calc((100dvh - 124px - env(safe-area-inset-bottom)) * var(--ar))); position: fixed; inset: 0; z-index: 200; width: 100%; height: 100%; align-content: center; padding-inline: calc((100vw - max(var(--film-w), 320px)) / 2); background: #0a0a0a; color: #fff; }
+.cr-player-open[data-full] .cr-film { justify-self: center; }
+.cr-player-open[data-full] .cr-kind { padding-inline-start: 12px; color: rgba(255, 255, 255, 0.82); }
+.cr-player-open[data-full] .cr-spoken { padding-inline: 12px; }
+body:has([data-full]) .cookie-box { display: none; }
+
+/* First screen. Phones: words and both ways in, then the film. Wide: words left, film right. */
+.cr-hero { --film-w: min(calc(100vw - 40px), 420px); padding-top: 72px; background: #f6f3ec; color: #0a0a0a; }
+.cr-hero-film { display: grid; justify-content: center; padding: 0 0 32px; }
+.cr-hero-copy { padding: 12px max(20px, env(safe-area-inset-right)) 16px max(20px, env(safe-area-inset-left)); }
+.cr-hero h1 { font-size: clamp(36px, 11vw, 72px); line-height: 0.98; }
 .cr-hero h1 > span { display: inline; }
-.cr-ways { display: flex; gap: 8px; margin-top: 14px; }
-.cr-ways > a { flex: 1 1 auto; }
-.cr-hero .cr-tight { padding-inline: 12px; font-size: 16px; }
-@media (max-width: 379px) { .cr-hero { --words: 318px; } .cr-ways { flex-direction: column; } .cr-hero .cr-tight { min-height: 50px; } }
+.cr-ways { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.cr-ways > a { flex: 1 1 auto; white-space: nowrap; }
+.cr-hero .cr-tight { min-height: 50px; padding-inline: 12px; font-size: 16px; }
 @media (min-width: 640px) {
-  .cr-hero { --words: 300px; --strip: 0px; }
-  .cr-hero-copy { padding-inline: 32px; }
-  .cr-hero .cr-tight { font-size: 18px; }
-  .cr-player-side { height: var(--film-h); grid-template: 'kind film' minmax(0, 1fr) 'spoken film' auto 'keys film' auto / minmax(0, 1fr) var(--film-w); }
-  .cr-player-side .cr-kind { padding: 20px 20px 0 32px; }
-  .cr-player-side .cr-spoken { min-height: 0; padding: 0 20px 20px 32px; font-size: 26px; line-height: 1.22; }
-  .cr-player-side .cr-keys { flex-direction: row; padding: 0 0 24px 32px; }
-  [dir='rtl'] .cr-player-side .cr-kind { padding-inline: 32px 20px; }
-  [dir='rtl'] .cr-player-side .cr-keys { padding-inline: 32px 0; }
+  .cr-hero { --film-w: min(calc(100vw - 64px), 520px); }
+  .cr-hero-copy { padding: 28px 32px 28px; }
+  .cr-hero .cr-tight { min-height: 58px; padding-inline: 24px; font-size: 18px; }
   .cr-ways > a { flex: none; }
 }
 @media (min-width: 1024px) and (orientation: landscape) {
-  .cr-hero { --side: clamp(184px, 15vw, 270px); --film-h: max(440px, calc(100svh - 72px)); --left: calc(100vw - var(--side) - var(--film-w)); position: relative; display: flex; min-height: 100svh; flex-direction: row-reverse; }
-  .cr-player-side { flex: none; grid-template-columns: var(--side) var(--film-w); }
-  .cr-player-side .cr-kind, [dir='rtl'] .cr-player-side .cr-kind { padding: 20px 20px 0; }
-  .cr-player-side .cr-spoken { padding: 0 20px 20px; font-size: clamp(19px, 1.6vw, 26px); }
-  .cr-player-side .cr-keys, [dir='rtl'] .cr-player-side .cr-keys { padding: 0 20px 24px; }
-  .cr-hero-copy { flex: 1; min-width: 0; min-height: 0; padding: 32px 32px 32px 40px; }
+  .cr-hero { --film-h: max(300px, calc(100svh - 72px - 114px)); --film-w: calc(var(--film-h) * var(--hero-ar, 0.5625)); --left: 54vw; display: flex; min-height: max(560px, 100svh); }
+  .cr-hero-film { flex: none; align-content: start; padding: 0 clamp(40px, 10.5vw, 220px) 0 0; }
+  [dir='rtl'] .cr-hero-film { padding: 0 0 0 clamp(40px, 10.5vw, 220px); }
+  .cr-hero-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; justify-content: center; padding: 32px 32px 32px 40px; }
   [dir='rtl'] .cr-hero-copy { padding: 32px 40px 32px 32px; }
   .cr-hero h1 { font-size: clamp(48px, min(calc((var(--left) - 72px) * var(--fit, 0.19)), 27svh), 210px); }
   .cr-hero h1 > span { display: block; white-space: nowrap; }
-  .cr-ways { flex-wrap: wrap; gap: 12px; margin-top: 40px; }
+  .cr-ways { gap: 12px; margin-top: 40px; }
   .cr-hero .cr-tight { min-height: 64px; padding-inline: 28px; font-size: 20px; }
 }
-/* Short and wide: the keys go below the film. */
-@media (min-width: 1024px) and (orientation: landscape) and (max-height: 640px) {
-  .cr-hero { --film-h: max(340px, calc(100svh - 72px - 72px)); }
-  .cr-player-side { height: auto; grid-template: 'kind film' minmax(0, 1fr) 'spoken film' auto 'keys keys' 72px / var(--side) var(--film-w); }
-  .cr-player-side .cr-keys, [dir='rtl'] .cr-player-side .cr-keys { flex-direction: row; justify-content: flex-end; padding: 12px; }
-  .cr-ways { margin-top: 20px; }
-  .cr-hero .cr-tight { min-height: 54px; font-size: 18px; }
-}
+@media (min-width: 1024px) and (orientation: landscape) and (max-height: 700px) { .cr-hero { --film-h: max(300px, calc(100svh - 72px - 134px)); } .cr-player-open:not([data-full]) { grid-template: 'film' auto 'kind' auto 'keys' auto 'spoken' auto / minmax(0, 1fr); } .cr-player-open:not([data-full]) .cr-kind { padding-top: 6px; } .cr-player-open:not([data-full]) .cr-keys { padding-top: 6px; } .cr-ways { margin-top: 20px; } .cr-hero .cr-tight { min-height: 54px; font-size: 18px; } }
 
 /* How wide the longer title line is in each language. */
 .cr-hero h1:lang(en) { --fit: 0.24; }
@@ -104,14 +103,15 @@ body:has([data-creators]) .page-enter, body:has([data-creators]) .page-enter mai
 .cr-hero h1:lang(ar) { --fit: 0.215; }
 
 /* Two cameras, one moment. --x --y --s: the phone in the room picture (View.tsx); --p: how far the film has stepped back into it. */
-.cr-stage { --p: 1; position: relative; aspect-ratio: 9 / 10; width: 100%; overflow: hidden; background: #a9bcc6; }
-.cr-room { transition: filter 0.4s; }
+.cr-stage { --p: 1; position: relative; aspect-ratio: 9 / 10; width: 100%; overflow: hidden; background: #c9dde8; }
+.cr-stage .cr-room { background: transparent; transition: opacity 0.35s; }
 .cr-phone { position: absolute; top: 0; bottom: 0; left: 50%; aspect-ratio: 9 / 16; transform: translate(calc(-50% + var(--x, 0px) * var(--p)), calc(var(--y, 0px) * var(--p))) scale(calc(1 - (1 - var(--s, 0.24)) * var(--p))); opacity: 0; visibility: hidden; transition: transform 0.5s cubic-bezier(0.5, 0, 0.2, 1), opacity 0.12s 0.38s, visibility 0s 0.5s; }
 [data-angle='phone'] .cr-stage { --p: 0; }
 [data-angle='phone'] .cr-phone { opacity: 1; visibility: visible; transition: transform 0.55s cubic-bezier(0.5, 0, 0.2, 1), opacity 0.1s; }
-[data-angle='phone'] .cr-room { filter: brightness(0.5) saturate(0.8); }
+/* Only the chosen angle is there: no second face behind the film. */
+[data-angle='phone'] .cr-room { opacity: 0; }
 [data-opening] .cr-phone { opacity: calc((1 - var(--p)) * 8); visibility: visible; transition: none; will-change: transform; }
-[data-opening] .cr-room { filter: brightness(calc(0.5 + 0.5 * var(--p))); transition: none; }
+[data-opening] .cr-room { opacity: calc((var(--p) - 0.15) * 1.6); transition: none; }
 [data-cut] .cr-stage { --p: 0; }
 [data-cut] .cr-phone { transition: opacity 0.16s, visibility 0s 0.16s; }
 @media (min-width: 768px) { .cr-stage { aspect-ratio: 16 / 9; max-height: max(420px, calc(100svh - 72px - 72px - 150px)); } }
@@ -148,8 +148,6 @@ body:has([data-creators]) .page-enter, body:has([data-creators]) .page-enter mai
 @keyframes cr-open { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .cr *, .cr *::after { transition-duration: 0.01ms !important; animation: none !important; } }
 
-/* On phones and tablets the cookie box would sit on both calls of the cover: here it waits under the header. */
-@media (max-width: 1023px) { body:has([data-creators]) .cookie-box { top: 76px; bottom: auto; } }
-/* On a wide screen it stands under the words, not on what is being said in the film. */
+/* The cookie box keeps clear of the title, both ways in and the keys of the film. */
+body:has([data-creators]) .cookie-box { gap: 8px; padding: 12px 16px; }
 @media (min-width: 1024px) { [dir='ltr'] body:has([data-creators]) .cookie-box { right: auto; left: 40px; } }
-@media (max-width: 639px) { body:has([data-creators]) .cookie-box { gap: 8px; padding: 12px 14px; } }

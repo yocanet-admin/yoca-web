@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ReadOnly } from '@/components/admin/creators/Overview';
 import FilmCard, { type Consent } from '@/components/admin/creators/FilmCard';
 import { adminApi, adminPost, fmtDate } from '@/lib/cockpit/client';
+import { creatorsClosed } from '@/lib/creators/environment';
 import { sendFile, signed, UploadError } from '@/lib/creators/upload';
 import { allFilms, BUILT_IN, MAX_EXAMPLES, problems, readDoc, samePair, setSlot, type SiteDoc, type SiteFilm, type Slot } from '@/lib/creators/site';
 
@@ -26,17 +27,20 @@ export default function MediaEditor() {
   const [expected, setExpected] = useState<string | null>(null);
   const [versions, setVersions] = useState<Version[]>([]);
   const [consents, setConsents] = useState<Record<string, Consent>>({});
-  const [readOnly, setReadOnly] = useState(false);
+  const readOnly = creatorsClosed() !== null;
   const [message, setMessage] = useState<{ text: string; bad?: boolean } | null>(null);
   const [busy, setBusy] = useState('');
   const [preview, setPreview] = useState<{ key: number; wide: boolean; locale: string } | null>(null);
 
   const load = useCallback(async () => {
-    const result = await adminApi<Reply & { versions: Version[]; consents: Array<Consent & { film_id: string }>; readOnly: boolean }>('/api/admin/creators/site');
+    if (creatorsClosed()) {
+      setDoc(BUILT_IN);
+      return setSaved(JSON.stringify(BUILT_IN));
+    }
+    const result = await adminApi<Reply & { versions: Version[]; consents: Array<Consent & { film_id: string }> }>('/api/admin/creators/site');
     if (!result.ok) return setMessage({ text: result.error ?? 'Yüklenemedi.', bad: true });
     setVersions(result.versions);
     setConsents(Object.fromEntries(result.consents.map((c) => [c.film_id, c])));
-    setReadOnly(result.readOnly);
     const draft = result.versions.find((v) => v.status === 'draft');
     const now = readDoc((draft ?? result.versions.find((v) => v.status === 'published'))?.doc) ?? BUILT_IN;
     setDoc(now);
@@ -129,7 +133,7 @@ export default function MediaEditor() {
           <button type="button" className="admin-btn admin-btn-primary" disabled={Boolean(busy) || readOnly || stops.length > 0 || (!dirty && !expected)} onClick={() => void publish()}>{busy === 'publish' ? 'Yayımlanıyor…' : 'Yayımla'}</button>
         </div>
       </header>
-      <ReadOnly on={readOnly} />
+      <ReadOnly />
       <p role="status" className={`admin-notice text-[14px] empty:hidden ${message?.bad ? 'admin-notice-bad' : 'admin-notice-good'}`}>{message?.text}</p>
       {dirty && <p className="text-[14px] text-muted">Kaydedilmemiş değişiklik var.</p>}
       {stops.length > 0 && <div className="admin-notice admin-notice-bad !block text-[14px]"><p className="font-bold">Yayımlamadan önce tamamlanması gerekenler</p><ul className="mt-1 list-disc ps-5">{stops.map((s) => <li key={s}>{s}</li>)}</ul></div>}

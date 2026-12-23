@@ -37,7 +37,10 @@ export default function Intake({ kind, t, locale, base, services, source, legal 
   }, []);
   const finished = status === 'done' || status === 'already';
   useEffect(() => {
-    if (finished) done.current?.focus();
+    if (!finished) return;
+    // The long form is gone: bring the answer into view, not only into focus.
+    done.current?.focus({ preventScroll: true });
+    done.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
   }, [finished]);
 
   const text: Partial<Record<FieldKey, string>> = { name: t.errName, email: t.errEmail, company: t.errCompany, services: t.errChoice, categories: t.errChoice, languages: t.errChoice, instagram: t.errLink, bio: t.errBio, summary: t.errSummary, adult: t.errAdult };

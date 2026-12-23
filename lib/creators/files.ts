@@ -1,4 +1,5 @@
 import { getSupabaseServiceRole } from '@/lib/supabase';
+import { creatorsClosed } from '@/lib/creators/environment';
 import { BUCKET, isMediaFile, LIMITS } from '@/lib/creators/site';
 
 const ascii = (b: Uint8Array, from: number, to: number) => String.fromCharCode(...Array.from(b.slice(from, to)));
@@ -15,6 +16,7 @@ export function sniff(b: Uint8Array): string | null {
 /** Null when the stored file is there, is what its ending says and has an allowed size. */
 export async function checkFile(name: string): Promise<string | null> {
   if (!isMediaFile(name)) return 'Dosya adı geçersiz.';
+  if (creatorsClosed()) return 'Depolama bu ortamda kapalı.';
   const db = getSupabaseServiceRole();
   if (!db) return 'Depolama bağlantısı yok.';
   const { data } = await db.storage.from(BUCKET).createSignedUrl(name, 60);

@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { creatorsAdmin, dbFail, done, previewOnLive } from '@/lib/creators/server';
+import { creatorsAdmin, dbFail, done } from '@/lib/creators/server';
 import { OPEN } from '@/lib/creators/request';
 
 /** Creators Admin overview: what waits for somebody, counted from the stored rows. Admin only. */
@@ -21,7 +21,6 @@ export async function GET(request: NextRequest) {
     draft: (site.data ?? []).find((s) => s.status === 'draft') ?? null,
     published: (site.data ?? []).find((s) => s.status === 'published') ?? null,
     articlesWaiting: articles.filter((a) => JSON.stringify(a.draft) !== JSON.stringify(a.published)).length,
-    consentsWaiting: (consents.data ?? []).filter((c) => c.status === 'pending').length,
-    readOnly: previewOnLive(),
+    consentsWaiting: (consents.data ?? []).filter((c) => c.status === 'pending').length
   });
 }

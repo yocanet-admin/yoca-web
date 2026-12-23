@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createTurns } from '../components/creators/turns';
 import { BUILT_IN_ARTICLES, listed } from '../lib/creators/academy';
 import { CREATORS_COPY } from '../lib/creators/copy';
+import { closedFor, LIVE_PROJECT, mayNotify, TEST_PROJECT } from '../lib/creators/environment';
 import { sniff } from '../lib/creators/files';
 import { BUDGETS, CATEGORIES, fingerprint, missing, PLATFORMS, readSubmission, SERVICES, USAGE } from '../lib/creators/request';
 import { BUILT_IN, linesToText, problems, publicSite, readDoc, replaceVideo, sameMoment, setSlot, showsFile, textToLines } from '../lib/creators/site';
@@ -103,4 +104,27 @@ test('Creators Admin: admin everything, editor media and Academy, finance nothin
   assert.deepEqual(['/admin/creators', '/admin/creators/brands', '/admin/creators/media', '/admin/creators/academy'].map((p) => canOpen('editor', p)), [false, false, true, true]);
   assert.equal(canOpen('finance', '/admin/creators/media'), false);
   assert.deepEqual([creatorsHome('admin'), creatorsHome('editor'), creatorsHome('finance')], ['/admin/creators', '/admin/creators/media', null]);
+});
+
+test('a preview may use only the confirmed test project; live, unknown or missing close Creators', () => {
+  const at = (ref: string) => `https://${ref}.supabase.co`;
+  assert.equal(closedFor('preview', at(TEST_PROJECT)), null);
+  assert.equal(closedFor('preview', at(LIVE_PROJECT)), 'live');
+  assert.equal(closedFor('preview', at('abcdefghijklmnopqrst')), 'unknown');
+  assert.equal(closedFor('preview', undefined), 'missing');
+  assert.equal(closedFor('preview', ''), 'missing');
+  assert.equal(closedFor('preview', `https://${TEST_PROJECT}.supabase.co.evil.example`), 'unknown');
+  assert.equal(closedFor('preview', `http://${TEST_PROJECT}.supabase.co`), 'unknown');
+  assert.equal(closedFor('preview', `https://proxy.example/${LIVE_PROJECT}`), 'live');
+  assert.equal(closedFor('local', at(LIVE_PROJECT)), 'live');
+  assert.equal(closedFor('development', 'http://127.0.0.1:54331'), null);
+  assert.equal(closedFor('production', at(LIVE_PROJECT)), null);
+});
+
+test('outside production a message goes to a capture address or nowhere', () => {
+  assert.equal(mayNotify({ VERCEL_ENV: 'preview', RESEND_API_KEY: 'k' }), false);
+  assert.equal(mayNotify({ VERCEL_ENV: 'preview', NOTIFY_RESEND_ENDPOINT: 'http://x', TELEGRAM_BOT_TOKEN: 't' }), false);
+  assert.equal(mayNotify({ VERCEL_ENV: 'preview', NOTIFY_RESEND_ENDPOINT: 'http://x', NOTIFY_TELEGRAM_API: 'http://x', RESEND_API_KEY: 'k', TELEGRAM_BOT_TOKEN: 't' }), true);
+  assert.equal(mayNotify({ VERCEL_ENV: 'preview' }), true);
+  assert.equal(mayNotify({ VERCEL_ENV: 'production', RESEND_API_KEY: 'k' }), true);
 });

@@ -1,9 +1,11 @@
 import { notifyAdmins } from '@/lib/notify';
 import { buttons, emailLayout, esc, facts, istanbulTime, kicker, para, quote, SITE, tgFacts, tgHead, tgQuote, title } from '@/lib/notifyTemplates';
+import { creatorsClosed, mayNotify } from '@/lib/creators/environment';
 import { TR, type Submission } from '@/lib/creators/request';
 
 /** Tells the team about a new application or brand request (same channels and switch as the contact form). */
 export async function notifyCreators(id: string, one: Submission): Promise<'sent' | 'skipped' | 'error'> {
+  if (creatorsClosed() || !mayNotify()) return 'skipped';
   const creator = one.kind === 'creator';
   const head = creator ? 'Yeni üretici başvurusu' : 'Yeni marka talebi';
   const link = `${SITE}/admin/creators/${creator ? 'applications' : 'brands'}?id=${id}`;

@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import { BUILT_IN_ARTICLES, readText, SLUG } from '@/lib/creators/academy';
-import { creatorsAdmin, dbFail, done, fail, previewOnLive, refreshCreators } from '@/lib/creators/server';
+import { creatorsAdmin, dbFail, done, fail, refreshCreators } from '@/lib/creators/server';
 
 /**
  * Creators Admin — Academy (admin and editor), see v33.
@@ -17,11 +17,11 @@ export async function GET(request: NextRequest) {
   if (stop) return stop;
   const { data, error } = await db.from('creators_academy').select('*').order('position').order('slug');
   if (error) return dbFail(error);
-  return done({ rows: data?.length ? data : seed(), builtIn: !data?.length, readOnly: previewOnLive() });
+  return done({ rows: data?.length ? data : seed(), builtIn: !data?.length });
 }
 
 export async function POST(request: NextRequest) {
-  const { stop, db } = await creatorsAdmin(request, ['admin', 'editor'], true);
+  const { stop, db } = await creatorsAdmin(request, ['admin', 'editor']);
   if (stop) return stop;
   const body = (await request.json().catch(() => ({}))) as { action?: string; slug?: string; draft?: unknown; isNew?: boolean; visible?: boolean; by?: number };
   const slug = String(body.slug ?? '');

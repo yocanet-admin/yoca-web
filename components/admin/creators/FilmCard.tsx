@@ -99,7 +99,7 @@ export default function FilmCard({ title, hint, film, consent, readOnly, example
           </div>
           <div className="grid content-start gap-5">
             <fieldset className="grid gap-2"><legend className="admin-label mb-1">Bu film nedir?</legend>
-              {(['concept', 'real'] as const).map((kind) => <label key={kind} className="flex min-h-9 items-center gap-3 text-[15px]"><input type="radio" className="admin-check" name={`kind-${film.id}`} checked={film.kind === kind} disabled={readOnly} onChange={() => set({ kind })} />{kind === 'concept' ? 'Yapay zekâ konsepti. Sitede “Konsept film, yapay zekâ” yazar.' : 'Gerçek çekim. Yayımlamak için onaylı kullanım izni gerekir.'}</label>)}
+              {(['concept', 'real'] as const).map((kind) => <label key={kind} className="flex min-h-9 items-center gap-3 text-[15px]"><input type="radio" className="admin-check" name={`kind-${film.id}`} checked={film.kind === kind} disabled={readOnly} onChange={() => set({ kind })} />{kind === 'concept' ? 'Yapay zekâ konsepti. Sitede “Konsept film · Yapay zekâ” yazar.' : 'Gerçek çekim. Yayımlamak için onaylı kullanım izni gerekir.'}</label>)}
             </fieldset>
             {real && <ConsentForm key={film.id + (consent?.updated_at ?? '')} film={film.id} consent={consent} readOnly={readOnly} onSave={onConsent} />}
             <div className="flex flex-wrap gap-x-6 gap-y-2 text-[15px]">

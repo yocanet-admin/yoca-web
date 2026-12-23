@@ -55,6 +55,8 @@ const cspHeaderName = process.env.CSP_REPORT_ONLY === '1' ? 'Content-Security-Po
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Creators checks in the browser too which database it may use (lib/creators/environment.ts).
+  env: { CREATORS_STAGE: process.env.VERCEL_ENV ?? 'local' },
   poweredByHeader: false,
   // Local test stacks reach `next dev` through 127.0.0.1 as well as localhost.
   allowedDevOrigins: ['127.0.0.1'],

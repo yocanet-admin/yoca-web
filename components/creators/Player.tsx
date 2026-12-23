@@ -85,9 +85,9 @@ export function Picture({ film, words, priority, sizes, className = '', video }:
   );
 }
 
-interface KeysProps { t: Words; running: boolean; toggle: () => void; muted: boolean; setMuted: (v: boolean) => void; captions: boolean; setCaptions: (v: boolean) => void; sound: boolean; lines: boolean }
+interface KeysProps { t: Words; running: boolean; toggle: () => void; muted: boolean; setMuted: (v: boolean) => void; captions: boolean; setCaptions: (v: boolean) => void; sound: boolean; lines: boolean; children?: React.ReactNode }
 /** Pause, sound, captions. A picture without sound or words keeps its keys, switched off, so nothing jumps. */
-export function Keys({ t, running, toggle, muted, setMuted, captions, setCaptions, sound, lines }: KeysProps) {
+export function Keys({ t, running, toggle, muted, setMuted, captions, setCaptions, sound, lines, children }: KeysProps) {
   return (
     <div className="cr-keys">
       <button type="button" className={`cr-key ${running ? '' : 'cr-key-play'}`} onClick={toggle} aria-label={running ? t.pause : t.play} title={running ? t.pause : t.play}>
@@ -97,6 +97,7 @@ export function Keys({ t, running, toggle, muted, setMuted, captions, setCaption
         <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5z" fill="currentColor" stroke="none" /><path d={muted ? 'M16.5 9.5l5 5M21.5 9.5l-5 5' : 'M16.5 9a4.5 4.5 0 010 6M19 6.5a8 8 0 010 11'} /></svg>
       </button>
       <button type="button" className="cr-key text-[14px] font-bold" disabled={!lines} onClick={() => setCaptions(!captions)} aria-pressed={captions} aria-label={lines ? t.captions : t.noCaptions} title={lines ? t.captions : t.noCaptions}>CC</button>
+      {children}
     </div>
   );
 }

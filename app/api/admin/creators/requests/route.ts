@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const { stop, db } = await creatorsAdmin(request, ['admin'], true);
+  const { stop, db } = await creatorsAdmin(request, ['admin']);
   if (stop) return stop;
   const body = (await request.json().catch(() => ({}))) as { id?: string; status?: string; owner?: string | null; note?: string };
   if (!body.id || !UUID.test(body.id)) return fail('Kayıt bulunamadı.', 404);

@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { bearerToken, requireRole } from '@/lib/cockpit/auth';
 import type { PanelRole } from '@/lib/admin/roles';
 import { getSupabaseAsUser, getSupabaseServiceRole } from '@/lib/supabase';
+import { CLOSED_TEXT, creatorsClosed } from '@/lib/creators/environment';
 import { BUILT_IN_ARTICLES, readArticle, type Article } from '@/lib/creators/academy';
 import { BUILT_IN, publicSite, readDoc, type PublicSite } from '@/lib/creators/site';
 
@@ -17,6 +18,7 @@ const TAG = 'creators';
 export const refreshCreators = () => revalidateTag(TAG);
 
 const ask = async (fn: string) => {
+  if (creatorsClosed()) throw new Error('closed');
   const service = getSupabaseServiceRole();
   if (!service) throw new Error('no service role');
   const { data, error } = await service.rpc(fn).abortSignal(AbortSignal.timeout(2500));
@@ -47,23 +49,16 @@ export async function getArticles(): Promise<Article[]> {
   return BUILT_IN_ARTICLES;
 }
 
-/**
- * A Vercel preview without its own test database is connected to the live one.
- * Creators never writes from there: forms answer with an error, the panel is
- * read-only. A preview with staging variables (another project ref) works fully.
- */
-const LIVE_REF = 'niopjfgucjbigelqzame';
-export const previewOnLive = () => process.env.VERCEL_ENV === 'preview' && (process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').includes(LIVE_REF);
-export const PREVIEW_CLOSED = 'Bu önizleme canlı veritabanına bağlı olduğu için burada kayıt yapılmıyor.';
-
 export const fail = (error: string, status: number, code?: string) => NextResponse.json({ ok: false, error, ...(code ? { code } : {}) }, { status, headers: { 'Cache-Control': 'no-store' } });
 export const done = (body: object = {}) => NextResponse.json({ ok: true, ...body }, { headers: { 'Cache-Control': 'no-store' } });
 
 /** Role check for every Creators admin route, then a client that acts as this user (RLS and history use the same identity). */
-export async function creatorsAdmin(request: NextRequest, roles: PanelRole[], write = false) {
+export async function creatorsAdmin(request: NextRequest, roles: PanelRole[]) {
+  // Before anything else: not even the role is asked from a database that is not ours to use.
+  const closed = creatorsClosed();
+  if (closed) return { stop: fail(CLOSED_TEXT[closed], 503, 'closed') } as const;
   const user = await requireRole(request, roles);
   if (!user) return { stop: fail('unauthorized', bearerToken(request) ? 403 : 401) } as const;
-  if (write && previewOnLive()) return { stop: fail(PREVIEW_CLOSED, 409, 'preview') } as const;
   const db = getSupabaseAsUser(bearerToken(request));
   if (!db) return { stop: fail('Veritabanı bağlantısı yok.', 503) } as const;
   return { user, db } as const;

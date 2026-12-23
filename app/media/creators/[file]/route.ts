@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseServiceRole } from '@/lib/supabase';
 import { getSite } from '@/lib/creators/server';
+import { creatorsClosed } from '@/lib/creators/environment';
 import { BUCKET, isMediaFile, showsFile } from '@/lib/creators/site';
 
 /**
@@ -17,7 +18,7 @@ const HOURS = 2;
 export async function GET(_request: NextRequest, props: { params: Promise<{ file: string }> }) {
   const { file } = await props.params;
   const no = (status: number) => new NextResponse(null, { status, headers: { 'Cache-Control': 'no-store' } });
-  if (!isMediaFile(file) || !showsFile(await getSite(), file)) return no(404);
+  if (creatorsClosed() || !isMediaFile(file) || !showsFile(await getSite(), file)) return no(404);
   const service = getSupabaseServiceRole();
   if (!service) return no(503);
   const { data, error } = await service.storage.from(BUCKET).createSignedUrl(file, HOURS * 3600);

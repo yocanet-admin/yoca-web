@@ -96,3 +96,8 @@ npx --prefix tests/integration tsx tests/integration/finance/cron-roll.mts
 Geçit, production'daki "Confirm email: açık" ayarını taklit eder (onaysız kullanıcı giriş yapamaz). Bu testler **taklit Auth** kullanır; gerçek Supabase Auth davranışını kanıtlamaz (bkz. `supabase/YAYIN-v30.md`).
 
 Çalıştırma (Finans paketinden sonra, `panel-screens` tohumundan önce): `tsx tests/integration/users/users-e2e.mts && node tests/integration/users/users-ui.cjs "$ITEST_OUT"`.
+
+## Creators
+
+- `npx tsx tests/integration/creators/api.mjs`: after `setup-db.sh` and `start.sh`; forms, roles, history, permissions, versions, Academy.
+- `node tests/integration/creators/closed.mjs`: a preview without the confirmed test project opens no connection. `NEXT_PUBLIC_*` is fixed at build time, so build first with `VERCEL_ENV=preview NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54999 NEXT_PUBLIC_SUPABASE_ANON_KEY=a npx next build`.
