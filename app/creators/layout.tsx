@@ -3,18 +3,28 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import CreatorsHeader from '@/components/creators/CreatorsHeader';
 import { CREATORS_COPY } from '@/lib/creators/copy';
+import { listed } from '@/lib/creators/academy';
+import { getArticles, getSite } from '@/lib/creators/server';
 import { getRequestContext } from '@/lib/seo';
 import './creators.css';
 
 /** Yoca Creators — a site of its own inside the Yoca app: own header, footer, type and ground. */
 export default async function CreatorsLayout({ children }: { children: ReactNode }) {
-  const ctx = await getRequestContext();
+  const [ctx, site, articles] = await Promise.all([getRequestContext(), getSite(), getArticles()]);
   const t = CREATORS_COPY[ctx.locale];
   const home = `${ctx.base}/creators`;
-  const links: Array<[string, string]> = [[t.nav.selected, `${home}#selected`], [t.nav.how, `${home}#how`], [t.nav.services, `${home}#services`], [t.nav.academy, `${home}#academy`], [t.nav.apply, `${home}/apply`]];
+  // A section that is not on the page has no link either.
+  const sections: Array<[string, string]> = [
+    ...(site.pair ? [[t.nav.view, `${home}#cekim`] as [string, string]] : []),
+    ...(site.examples.length ? [[t.nav.selected, `${home}#selected`] as [string, string]] : []),
+    [t.nav.how, `${home}#how`],
+    [t.nav.services, `${home}#services`],
+    ...(listed(articles, ctx.locale).length ? [[t.nav.academy, `${home}/academy`] as [string, string]] : []),
+  ];
+  const links: Array<[string, string]> = [...sections, [t.nav.apply, `${home}/apply?from=footer`]];
   return (
     <div className="cr" data-creators="">
-      <CreatorsHeader t={t.nav} base={ctx.base} locale={ctx.locale} />
+      <CreatorsHeader t={t.nav} base={ctx.base} locale={ctx.locale} links={sections} />
       <main id="main">{children}</main>
       <footer className="border-t border-white/15 bg-[#141210] px-5 pb-8 pt-16 text-white sm:px-8 lg:px-10">
         <div className="grid gap-12 lg:grid-cols-[2fr_1fr_1fr]">

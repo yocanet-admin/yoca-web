@@ -4,148 +4,129 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import Honeypot from '@/components/ui/Honeypot';
 import type { CreatorsCopy } from '@/lib/creators/copy';
+import { BUDGETS, CATEGORIES, LANGUAGE_NAMES, LANGUAGES, missing, PLATFORMS, SERVICES, USAGE, type FieldKey, type Service } from '@/lib/creators/request';
 import type { Locale } from '@/types';
 
 /**
- * Creator application and campaign brief. Until the Creators Console has its
- * own tables, both travel through /api/contact: every answer becomes a
- * "[Label] value" line in front of the free text, so the team finds them with
- * the other requests in the Yoca panel. Labels are Turkish for the team.
- * No file is uploaded; work is shared as links.
+ * Creator application and brand request. Answers travel as codes, the panel
+ * shows them in Turkish. The same rules run here and on the server
+ * (lib/creators/request.ts); "we have it" appears only after the server says
+ * the row is stored. No file is uploaded: work is shared as links.
  */
-interface Props { kind: 'creator' | 'brand'; t: CreatorsCopy['form']; locale: Locale; base: string; legal: { before: string; link: string; after: string } }
+interface Props { kind: 'creator' | 'brand'; t: CreatorsCopy['form']; locale: Locale; base: string; services: Service[]; source: string; legal: { before: string; link: string; after: string } }
 type Values = Record<string, string>;
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const TR_KINDS = ['UGC', 'Influencer', 'UGC ve influencer'];
-const TR_NEEDS = ['İçerik üretimi (UGC)', 'Üreticinin hesabında paylaşım', 'İkisi birlikte', 'Emin değil'];
-const TR_FIELDS = ['Güzellik', 'Cilt bakımı', 'Moda', 'Fitness', 'Seyahat', 'Yaşam', 'Yemek', 'Teknoloji', 'Oyun', 'Otomobil', 'Ev', 'Eğlence', 'Evcil hayvan'];
+type Lists = Record<string, string[]>;
 const SOCIAL = [['instagram', 'Instagram'], ['tiktok', 'TikTok'], ['youtube', 'YouTube']] as const;
+const ORDER: FieldKey[] = ['services', 'company', 'name', 'email', 'instagram', 'categories', 'languages', 'bio', 'summary', 'adult'];
 
-export default function Intake({ kind, t, locale, base, legal }: Props) {
+export default function Intake({ kind, t, locale, base, services, source, legal }: Props) {
   const creator = kind === 'creator';
   const [v, setV] = useState<Values>({});
-  const [choice, setChoice] = useState(0);
-  const [topics, setTopics] = useState<number[]>([]);
+  const [lists, setLists] = useState<Lists>({ services });
   const [adult, setAdult] = useState(false);
   const [honeypot, setHoneypot] = useState('');
-  const [errors, setErrors] = useState<Values>({});
-  const [status, setStatus] = useState<'idle' | 'sending' | 'done'>('idle');
+  const [wrong, setWrong] = useState<FieldKey[]>([]);
+  const [problem, setProblem] = useState('');
+  const [status, setStatus] = useState<'idle' | 'sending' | 'done' | 'already'>('idle');
   const opened = useRef(0);
+  const key = useRef('');
   const done = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     opened.current = Date.now();
+    key.current = crypto.randomUUID();
   }, []);
+  const finished = status === 'done' || status === 'already';
   useEffect(() => {
-    if (status === 'done') done.current?.focus();
-  }, [status]);
+    if (finished) done.current?.focus();
+  }, [finished]);
 
-  const get = (key: string) => (v[key] ?? '').trim();
-  const check = () => {
-    const e: Values = {};
-    if (!get('name')) e.name = t.errName;
-    if (!EMAIL.test(get('email'))) e.email = t.errEmail;
-    if (creator) {
-      if (!['instagram', 'tiktok', 'youtube', 'other', 'portfolio'].some(get)) e.instagram = t.errLink;
-      if (get('bio').length < 15) e.bio = t.errBio;
-      if (!adult) e.adult = t.errAdult;
-    } else {
-      if (!get('company')) e.company = t.errCompany;
-      if (get('product').length < 15) e.product = t.errProduct;
-    }
-    return e;
+  const text: Partial<Record<FieldKey, string>> = { name: t.errName, email: t.errEmail, company: t.errCompany, services: t.errChoice, categories: t.errChoice, languages: t.errChoice, instagram: t.errLink, bio: t.errBio, summary: t.errSummary, adult: t.errAdult };
+  const point = (fields: FieldKey[]) => {
+    setWrong(fields);
+    const first = ORDER.find((one) => fields.includes(one));
+    if (first) requestAnimationFrame(() => document.getElementById(`in-${first}`)?.focus());
   };
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    const found = check();
-    setErrors(found);
-    const first = ['company', 'name', 'email', 'instagram', 'bio', 'product', 'adult'].find((key) => found[key]);
-    if (first) {
-      document.getElementById(`in-${first}`)?.focus();
-      return;
-    }
-    const line = (label: string, value: string) => (value ? [`[${label}] ${value.replace(/\s+/g, ' ')}`] : []);
-    const lines = creator
-      ? [
-          '[Yoca Creators] İçerik üreticisi başvurusu',
-          ...line('Çalışma şekli', TR_KINDS[choice]),
-          ...line('Instagram', get('instagram')), ...line('TikTok', get('tiktok')), ...line('YouTube', get('youtube')), ...line('Diğer hesap', get('other')),
-          ...line('Portfolyo', get('portfolio')),
-          ...line('Konular', topics.map((i) => TR_FIELDS[i]).join(', ')),
-          ...line('Şehir', get('city')), ...line('Telefon', get('phone')),
-          '[18 yaş üstü] Evet (kendi beyanı)',
-        ]
-      : [
-          '[Yoca Creators] Kampanya briefi',
-          ...line('İhtiyaç', TR_NEEDS[choice]),
-          ...line('Site / hesap', get('site')), ...line('Hedef kitle', get('audience')), ...line('İçerikler', get('content')), ...line('Zamanlama', get('timing')), ...line('Telefon', get('phone')),
-        ];
-    // One paragraph: the endpoint reads the last paragraph as the visitor's own words.
-    const text = get(creator ? 'bio' : 'product').replace(/\n\s*\n+/g, '\n');
+    if (status === 'sending') return;
+    const answers = { ...v, ...lists, adult };
+    const fields = missing(kind, answers);
+    setProblem('');
+    point(fields);
+    if (fields.length) return;
     setStatus('sending');
     try {
-      const response = await fetch('/api/contact', {
+      const response = await fetch('/api/creators/request', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: get('name'), email: get('email'), company: creator ? 'Yoca Creators · Başvuru' : get('company'), message: `${lines.join('\n')}\n\n${text}`, locale, website: honeypot, elapsed: opened.current ? Date.now() - opened.current : 0 }),
+        body: JSON.stringify({ ...answers, kind, locale, source, key: key.current, website: honeypot, elapsed: opened.current ? Date.now() - opened.current : 0 }),
       });
-      const result = (await response.json()) as { ok?: boolean; error?: string };
-      if (response.ok && result.ok) setStatus('done');
-      else {
-        setErrors({ send: result.error || t.errSend });
-        setStatus('idle');
-      }
+      const result = (await response.json()) as { ok?: boolean; already?: boolean; code?: string; fields?: FieldKey[] };
+      if (response.ok && result.ok) return setStatus(result.already ? 'already' : 'done');
+      if (result.code === 'fields' && result.fields?.length) point(result.fields);
+      setProblem(({ many: t.errMany, spam: t.errSpam, preview: t.errPreview } as Values)[result.code ?? ''] ?? t.errSend);
     } catch {
-      setErrors({ send: t.errSend });
-      setStatus('idle');
+      setProblem(t.errSend);
     }
+    setStatus('idle');
   };
 
-  if (status === 'done') {
+  if (finished) {
     return (
-      <div className="grid justify-items-start gap-5 py-10">
+      <div className="grid justify-items-start gap-5 py-10" data-stored={status}>
         <h2 ref={done} tabIndex={-1} className="cr-display text-[clamp(44px,5vw,88px)] leading-[0.95] outline-none">{t.done}</h2>
-        <p className="text-[20px] font-medium">{t.doneText}</p>
+        <p className="max-w-[40ch] text-[20px] font-medium">{status === 'already' ? t.already : t.doneText}</p>
         <Link href={`${base}/creators`} className="cr-button mt-4 bg-black text-white hover:bg-[#A2FF00] hover:text-black">{t.again}</Link>
       </div>
     );
   }
 
+  const bad = (one: string) => wrong.includes(one as FieldKey);
   const input = 'w-full border-0 border-b-2 border-black/35 bg-transparent px-0 py-2.5 text-[19px] font-medium text-black placeholder:text-[16px] placeholder:text-black/60 focus:border-black focus:outline-none aria-[invalid=true]:border-[#C22A00]';
-  const note = (key: string) => errors[key] && <p id={`in-${key}-error`} className="mt-2 text-[16px] font-bold text-[#A82400]">{errors[key]}</p>;
-  const field = (key: string, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}, optional = false) => (
+  const note = (one: string) => bad(one) && <p id={`in-${one}-error`} className="mt-2 text-[16px] font-bold text-[#A82400]">{text[one as FieldKey]}</p>;
+  const aria = (one: string) => ({ 'aria-invalid': bad(one) || undefined, 'aria-describedby': bad(one) ? `in-${one}-error` : undefined });
+  const change = (one: string) => (event: { target: { value: string } }) => setV((all) => ({ ...all, [one]: event.target.value }));
+  const free = <span className="font-normal text-black/65"> ({t.optional})</span>;
+  const field = (one: string, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}, optional = false) => (
     <div>
-      <label htmlFor={`in-${key}`} className="text-[17px] font-bold">{label}{optional && <span className="font-normal text-black/65"> ({t.optional})</span>}</label>
-      <input id={`in-${key}`} value={v[key] ?? ''} maxLength={300} aria-invalid={errors[key] ? true : undefined} aria-describedby={errors[key] ? `in-${key}-error` : undefined} onChange={(event) => setV((all) => ({ ...all, [key]: event.target.value }))} className={input} {...props} />
-      {note(key)}
+      <label htmlFor={`in-${one}`} className="text-[17px] font-bold">{label}{optional && free}</label>
+      <input id={`in-${one}`} value={v[one] ?? ''} maxLength={300} {...aria(one)} onChange={change(one)} className={input} {...props} />
+      {note(one)}
     </div>
   );
-  const area = (key: string, label: string, hint: string) => (
+  const area = (one: string, label: string, hint: string) => (
     <div>
-      <label htmlFor={`in-${key}`} className="text-[17px] font-bold">{label}</label>
-      <textarea id={`in-${key}`} rows={4} maxLength={1500} placeholder={hint} value={v[key] ?? ''} aria-invalid={errors[key] ? true : undefined} aria-describedby={errors[key] ? `in-${key}-error` : undefined} onChange={(event) => setV((all) => ({ ...all, [key]: event.target.value }))} className={`${input} resize-y`} />
-      {note(key)}
+      <label htmlFor={`in-${one}`} className="text-[17px] font-bold">{label}</label>
+      <textarea id={`in-${one}`} rows={4} maxLength={1500} placeholder={hint} value={v[one] ?? ''} {...aria(one)} onChange={change(one)} className={`${input} resize-y`} />
+      {note(one)}
     </div>
   );
-  const pick = (label: string, options: string[], hint: string) => (
-    <fieldset>
-      <legend className="text-[17px] font-bold">{label}</legend>
+  /** Several may be chosen; codes and names have the same order. */
+  const chips = (one: string, label: string, codes: readonly string[], names: string[], hint = t.many, optional = false) => (
+    <fieldset aria-describedby={bad(one) ? `in-${one}-error` : undefined}>
+      <legend className="text-[17px] font-bold">{label}{optional && free}</legend>
       <p className="mt-1 max-w-[60ch] text-[16px] text-black/70">{hint}</p>
       <div className="mt-3 flex flex-wrap gap-2">
-        {options.map((option, index) => (
-          <label key={option} className="cr-chip"><input type="radio" name="in-choice" checked={choice === index} onChange={() => setChoice(index)} className="sr-only" /><span>{option}</span></label>
-        ))}
+        {codes.map((code, i) => {
+          const on = lists[one]?.includes(code) ?? false;
+          return (
+            <label key={code} className="cr-chip"><input id={i ? undefined : `in-${one}`} type="checkbox" value={code} checked={on} onChange={() => setLists((all) => ({ ...all, [one]: on ? all[one].filter((c) => c !== code) : [...(all[one] ?? []), code] }))} className="sr-only" /><span>{names[i]}</span></label>
+          );
+        })}
       </div>
+      {note(one)}
     </fieldset>
   );
+  const phone = field('phone', t.phone, { type: 'tel', autoComplete: 'tel', dir: 'ltr' }, true);
 
   return (
     <form onSubmit={submit} noValidate className="relative grid gap-9">
       <Honeypot id="in-homepage" value={honeypot} onChange={setHoneypot} />
-      {pick(creator ? t.kind : t.need, creator ? t.kinds : t.needs, creator ? t.kindHint : t.needHint)}
+      {chips('services', creator ? t.kind : t.need, SERVICES, creator ? t.kinds : t.needs, creator ? t.kindHint : t.needHint)}
       {!creator && field('company', t.company, { autoComplete: 'organization' })}
       <div className="grid gap-8 sm:grid-cols-2">
-        {field('name', t.name, { autoComplete: 'name' })}
+        {field('name', creator ? t.name : t.contact, { autoComplete: 'name' })}
         {field('email', t.email, { type: 'email', autoComplete: 'email', dir: 'ltr' })}
       </div>
       {creator ? (
@@ -154,27 +135,18 @@ export default function Intake({ kind, t, locale, base, legal }: Props) {
             <legend className="text-[17px] font-bold">{t.social}</legend>
             <p className="mt-1 text-[16px] text-black/70">{t.socialHint}</p>
             <div className="mt-5 grid gap-7 sm:grid-cols-2">
-              {SOCIAL.map(([key, label]) => <div key={key}>{field(key, label, { placeholder: '@', autoCapitalize: 'none', spellCheck: false, dir: 'ltr' })}</div>)}
+              {SOCIAL.map(([one, label]) => <div key={one}>{field(one, label, { placeholder: '@', autoCapitalize: 'none', spellCheck: false, dir: 'ltr' })}</div>)}
               {field('other', t.other, { autoCapitalize: 'none', spellCheck: false, dir: 'ltr' }, true)}
             </div>
           </fieldset>
           {field('portfolio', t.portfolio, { placeholder: t.portfolioHint, inputMode: 'url', autoCapitalize: 'none' }, true)}
+          {chips('categories', t.fields, CATEGORIES, t.categories)}
+          {chips('languages', t.languages, LANGUAGES, LANGUAGES.map((code) => LANGUAGE_NAMES[code]))}
           {area('bio', t.bio, t.bioHint)}
-          <fieldset>
-            <legend className="text-[17px] font-bold">{t.fields} <span className="font-normal text-black/65">({t.optional})</span></legend>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {t.categories.map((name, index) => (
-                <label key={name} className="cr-chip"><input type="checkbox" checked={topics.includes(index)} onChange={() => setTopics((all) => (all.includes(index) ? all.filter((i) => i !== index) : [...all, index]))} className="sr-only" /><span>{name}</span></label>
-              ))}
-            </div>
-          </fieldset>
-          <div className="grid gap-8 sm:grid-cols-2">
-            {field('city', t.city, { autoComplete: 'address-level2' }, true)}
-            {field('phone', t.phone, { type: 'tel', autoComplete: 'tel', dir: 'ltr' }, true)}
-          </div>
+          <div className="grid gap-8 sm:grid-cols-2">{field('city', t.city, { autoComplete: 'address-level2' }, true)}{phone}</div>
           <div>
             <label className="flex min-h-12 cursor-pointer items-center gap-4 text-[18px] font-semibold">
-              <input id="in-adult" type="checkbox" checked={adult} aria-invalid={errors.adult ? true : undefined} aria-describedby={errors.adult ? 'in-adult-error' : undefined} onChange={(event) => setAdult(event.target.checked)} className="h-6 w-6 flex-none accent-black" />
+              <input id="in-adult" type="checkbox" checked={adult} {...aria('adult')} onChange={(event) => setAdult(event.target.checked)} className="h-6 w-6 flex-none accent-black" />
               {t.adult}
             </label>
             {note('adult')}
@@ -182,20 +154,31 @@ export default function Intake({ kind, t, locale, base, legal }: Props) {
         </>
       ) : (
         <>
-          {area('product', t.product, t.productHint)}
-          <div className="grid gap-8 sm:grid-cols-2">
-            {field('audience', t.audience, {}, true)}
-            {field('timing', t.timing, {}, true)}
-          </div>
-          {field('content', t.content, { placeholder: t.contentHint }, true)}
-          <div className="grid gap-8 sm:grid-cols-2">
-            {field('site', t.site, { autoCapitalize: 'none', spellCheck: false }, true)}
-            {field('phone', t.phone, { type: 'tel', autoComplete: 'tel', dir: 'ltr' }, true)}
-          </div>
+          {area('summary', t.summary, t.summaryHint)}
+          <details className="cr-more border-y border-black/25 py-2">
+            <summary className="inline-flex min-h-12 cursor-pointer items-center gap-3 text-[18px] font-bold underline-offset-4 hover:underline">{t.more}<span aria-hidden="true" className="cr-plus" /></summary>
+            <div className="grid gap-9 pb-6 pt-5">
+              <div className="grid gap-8 sm:grid-cols-2">{field('market', t.market, { placeholder: t.marketHint }, true)}{field('amount', t.amount, { placeholder: t.amountHint }, true)}</div>
+              {chips('platforms', t.platforms, PLATFORMS, t.platformNames, t.many, true)}
+              {chips('usage', t.usage, USAGE, t.usages, t.many, true)}
+              <div className="grid gap-8 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="in-budget" className="text-[17px] font-bold">{t.budget}{free}</label>
+                  <select id="in-budget" value={v.budget ?? ''} onChange={change('budget')} className={`${input} h-[50px]`}>
+                    <option value="">—</option>
+                    {BUDGETS.map((code, i) => <option key={code} value={code}>{t.budgets[i]}</option>)}
+                  </select>
+                </div>
+                {field('date', t.date, {}, true)}
+                {field('site', t.site, { autoCapitalize: 'none', spellCheck: false }, true)}
+                {phone}
+              </div>
+            </div>
+          </details>
         </>
       )}
       <div>
-        <p role="alert" className="text-[17px] font-bold text-[#A82400] empty:hidden">{errors.send}</p>
+        <p role="alert" className="max-w-[52ch] text-[17px] font-bold text-[#A82400] empty:hidden">{problem}</p>
         <button type="submit" disabled={status === 'sending'} className="cr-button mt-2 bg-black text-white hover:bg-[#A2FF00] hover:text-black disabled:opacity-60">{status === 'sending' ? t.sending : t.send}</button>
         <p className="mt-5 max-w-[60ch] text-[15px] text-black/70">{legal.before}<Link href={`${base}/privacy`} className="font-bold underline underline-offset-2">{legal.link}</Link>{legal.after}</p>
       </div>

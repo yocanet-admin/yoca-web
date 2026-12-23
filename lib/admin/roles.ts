@@ -20,7 +20,7 @@ export const ROLE_LABEL: Record<PanelRole, string> = {
 export const ROLE_HINT: Record<PanelRole, string> = {
   admin: 'Tüm yönetim ekranları ve kullanıcı yönetimi.',
   finance: 'Yalnız Finans: genel bakış, gelirler, giderler.',
-  editor: 'Yalnız site içeriği: bölümler, menüler, metinler, Work, Insights, ekip.',
+  editor: 'Yalnız site içeriği: bölümler, menüler, metinler, Work, Insights, ekip, Creators medyası ve Akademi.',
 };
 
 export function isPanelRole(value: unknown): value is PanelRole {
@@ -30,7 +30,7 @@ export function isPanelRole(value: unknown): value is PanelRole {
 /** Path roots a role may open (prefix match). Admin: everything under /admin. */
 export const ROLE_ROOTS: Record<Exclude<PanelRole, 'admin'>, string[]> = {
   finance: ['/admin/finance', '/admin/expenses'],
-  editor: ['/admin/sections', '/admin/menus', '/admin/content', '/admin/work', '/admin/insights', '/admin/team'],
+  editor: ['/admin/sections', '/admin/menus', '/admin/content', '/admin/work', '/admin/insights', '/admin/team', '/admin/creators/media', '/admin/creators/academy', '/admin/creators/preview'],
 };
 
 /** Where a role lands (and where it is sent from a page it may not open). */
@@ -45,6 +45,11 @@ export const ROLE_GROUPS: Record<Exclude<PanelRole, 'admin'>, string[]> = {
   finance: ['Finans'],
   editor: ['Site içeriği'],
 };
+
+/** Yoca Creators has its own part of the panel; applications and brand requests are for admins only. */
+export const CREATORS_ROOT = '/admin/creators';
+export const inCreators = (pathname: string) => under(pathname, CREATORS_ROOT);
+export const creatorsHome = (role: PanelRole | null): string | null => (role === 'admin' ? CREATORS_ROOT : role === 'editor' ? `${CREATORS_ROOT}/media` : null);
 
 const under = (pathname: string, root: string) => pathname === root || pathname.startsWith(`${root}/`);
 

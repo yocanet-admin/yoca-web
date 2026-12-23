@@ -19,40 +19,113 @@ body:has([data-creators]) .page-enter, body:has([data-creators]) .page-enter mai
 
 .cr-tight { min-height: 54px; text-align: center; line-height: 1.15; }
 
-/* First screen: numbers shared with filmBox() in photos.ts */
-.cr-hero { --words: 300px; padding-top: 72px; background: #f6f3ec; color: #0a0a0a; }
-.cr-hero-film { width: 100%; height: max(280px, calc(100svh - 72px - var(--words))); }
-.cr-hero-copy { display: flex; min-height: var(--words); flex-direction: column; justify-content: center; padding: 14px 20px 18px; }
+/* Players: the vertical film is always whole (9:16); what is said, what kind of film it is and the keys have a place of their own beside or below it. */
+.cr-picture { position: absolute; inset: 0; overflow: hidden; background: #d9d6cf; }
+.cr-picture > img, .cr-picture > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--fm); }
+@media (min-width: 768px) { .cr-picture > img, .cr-picture > video { object-position: var(--fd); } }
+.cr-player, .cr-strip { background: #0a0a0a; color: #fff; }
+.cr-film { position: relative; aspect-ratio: 9 / 16; }
+.cr-side { display: contents; }
+.cr-kind { grid-area: kind; font-size: 14px; font-weight: 600; line-height: 1.3; color: rgba(255, 255, 255, 0.82); }
+.cr-spoken { grid-area: spoken; min-height: 2.6em; font-size: 17px; font-weight: 700; line-height: 1.3; text-wrap: balance; }
+.cr-keys { grid-area: keys; display: flex; gap: 4px; }
+.cr-key { display: grid; width: 48px; height: 48px; flex: none; place-items: center; background: rgba(255, 255, 255, 0.14); color: #fff; transition: background-color 0.15s, color 0.15s; }
+.cr-key:hover, .cr-key[aria-pressed='true'], .cr-key-play { background: #a2ff00; color: #0a0a0a; }
+.cr-key:disabled { background: rgba(255, 255, 255, 0.06); color: rgba(255, 255, 255, 0.4); }
+.cr-player :focus-visible, .cr-strip :focus-visible { box-shadow: 0 0 0 5px #0a0a0a; outline-offset: 0; }
+.cr-player-under, .cr-strip { display: grid; }
+.cr-player-under { grid-template: 'film film' auto 'spoken spoken' auto 'kind keys' auto / minmax(0, 1fr) auto; }
+.cr-player-under .cr-film { grid-area: film; }
+.cr-player-under .cr-spoken { padding: 14px 16px 0; }
+.cr-player-under .cr-kind { align-self: center; padding: 0 16px; }
+.cr-player-under .cr-keys, .cr-strip .cr-keys { padding: 12px; }
+.cr-strip { grid-template: 'spoken spoken' auto 'kind keys' auto / minmax(0, 1fr) auto; }
+.cr-strip .cr-spoken { padding: 14px 20px 0; }
+.cr-strip .cr-kind { align-self: center; padding: 0 20px; }
+@media (min-width: 768px) {
+  .cr-strip { grid-template: 'kind spoken keys' auto / minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); align-items: center; padding-inline: 20px; }
+  .cr-strip .cr-spoken { display: grid; place-content: center; padding: 0; text-align: center; font-size: 20px; }
+  .cr-strip .cr-keys { justify-content: flex-end; }
+}
+
+/* First screen. --film-h and --film-w describe the film, --words the room for title, text and both ways in. */
+.cr-hero { --words: 266px; --strip: 60px; --film-h: max(290px, calc(100svh - 72px - var(--words) - var(--strip))); --film-w: calc(var(--film-h) * 9 / 16); padding-top: 72px; background: #f6f3ec; color: #0a0a0a; }
+.cr-player-side { display: grid; grid-template: 'kind film' auto 'keys film' 1fr 'spoken spoken' auto / minmax(0, 1fr) var(--film-w); }
+.cr-player-side .cr-film { grid-area: film; width: var(--film-w); height: var(--film-h); }
+.cr-player-side .cr-kind { padding: 16px 12px 0 max(20px, env(safe-area-inset-left)); }
+.cr-player-side .cr-keys { flex-direction: column; align-self: end; padding: 0 0 12px max(20px, env(safe-area-inset-left)); }
+[dir='rtl'] .cr-player-side .cr-kind { padding-inline: max(20px, env(safe-area-inset-right)) 12px; }
+[dir='rtl'] .cr-player-side .cr-keys { padding-inline: max(20px, env(safe-area-inset-right)) 0; }
+.cr-player-side .cr-spoken { display: grid; min-height: var(--strip); align-content: center; padding: 6px 20px; }
+.cr-hero-copy { display: flex; min-height: var(--words); flex-direction: column; justify-content: center; padding: 14px max(20px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); }
 .cr-hero h1 { font-size: clamp(38px, 11.6vw, 72px); line-height: 0.98; }
+.cr-hero h1 > span { display: inline; }
+.cr-ways { display: flex; gap: 8px; margin-top: 14px; }
+.cr-ways > a { flex: 1 1 auto; }
 .cr-hero .cr-tight { padding-inline: 12px; font-size: 16px; }
-@media (min-width: 640px) { .cr-hero-copy { padding-inline: 32px; } .cr-hero .cr-tight { font-size: 18px; } }
+@media (max-width: 379px) { .cr-hero { --words: 318px; } .cr-ways { flex-direction: column; } .cr-hero .cr-tight { min-height: 50px; } }
+@media (min-width: 640px) {
+  .cr-hero { --words: 300px; --strip: 0px; }
+  .cr-hero-copy { padding-inline: 32px; }
+  .cr-hero .cr-tight { font-size: 18px; }
+  .cr-player-side { height: var(--film-h); grid-template: 'kind film' minmax(0, 1fr) 'spoken film' auto 'keys film' auto / minmax(0, 1fr) var(--film-w); }
+  .cr-player-side .cr-kind { padding: 20px 20px 0 32px; }
+  .cr-player-side .cr-spoken { min-height: 0; padding: 0 20px 20px 32px; font-size: 26px; line-height: 1.22; }
+  .cr-player-side .cr-keys { flex-direction: row; padding: 0 0 24px 32px; }
+  [dir='rtl'] .cr-player-side .cr-kind { padding-inline: 32px 20px; }
+  [dir='rtl'] .cr-player-side .cr-keys { padding-inline: 32px 0; }
+  .cr-ways > a { flex: none; }
+}
 @media (min-width: 1024px) and (orientation: landscape) {
-  .cr-hero { position: relative; display: flex; height: 100svh; min-height: 560px; flex-direction: row-reverse; }
-  .cr-hero-film { width: min(46vw, calc((100svh - 72px) * 0.8)); height: auto; flex: none; }
-  .cr-hero-copy { flex: 1; min-width: 0; min-height: 0; justify-content: flex-end; padding: 40px 32px 44px 40px; }
-  .cr-hero h1 { font-size: clamp(64px, min(9.4vw, 19svh), 190px); }
-  [dir='rtl'] .cr-hero-copy { padding: 40px 40px 44px 32px; }
+  .cr-hero { --side: clamp(184px, 15vw, 270px); --film-h: max(440px, calc(100svh - 72px)); --left: calc(100vw - var(--side) - var(--film-w)); position: relative; display: flex; min-height: 100svh; flex-direction: row-reverse; }
+  .cr-player-side { flex: none; grid-template-columns: var(--side) var(--film-w); }
+  .cr-player-side .cr-kind, [dir='rtl'] .cr-player-side .cr-kind { padding: 20px 20px 0; }
+  .cr-player-side .cr-spoken { padding: 0 20px 20px; font-size: clamp(19px, 1.6vw, 26px); }
+  .cr-player-side .cr-keys, [dir='rtl'] .cr-player-side .cr-keys { padding: 0 20px 24px; }
+  .cr-hero-copy { flex: 1; min-width: 0; min-height: 0; padding: 32px 32px 32px 40px; }
+  [dir='rtl'] .cr-hero-copy { padding: 32px 40px 32px 32px; }
+  .cr-hero h1 { font-size: clamp(48px, min(calc((var(--left) - 72px) * var(--fit, 0.19)), 27svh), 210px); }
+  .cr-hero h1 > span { display: block; white-space: nowrap; }
+  .cr-ways { flex-wrap: wrap; gap: 12px; margin-top: 40px; }
   .cr-hero .cr-tight { min-height: 64px; padding-inline: 28px; font-size: 20px; }
 }
-
-/* The spoken line: white on black stays readable on any picture. */
-.cr-caption { text-align: center; }
-.cr-caption span { display: inline; box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 5px 10px; background: #0a0a0a; color: #fff; font-size: 17px; font-weight: 700; line-height: 1.8; }
-@media (min-width: 1024px) { .cr-caption span { font-size: 20px; } }
-
-/* Two cameras, one moment. The phone stands at 30.5% / 52.5% of the wide picture. */
-.cr-stage { container-type: size; aspect-ratio: 4 / 5; }
-.cr-room { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 53% 50%; }
-.cr-phone { position: absolute; inset: 0; transform-origin: 50% 50%; transform: translate(-44cqw, 2.5cqh) scale(0.2); opacity: 0; visibility: hidden; transition: transform 0.5s cubic-bezier(0.5, 0, 0.2, 1), opacity 0.12s 0.38s, visibility 0s 0.5s; }
-[data-angle='phone'] .cr-phone { transform: none; opacity: 1; visibility: visible; transition: transform 0.55s cubic-bezier(0.5, 0, 0.2, 1), opacity 0.1s; }
-.cr-stage .cr-room { transition: filter 0.4s; }
-@media (min-width: 768px) {
-  .cr-stage { aspect-ratio: 16 / 9; max-height: max(420px, calc(100svh - 72px - 190px)); width: 100%; }
-  .cr-room { object-position: 50% 55%; }
-  .cr-phone { inset: 0 auto 0 50%; aspect-ratio: 9 / 16; height: 100%; transform: translate(calc(-50% - 19.5cqw), 2.5cqh) scale(0.235); }
-  [data-angle='phone'] .cr-phone { transform: translate(-50%, 0); }
-  [data-angle='phone'] .cr-room { filter: brightness(0.55) saturate(0.8); }
+/* Short and wide: the keys go below the film. */
+@media (min-width: 1024px) and (orientation: landscape) and (max-height: 640px) {
+  .cr-hero { --film-h: max(340px, calc(100svh - 72px - 72px)); }
+  .cr-player-side { height: auto; grid-template: 'kind film' minmax(0, 1fr) 'spoken film' auto 'keys keys' 72px / var(--side) var(--film-w); }
+  .cr-player-side .cr-keys, [dir='rtl'] .cr-player-side .cr-keys { flex-direction: row; justify-content: flex-end; padding: 12px; }
+  .cr-ways { margin-top: 20px; }
+  .cr-hero .cr-tight { min-height: 54px; font-size: 18px; }
 }
+
+/* How wide the longer title line is in each language. */
+.cr-hero h1:lang(en) { --fit: 0.24; }
+.cr-hero h1:lang(az) { --fit: 0.152; }
+.cr-hero h1:lang(ar) { --fit: 0.215; }
+
+/* Two cameras, one moment. --x --y --s: the phone in the room picture (View.tsx); --p: how far the film has stepped back into it. */
+.cr-stage { --p: 1; position: relative; aspect-ratio: 9 / 10; width: 100%; overflow: hidden; background: #a9bcc6; }
+.cr-room { transition: filter 0.4s; }
+.cr-phone { position: absolute; top: 0; bottom: 0; left: 50%; aspect-ratio: 9 / 16; transform: translate(calc(-50% + var(--x, 0px) * var(--p)), calc(var(--y, 0px) * var(--p))) scale(calc(1 - (1 - var(--s, 0.24)) * var(--p))); opacity: 0; visibility: hidden; transition: transform 0.5s cubic-bezier(0.5, 0, 0.2, 1), opacity 0.12s 0.38s, visibility 0s 0.5s; }
+[data-angle='phone'] .cr-stage { --p: 0; }
+[data-angle='phone'] .cr-phone { opacity: 1; visibility: visible; transition: transform 0.55s cubic-bezier(0.5, 0, 0.2, 1), opacity 0.1s; }
+[data-angle='phone'] .cr-room { filter: brightness(0.5) saturate(0.8); }
+[data-opening] .cr-phone { opacity: calc((1 - var(--p)) * 8); visibility: visible; transition: none; will-change: transform; }
+[data-opening] .cr-room { filter: brightness(calc(0.5 + 0.5 * var(--p))); transition: none; }
+[data-cut] .cr-stage { --p: 0; }
+[data-cut] .cr-phone { transition: opacity 0.16s, visibility 0s 0.16s; }
+@media (min-width: 768px) { .cr-stage { aspect-ratio: 16 / 9; max-height: max(420px, calc(100svh - 72px - 72px - 150px)); } }
+
+/* Academy */
+.cr-prose { font-size: 19px; line-height: 1.65; }
+.cr-prose > * + * { margin-top: 1.1em; }
+.cr-prose h2 { margin-top: 2em; font-size: clamp(27px, 2.6vw, 38px); font-weight: 700; line-height: 1.15; letter-spacing: -0.03em; }
+.cr-prose ul, .cr-prose ol { display: grid; gap: 0.6em; padding-inline-start: 1.4em; }
+.cr-prose ul { list-style: square; }
+.cr-prose ol { list-style: decimal; }
+.cr-prose li::marker { color: #0a0a0a; font-weight: 700; }
+.cr-prose code { background: rgba(10, 10, 10, 0.08); padding: 2px 6px; font-size: 0.88em; overflow-wrap: anywhere; }
+.cr-prose a { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Contact sheet, details, forms */
 .cr-sheet { scroll-snap-type: x proximity; scroll-padding-inline: 20px; scrollbar-width: none; }
@@ -75,5 +148,8 @@ body:has([data-creators]) .page-enter, body:has([data-creators]) .page-enter mai
 @keyframes cr-open { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .cr *, .cr *::after { transition-duration: 0.01ms !important; animation: none !important; } }
 
-/* On a phone the cookie box would sit on both calls of the cover: here it waits under the header. */
-@media (max-width: 639px) { body:has([data-creators]) .cookie-box { top: 76px; bottom: auto; gap: 8px; padding: 12px 14px; } }
+/* On phones and tablets the cookie box would sit on both calls of the cover: here it waits under the header. */
+@media (max-width: 1023px) { body:has([data-creators]) .cookie-box { top: 76px; bottom: auto; } }
+/* On a wide screen it stands under the words, not on what is being said in the film. */
+@media (min-width: 1024px) { [dir='ltr'] body:has([data-creators]) .cookie-box { right: auto; left: 40px; } }
+@media (max-width: 639px) { body:has([data-creators]) .cookie-box { gap: 8px; padding: 12px 14px; } }

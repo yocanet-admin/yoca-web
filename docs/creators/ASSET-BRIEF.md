@@ -19,8 +19,23 @@ Sitedeki filmler yapay zekâyla üretildi (23 Aralık 2026). Kişiler gerçek de
 4. Etiket: üretilen videoda küçük yazılar bozulduğu için tüpün ön yüzü kare kare izlenip gerçek ambalajdan yerleştirildi. İkinci planın ilk yarım saniyesinde etiket üretim hâlindedir.
 5. Konuşma, yazıya dökülerek metinle karşılaştırıldı. Eşleşen anlar `films.ts` içinde (`MARKS`).
 
-## Hâlâ eksik
+## Gerçek çekim gelince: editörün yolu
 
-- 1920×1080 yatay açılış filmi. Masaüstünde dikey film kendi oranında, başlığın yanında duruyor; ortadan kesilip büyütülmüyor.
-- Gerçek üreticilerle çekim. Aynı metin ve plan sırası çekim listesi olarak kullanılabilir.
-- En az üç gerçek iş örneği ve yazılı kullanım izinleri.
+1. Creators Admin → Medya → ilgili film → **Videoyu değiştir**. Kapak kendiliğinden oluşur; istenirse videoyu durdurup "Bu kareyi kapak yap".
+2. "Gerçek çekim" seçili kalır. İzni veren kişi, kapsam ve bitiş tarihi yazılır, durum **Onaylandı** yapılır.
+3. Alternatif açıklama ve altyazı dil dil girilir (.srt yapıştırılabilir). Odak noktası seçilir.
+4. Kamera arkası da geldiyse iki filme aynı **Çekim adı** yazılır, gerekirse zaman kayması girilir. Gelmediyse kamera arkası taslaktan çıkarılır.
+5. **Sitede göster** işaretlenir → **Önizle** (mobil ve masaüstü) → **Yayımla**. Geri dönmek için Sürümler → **Taslağa al**.
+
+## Çekimden gereken dosyalar
+
+| Dosya | Biçim |
+|---|---|
+| Açılış filmi | Dikey 9:16, 1080×1920, MP4 (H.264), 10–15 sn, en çok 50 MB. Yüz, ürün ve el kadrajın içinde |
+| Aynı anın telefondaki kaydı | Dikey 9:16, MP4, sesli |
+| Aynı anın kamera arkası (varsa) | Yatay 16:9, 1920×1080, MP4. Telefon kadrajda, iki kayıt aynı çekimden |
+| En az iki örnek | Dikey 9:16, MP4, farklı üretici ve ürün |
+| Altyazı | Film başına tr, en, az, ar (.srt olabilir) |
+| İzin | Kişi başına yazılı kullanım izni: kişi, mecra, süre. Ürün ve müzik hakkı ayrıca |
+
+iPhone kaydı MOV/HEVC gelirse MP4 (H.264) olarak dışa aktarılmalı; panel diğerini açıklayarak reddeder.

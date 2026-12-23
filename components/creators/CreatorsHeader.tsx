@@ -10,13 +10,12 @@ import { LOCALES, localizePath } from '@/lib/domains';
 import { chooseLocale } from '@/lib/localeChoice';
 
 /** Logo, application and one menu. Same light ground as the page. */
-export default function CreatorsHeader({ t, base, locale }: { t: CreatorsCopy['nav']; base: string; locale: Locale }) {
+export default function CreatorsHeader({ t, base, locale, links }: { t: CreatorsCopy['nav']; base: string; locale: Locale; /** Only sections that are on the page right now. */ links: Array<[string, string]> }) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const path = (usePathname() ?? '').replace(/^\/(en|tr|az|ar)(?=\/|$)/, '') || '/creators';
   const home = `${base}/creators`;
-  const links: Array<[string, string]> = [[t.selected, `${home}#selected`], [t.how, `${home}#how`], [t.services, `${home}#services`], [t.academy, `${home}#academy`], [t.contact, `${base}/contact`]];
 
   useEffect(() => {
     if (!open) return undefined;
@@ -48,11 +47,11 @@ export default function CreatorsHeader({ t, base, locale }: { t: CreatorsCopy['n
       <div className="relative z-10 flex h-[72px] items-center justify-between gap-3 px-5 sm:px-8 lg:px-10">
         <Link href={home} aria-label="Yoca Creators" onClick={() => setOpen(false)} className="flex-none">
           <img src="/creators/brand/creators-horizontal-light-ground.svg" alt="Yoca Creators" width={650} height={69} className="hidden h-[26px] w-auto sm:block" />
-          <img src="/creators/brand/creators-compact-light-ground.svg" alt="" width={462} height={69} className="h-6 w-auto sm:hidden" />
+          <img src="/creators/brand/creators-compact-light-ground.svg" alt="" width={462} height={69} className="h-[22px] w-auto sm:hidden" />
         </Link>
         <div className="flex items-center gap-1 sm:gap-3">
           <Link href={base} className="hidden px-3 py-3 text-[16px] font-semibold underline-offset-4 hover:underline lg:block">{t.back}</Link>
-          <Link href={`${home}/apply`} className="hidden bg-[#A2FF00] px-4 py-2.5 text-[16px] font-bold transition-colors hover:bg-black hover:text-white min-[430px]:block">{t.apply}</Link>
+          <Link href={`${home}/apply?from=menu`} onClick={() => setOpen(false)} className="flex min-h-12 items-center bg-[#A2FF00] px-3.5 text-[16px] font-bold transition-colors hover:bg-black hover:text-white sm:px-5">{t.apply}</Link>
           <button ref={button} type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="creators-index" aria-label={open ? t.close : t.menu} className="-me-3 grid h-12 w-12 place-items-center hover:bg-[#A2FF00]">
             <svg viewBox="0 0 26 26" className="h-7 w-7" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d={open ? 'M4 4l18 18M22 4L4 22' : 'M1 8.5h24M1 17.5h24'} /></svg>
           </button>
@@ -61,8 +60,8 @@ export default function CreatorsHeader({ t, base, locale }: { t: CreatorsCopy['n
       {open && (
         <div ref={panel} id="creators-index" className="cr-index fixed inset-0 flex flex-col justify-between gap-10 overflow-y-auto bg-[#F6F3EC] px-5 pb-7 pt-28 sm:px-8 lg:px-10">
           <ul>
-            {[...links.slice(0, 4), [t.apply, `${home}/apply`] as [string, string], links[4]].map(([name, href]) => (
-              <li key={href}><Link href={href} onClick={() => setOpen(false)} className="cr-display block py-1.5 text-[clamp(34px,min(9vw,8.6svh),84px)] leading-[1.02] decoration-[#A2FF00] decoration-[0.12em] underline-offset-[0.12em] hover:underline">{name}</Link></li>
+            {[...links, [t.apply, `${home}/apply?from=menu`], [t.contact, `${base}/contact`]].map(([name, href]) => (
+              <li key={href}><Link href={href} onClick={() => setOpen(false)} className="cr-display block py-1.5 text-[clamp(30px,min(8.4vw,7.4svh),76px)] leading-[1.02] decoration-[#A2FF00] decoration-[0.12em] underline-offset-[0.12em] hover:underline">{name}</Link></li>
             ))}
           </ul>
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-black/25 pt-4">

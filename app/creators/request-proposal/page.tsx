@@ -9,7 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { ...buildMetadata({ ctx, path: '/creators/request-proposal', title: `${form.briefTitle} — Yoca Creators`, description: form.briefText }), robots: { index: false, follow: false } };
 }
 
-export default async function Page() {
-  const { locale, base } = await getRequestContext();
-  return <IntakePage kind="brand" locale={locale} base={base} />;
+export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const [{ locale, base }, query] = await Promise.all([getRequestContext(), searchParams]);
+  return <IntakePage kind="brand" locale={locale} base={base} query={query} />;
 }

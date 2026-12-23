@@ -452,10 +452,19 @@ async function storageRoute(req, res, url) {
     if (url.searchParams.get('token') !== token || !fs.existsSync(fileOf(bucket, name))) return send(res, 400, { message: 'invalid signature' });
     // Like Supabase Storage: "?download=<name>" → attachment with that file name; otherwise inline.
     const dl = url.searchParams.get('download');
-    const head = { 'Content-Type': /\.pdf$/i.test(name) ? 'application/pdf' : 'application/octet-stream', 'Access-Control-Allow-Origin': '*' };
+    const MIME = { pdf: 'application/pdf', mp4: 'video/mp4', webm: 'video/webm', webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png' };
+    const head = { 'Content-Type': MIME[name.split('.').pop().toLowerCase()] || 'application/octet-stream', 'Access-Control-Allow-Origin': '*', 'Accept-Ranges': 'bytes' };
     if (dl !== null) head['Content-Disposition'] = `attachment; filename="${(dl || path.basename(name)).replace(/"/g, '')}"; filename*=UTF-8''${encodeURIComponent(dl || path.basename(name))}`;
-    res.writeHead(200, head);
-    return res.end(fs.readFileSync(fileOf(bucket, name)));
+    // Parts of a file, like Supabase Storage (videos are asked for in ranges).
+    const body = fs.readFileSync(fileOf(bucket, name));
+    const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
+    if (range) {
+      const from = Number(range[1]); const to = Math.min(range[2] ? Number(range[2]) : body.length - 1, body.length - 1);
+      res.writeHead(206, { ...head, 'Content-Range': `bytes ${from}-${to}/${body.length}`, 'Content-Length': to - from + 1 });
+      return res.end(body.subarray(from, to + 1));
+    }
+    res.writeHead(200, { ...head, 'Content-Length': body.length });
+    return res.end(body);
   }
   if ((m = /^object\/list\/([^/]+)$/.exec(rest)) && req.method === 'POST') {
     const bucket = decodeURIComponent(m[1]);
@@ -490,6 +499,11 @@ async function storageRoute(req, res, url) {
       const chunks = []; for await (const ch of req) chunks.push(ch);
       const body = Buffer.concat(chunks);
       const upsert = req.headers['x-upsert'] === 'true';
+      // The bucket's own limits, checked before the policies like Supabase Storage does.
+      const rule = (await pool.query('select file_size_limit, allowed_mime_types from storage.buckets where id = $1', [bucket])).rows[0];
+      const type = String(req.headers['content-type'] || '').split(';')[0];
+      if (rule?.file_size_limit && body.length > Number(rule.file_size_limit)) return send(res, 413, { statusCode: '413', error: 'Payload too large', message: 'The object exceeded the maximum allowed size' });
+      if (rule?.allowed_mime_types && type !== 'multipart/form-data' && !rule.allowed_mime_types.includes(type)) return send(res, 415, { statusCode: '415', error: 'invalid_mime_type', message: `mime type ${type} is not supported` });
       try {
         await asRole(async (c) => {
           const exists = (await c.query('select 1 from storage.objects where bucket_id = $1 and name = $2', [bucket, name])).rowCount;

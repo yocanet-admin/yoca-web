@@ -1,4 +1,4 @@
-import { filmBox, GROUND, OPENING, POSITION } from '@/components/creators/photos';
+import { GROUND, OPENING, POSITION } from '@/components/creators/photos';
 
 /**
  * The passage between Yoca and Creators (V3), 1.3 seconds on one canvas.
@@ -6,11 +6,11 @@ import { filmBox, GROUND, OPENING, POSITION } from '@/components/creators/photos
  *   0–180 ms    the page darkens, the Y leaves the header
  *   180–480     it grows in the middle, its three pieces part
  *   480–850     the shoot appears inside the pieces
- *   700–1000    the Y opens until the photograph fills the window
- *   1000–1300   the photograph settles into its place on the page
+ *   700–1020    the Y opens until the photograph fills the window
+ *   then 280 ms, once the page is there, the photograph settles into its place
  *
- * The last frame is drawn where the opening film stands, so the page can change
- * underneath without anything moving. Way back: a 400 ms fade with the Y.
+ * The page changes under the full photograph; its film is measured, so the last
+ * frame lies exactly on it. Way back: a 400 ms fade with the Y.
  * Whatever happens, the layer is gone after five seconds.
  */
 const PIECES = ['M0,16.71L1.36.62h16.18l-1.36,16.09H0Z', 'M25.49,16.71l-1.36,16.09H7.95l1.36-16.09h16.18Z', 'M42.59,69.04h-16.41l7.31-20.13h-18.06l1.23-16.09h22.9L50.92.62h16.51l-24.84,68.42Z'];
@@ -36,14 +36,25 @@ export function cover(image: HTMLImageElement, w: number, h: number, [px, py]: [
 }
 
 let picture: HTMLImageElement | null = null;
+let position = POSITION;
 /** Called on hover or touch, so the photograph is usually there before the click. */
 export function warm() {
   if (picture) return picture;
-  picture = new Image();
-  picture.decoding = 'async';
-  picture.src = OPENING;
-  picture.decode().catch(() => undefined);
-  return picture;
+  const image = new Image();
+  picture = image;
+  image.decoding = 'async';
+  const show = (src: string) => {
+    image.src = src;
+    image.decode().catch(() => undefined);
+  };
+  fetch('/api/creators/opening', { signal: AbortSignal.timeout(900) })
+    .then((response) => response.json())
+    .then((now: { poster?: string; position?: [number, number] }) => {
+      if (now.position) position = now.position;
+      show(now.poster || OPENING);
+    })
+    .catch(() => show(OPENING));
+  return image;
 }
 
 async function arrived(toCreators: boolean, limit: number) {
@@ -107,7 +118,7 @@ export async function pass(toCreators: boolean, go: () => void, hard: () => void
 
     if (toCreators) {
       const image = warm();
-      const place = filmBox(w, h, document.documentElement.dir === 'rtl');
+      let place = { x: 0, y: 0, w, h };
       const parts: Array<[number, number]> = [[-7, -6], [-10, 5], [6, 3]];
       // Big enough for the stem to cover the farthest corner of the window.
       const far = (Math.hypot(w, h) / 5.2) * 1.05;
@@ -119,7 +130,7 @@ export async function pass(toCreators: boolean, go: () => void, hard: () => void
         g.fillRect(0, 0, w, h);
         if (usable()) {
           const box = { x: place.x * settle, y: place.y * settle, w: mix(w, place.w, settle), h: mix(h, place.h, settle) };
-          const [x, y0, iw, ih] = cover(image, box.w, box.h, POSITION);
+          const [x, y0, iw, ih] = cover(image, box.w, box.h, position);
           g.save();
           g.beginPath();
           g.rect(box.x, box.y, box.w, box.h);
@@ -156,26 +167,25 @@ export async function pass(toCreators: boolean, go: () => void, hard: () => void
           g.restore();
         });
       };
-      await play(1300, (ms) => {
-        if (ms > 1020) {
-          g.setTransform(dpr, 0, 0, dpr, 0, 0);
-          photo(1, inOut(between(ms, 1020, 1300)));
-          return;
-        }
+      const ground = () => g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      await play(1020, (ms) => {
         veil(0.35 * between(ms, 0, 180) + 0.61 * between(ms, 180, 460));
         y(ms);
       });
-      // Rest on the first frame of the hero, whatever the mask left open.
-      const rest = () => {
-        g.setTransform(dpr, 0, 0, dpr, 0, 0);
-        photo(1, 1);
-      };
-      rest();
-      if (!usable()) void image.decode().then(rest, () => undefined);
+      ground();
+      photo(1, 0);
+      if (!usable()) void image.decode().then(() => { ground(); photo(1, 0); }, () => undefined);
       go();
       if (!(await arrived(true, 3200))) hard();
       window.scrollTo({ top: 0, behavior: 'instant' });
-      await wait(50);
+      const film = document.querySelector('.cr-hero .cr-film')?.getBoundingClientRect();
+      if (film?.width) {
+        place = { x: film.left, y: film.top, w: film.width, h: film.height };
+        await play(280, (ms) => {
+          ground();
+          photo(1, inOut(ms / 280));
+        });
+      }
       canvas.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: 'forwards' });
       await wait(140);
     } else {

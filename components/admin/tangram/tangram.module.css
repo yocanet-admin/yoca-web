@@ -2187,3 +2187,10 @@ select.input option {
     scroll-behavior: auto !important;
   }
 }
+
+/* Yoca Admin ↔ Creators Admin */
+.switch {
+  width: 100%;
+  margin-bottom: 10px;
+  justify-content: center;
+}

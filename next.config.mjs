@@ -40,7 +40,8 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${supabaseOrigins} https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com`,
   "font-src 'self' data:",
-  "media-src 'self' blob:",
+  // Creators films uploaded in the panel are served from this project's private bucket (signed addresses).
+  `media-src 'self' blob: ${supabaseOrigins}`,
   `connect-src 'self' ${supabaseOrigins} https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://va.vercel-scripts.com${isPreview ? ' https://vercel.live wss://ws-us3.pusher.com' : ''}`,
   `frame-src 'self' blob: data: https://calendly.com${isPreview ? ' https://vercel.live' : ''}`,
   "worker-src 'self' blob:",

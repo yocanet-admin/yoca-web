@@ -38,11 +38,22 @@ Süre 1,3 saniye: kararma ve Y'nin ayrılması, büyüme, ilk karenin parçalar�
 
 Ana sitenin yeşil sayfa geçişi (`app/template.tsx`) bu geçişte ve Creators içinde kapalıdır (`creators.css`, `html[data-passage]`).
 
-## Formlar
+## Formlar ve kayıtlar (V4)
 
-| Yol | Alanlar | Gittiği yer |
-|---|---|---|
-| `/creators/apply` | Zorunlu: ad, e-posta, kısa biyografi, 18 yaş onayı, en az bir sosyal hesap ya da portfolyo. İsteğe bağlı: çalışma şekli, Instagram, TikTok, YouTube, diğer hesap, konular, şehir, telefon | `/api/contact` → `contact_submissions`, şirket alanı "Yoca Creators · Başvuru" |
-| `/creators/request-proposal` | Zorunlu: marka, ad, e-posta, ürün ve hedef. İsteğe bağlı: ihtiyaç, hedef kitle, zaman, içerikler, site, telefon | Aynı yol, şirket alanı markanın adı |
+- `POST /api/creators/request` → `creators_requests`. Kurallar tek yerde: `lib/creators/request.ts` (form ve sunucu aynı işlevi kullanır). Cevaplar kod olarak saklanır, panel Türkçesini gösterir.
+- Form başına bir anahtar (`submission_key`): tekrar gönderim ikinci kayıt açmaz. Aynı cevaplar 30 dakika içinde yine tek kayıttır. Saatte IP başına 5 gönderim (`hit_rate_limit`).
+- Durum listeleri ayrıdır: üretici `new, review, approved, waitlist, rejected`; marka `new, contact, proposal, won, lost`. Geçmişi veritabanı yazar, kimse değiştiremez.
 
-Takipçi sayısı ve dosya istenmez. Creators tabloları kurulduğunda (Faz D) aynı alanlar oraya taşınır.
+## Medya belgesi (V4)
+
+- `lib/creators/site.ts`: sitedeki filmlerin tamamı tek JSON belge. `creators_site` sürümleri tutar (bir taslak, bir yayında, eskiler arşiv). Yayımlanmış sürüm yoksa ya da veritabanına ulaşılamazsa yerleşik belge (`BUILT_IN`) kullanılır.
+- Her film `kind: concept | real` taşır. Sayfadaki konsept yazısı bu alandan çıkar. Gerçek film onaylı izin (`creators_consents`) olmadan yayımlanmaz; denetim veritabanındadır.
+- Yeni video yeni film kimliği alır: izin, altyazı, odak ve eşleşme eski videodan devralınmaz.
+- "Aynı an, iki bakış" yalnız iki film de görünür, aynı türde ve aynı `shoot` adını taşıyorsa çıkar. Yoksa bölüm ve menü bağlantısı kalkar.
+- Dosyalar `creators-media` özel deposunda. Ziyaretçi `/media/creators/<dosya>` adresinden alır; adres yalnız yayındaki sürümde görünen dosyalar için çalışır.
+- Bir anda tek film oynar: `components/creators/turns.ts`.
+
+## Creators Admin (V4)
+
+- `/admin/creators`: aynı oturum, aynı `AdminShell`, kendi menüsü. Yönetici her şeyi, içerik editörü yalnız medya ve Akademi'yi görür; finans hiçbirini.
+- Yetki her istekte sunucuda (`creatorsAdmin`) ve veritabanında (RLS) ayrı ayrı denetlenir.

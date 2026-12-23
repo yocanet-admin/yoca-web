@@ -1,4 +1,4 @@
-# Yoca Creators — tasarım sistemi (V3)
+# Yoca Creators — tasarım sistemi (V4)
 
 **Fikir: ürünü anlatan insanı görelim.** İlk karede bir üretici ziyaretçiye bakıp konuşur. Yazı filmin yanında durur, üstüne binmez; filtre yok. Kamera arkası ikinci bölümdedir.
 
@@ -30,3 +30,9 @@ Lime zeminde yazı siyahtır. Açık zeminde lime yazı kullanılmaz.
 - "Hareketi azalt" ya da "veri tasarrufu" açıksa ilk kare ve oynat düğmesi kalır, film indirilmez.
 - İki bakış: dikey film tezgâhtaki telefonun içinden büyür (0,55 sn) ve aynı andan devam eder. Ses ve duraklatma tercihi korunur.
 - Uzun kaydırma kilidi yok.
+
+## Oynatıcı (V4)
+
+- Dikey film her zaman tam görünür (9:16). Üzerine yazı ya da düğme konmaz; konsept bilgisi, altyazı ve düğmeler filmin yanındaki ya da altındaki siyah alandadır.
+- Altyazıya iki satırlık yer her zaman ayrılır, düğmeler kımıldamaz. Kısa ve geniş ekranda düğmeler filmin altına iner.
+- İlk ekran başlığı geniş ekranda iki satırdır (`hero.lines`); satır genişliği dile göre `--fit` ile ayarlanır.
