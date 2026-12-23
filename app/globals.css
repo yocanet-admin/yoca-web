@@ -844,6 +844,24 @@
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
     mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
   }
+  /* Page titles rise word by word from the first paint (SplitWords trigger="load"). */
+  .word-rise {
+    animation: word-rise 0.7s cubic-bezier(0.22, 0.72, 0.32, 1) backwards;
+  }
+  @keyframes word-rise {
+    from {
+      transform: translateY(125%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .word-rise {
+      animation: none;
+    }
+  }
+  /* Tile field: the still mark steps aside once the tiles stand in its place. */
+  html[data-tiles-on] .tiles-fallback {
+    visibility: hidden;
+  }
   /* Hover-only preview (pointer devices, desktop) */
   .hover-preview {
     display: none;

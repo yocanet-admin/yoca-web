@@ -8,15 +8,20 @@ import type { SectionRow } from '@/types';
 
 const LABELS: Record<string, string> = {
   hero: 'Hero (giriş)',
-  bento: 'Sistem kartları (Brand → Growth → Scale)',
-  services: 'Hizmetler ızgarası',
-  clients: 'Müşteri logoları şeridi',
+  motion: 'Ana sayfa hareketi (parçalar) — kapatınca sade görünüme döner',
+  bento: 'Üç sistem (Brand → Growth → Scale)',
+  work: 'Projeler',
+  services: 'Hizmetler',
+  clients: 'Lime kelime şeridi',
   partners: 'Platform yığını (Ölç / Büyüt / İnşa Et)',
   team: 'Ekip vitrini',
   clocks: 'Canlı saatler şeridi',
   checkup_banner: 'Check-Up banner',
   cta: 'Kapanış CTA',
 };
+
+/** Keys the site knows but the table may not have yet: shown as open, saved on the first change. */
+const EXTRA_KEYS = ['motion', 'work'];
 
 export default function AdminSections() {
   const supabase = getAdminClient();
@@ -28,7 +33,9 @@ export default function AdminSections() {
   const load = async () => {
     if (!supabase) return;
     const { data, error } = await supabase.from('sections').select('*').order('id');
-    setRows((data as SectionRow[]) ?? []);
+    const found = (data as SectionRow[]) ?? [];
+    const missing = error ? [] : EXTRA_KEYS.filter((key) => !found.some((row) => row.key === key));
+    setRows([...found, ...missing.map((key, i) => ({ id: -1 - i, key, name: LABELS[key], is_active: true, updated_at: '' }))]);
     setLoading(false);
     if (error) setMessage({ tone: 'error', text: `Bölümler okunamadı: ${error.message}` });
   };
@@ -41,14 +48,18 @@ export default function AdminSections() {
   const toggle = async (row: SectionRow) => {
     if (!supabase) return;
     setBusyId(row.id);
-    const { error } = await supabase
-      .from('sections')
-      .update({ is_active: !row.is_active })
-      .eq('id', row.id);
+    const isNew = row.id < 0;
+    const { error } = isNew
+      ? await supabase.from('sections').insert({ key: row.key, name: row.name, is_active: !row.is_active })
+      : await supabase.from('sections').update({ is_active: !row.is_active }).eq('id', row.id);
     if (!error) {
-      setRows((prev) =>
-        prev.map((item) => (item.id === row.id ? { ...item, is_active: !item.is_active } : item)),
-      );
+      if (isNew) {
+        await load();
+      } else {
+        setRows((prev) =>
+          prev.map((item) => (item.id === row.id ? { ...item, is_active: !item.is_active } : item)),
+        );
+      }
       setMessage({ tone: 'ok', text: 'Kaydedildi — site anında güncellendi.' });
       setTimeout(() => setMessage(null), 2500);
     } else {

@@ -11,10 +11,12 @@ import ToolsStrip from '@/components/sections/ToolsStrip';
 import TeamSection from '@/components/sections/TeamSection';
 import ServicesGrid from '@/components/sections/ServicesGrid';
 import CtaSection from '@/components/sections/CtaSection';
+import TileField from '@/components/tiles/TileField';
 import LiveStatus from '@/components/ui/LiveStatus';
 import { getDict } from '@/lib/i18n';
 import { getContent } from '@/lib/content';
 import { getFormCopy } from '@/lib/siteSettings';
+import { fetchSections } from '@/lib/supabase';
 import { buildMetadata, getRequestContext, jsonLdString, breadcrumbSchema } from '@/lib/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -33,6 +35,9 @@ export default async function HomePage() {
   const t = await getContent(ctx.locale);
   const copy = await getFormCopy(ctx.locale);
   const base = ctx.base;
+  // Admin → Bölümler → “Ana sayfa hareketi”: off brings back the classic homepage.
+  const tiles = (await fetchSections()).motion ?? true;
+  const service = (index: number) => t.services.items[index]?.name ?? '';
 
   return (
     <>
@@ -43,9 +48,10 @@ export default async function HomePage() {
         }}
       />
       <SiteHeader t={t} path="/" />
+      {tiles && <TileField />}
       <main id="main">
         <SectionWrapper sectionKey="hero">
-          <Hero t={t.hero} base={base} rail={t.systems.items.map((system) => system.name)} />
+          <Hero t={t.hero} base={base} rail={t.systems.items.map((system) => system.name)} tileLabels={tiles ? [0, 1, 2, 4, 5].map(service) : undefined} />
         </SectionWrapper>
 
         {/* Brand band — the index line as a full-bleed lime strip */}
@@ -55,16 +61,16 @@ export default async function HomePage() {
 
         {/* System architecture — canonical order: Brand → Growth → Scale */}
         <SectionWrapper sectionKey="bento">
-          <SystemPillars t={t.systems} base={base} />
+          <SystemPillars t={t.systems} base={base} tiles={tiles} />
         </SectionWrapper>
 
         {/* Selected work — typographic index, honest status labels */}
         <SectionWrapper sectionKey="work">
-          <WorkShowcase t={t.work} locale={ctx.locale} base={base} />
+          <WorkShowcase t={t.work} locale={ctx.locale} base={base} tiles={tiles} />
         </SectionWrapper>
 
         <SectionWrapper sectionKey="services">
-          <ServicesGrid t={t.services} flows={t.servicesPage.flows} ctaLabel={t.cta.button} base={base} />
+          <ServicesGrid t={t.services} flows={t.servicesPage.flows} ctaLabel={t.cta.button} base={base} tiles={tiles} />
         </SectionWrapper>
 
         {/* Digital Check-Up — full-bleed lime band (secondary lead magnet) */}
@@ -118,7 +124,7 @@ export default async function HomePage() {
         </SectionWrapper>
 
         <SectionWrapper sectionKey="cta">
-          <CtaSection t={t.cta} base={base} />
+          <CtaSection t={t.cta} base={base} tiles={tiles} />
         </SectionWrapper>
       </main>
 
