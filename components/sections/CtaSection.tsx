@@ -31,7 +31,7 @@ export default function CtaSection({ t, base, tiles }: CtaSectionProps) {
               </Link>
             </Magnetic>
           </div>
-          <div aria-hidden="true" data-tiles="arrow" data-tiles-light="" className="h-[36svh] w-full lg:h-[min(60svh,520px)]" />
+          <div aria-hidden="true" data-tiles="arrow" data-tiles-tone="lime" className="h-[36svh] w-full lg:h-[min(60svh,520px)]" />
         </div>
       </section>
     );

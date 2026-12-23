@@ -7,12 +7,16 @@
 export interface Cell { x: number; y: number; c: string }
 export interface Shape { cols: number; rows: number; cells: Cell[] }
 
-const WHITE = '#F4F4F1';
-const INK = '#0D0E12';
-const LIME = '#A2FF00';
-const GREEN = '#40C401';
-const DEEP = '#267800';
-const GREY = '#4A505C';
+interface Palette { ink: string; lime: string; green: string; deep: string; grey: string }
+
+/** Colours per ground, so every part of a shape stays visible on it. */
+export type Tone = 'dark' | 'light' | 'green' | 'lime';
+const PALETTES: Record<Tone, Palette> = {
+  dark: { ink: '#F4F4F1', lime: '#A2FF00', green: '#40C401', deep: '#267800', grey: '#4A505C' },
+  light: { ink: '#0D0E12', lime: '#A2FF00', green: '#40C401', deep: '#267800', grey: '#8B909B' },
+  green: { ink: '#0D0E12', lime: '#A2FF00', green: '#FFFFFF', deep: '#267800', grey: '#267800' },
+  lime: { ink: '#0D0E12', lime: '#FFFFFF', green: '#267800', deep: '#0D0E12', grey: '#6FB300' },
+};
 
 type Ctx = CanvasRenderingContext2D;
 type Pt = [number, number];
@@ -40,11 +44,11 @@ const ring = (g: Ctx, w: number, h: number, t: number, color: string) => {
   box(g, 0, 0, t, h, color);
   box(g, w - t, 0, t, h, color);
 };
-const mark = (g: Ctx, x: number, y: number, scale: number, ink: string) => {
+const mark = (g: Ctx, x: number, y: number, scale: number, p: Palette) => {
   g.save();
   g.translate(x, y);
   g.scale(scale, scale);
-  [LIME, GREEN, ink].forEach((color, i) => poly(g, MARK_PATHS[i], color));
+  [p.lime, p.green, p.ink].forEach((color, i) => poly(g, MARK_PATHS[i], color));
   g.restore();
 };
 
@@ -72,84 +76,84 @@ function sample(cols: number, rows: number, draw: (g: Ctx) => void): Shape | nul
   return { cols, rows, cells };
 }
 
-type Drawer = [cols: number, rows: number, draw: (g: Ctx, ink: string) => void];
+type Drawer = [cols: number, rows: number, draw: (g: Ctx, p: Palette) => void];
 
 const DRAWERS: Record<string, Drawer> = {
-  mark: [56, 57, (g, ink) => mark(g, 0, 0, 0.8305, ink)],
-  type: [62, 44, (g, ink) => {
-    g.fillStyle = ink;
+  mark: [56, 57, (g, p) => mark(g, 0, 0, 0.8305, p)],
+  type: [62, 44, (g, p) => {
+    g.fillStyle = p.ink;
     g.font = `800 40px ${getComputedStyle(document.body).fontFamily}`;
     g.fillText('Aa', 1, 30);
-    [LIME, GREEN, DEEP, ink, GREY].forEach((color, i) => box(g, Math.floor(i * 12.5), 36, 10, 7, color));
+    [p.lime, p.green, p.deep, p.ink, p.grey].forEach((color, i) => box(g, Math.floor(i * 12.5), 36, 10, 7, color));
   }],
-  web: [60, 42, (g, ink) => {
-    ring(g, 60, 42, 1, ink);
-    box(g, 0, 0, 60, 4, ink);
-    box(g, 5, 9, 20, 4, ink);
-    box(g, 5, 15, 16, 4, ink);
-    box(g, 5, 22, 19, 1, GREY);
-    box(g, 5, 24, 15, 1, GREY);
-    box(g, 5, 29, 12, 5, LIME);
-    box(g, 32, 9, 23, 25, GREEN);
-    poly(g, [[32, 34], [42, 20], [48, 27], [55, 18], [55, 34]], DEEP);
-    box(g, 48, 12, 4, 4, LIME);
+  web: [60, 42, (g, p) => {
+    ring(g, 60, 42, 1, p.ink);
+    box(g, 0, 0, 60, 4, p.ink);
+    box(g, 5, 9, 20, 4, p.ink);
+    box(g, 5, 15, 16, 4, p.ink);
+    box(g, 5, 22, 19, 1, p.grey);
+    box(g, 5, 24, 15, 1, p.grey);
+    box(g, 5, 29, 12, 5, p.lime);
+    box(g, 32, 9, 23, 25, p.green);
+    poly(g, [[32, 34], [42, 20], [48, 27], [55, 18], [55, 34]], p.deep);
+    box(g, 48, 12, 4, 4, p.lime);
   }],
-  growth: [57, 50, (g, ink) => {
-    ([[10, GREY], [17, ink], [25, ink], [35, GREEN], [46, LIME]] as Array<[number, string]>).forEach(([h, color], i) =>
+  growth: [57, 50, (g, p) => {
+    ([[10, p.grey], [17, p.ink], [25, p.ink], [35, p.green], [46, p.lime]] as Array<[number, string]>).forEach(([h, color], i) =>
       box(g, i * 12, 50 - h, 9, h, color),
     );
   }],
-  media: [58, 40, (g, ink) => {
-    ring(g, 58, 40, 2, ink);
-    poly(g, [[21, 8], [41, 19], [21, 30]], LIME);
-    box(g, 5, 34, 48, 1, GREY);
-    box(g, 5, 33.6, 27, 2, GREEN);
+  media: [58, 40, (g, p) => {
+    ring(g, 58, 40, 2, p.ink);
+    poly(g, [[21, 8], [41, 19], [21, 30]], p.lime);
+    box(g, 5, 34, 48, 1, p.grey);
+    box(g, 5, 33.6, 27, 2, p.green);
   }],
-  flow: [60, 48, (g, ink) => {
+  flow: [60, 48, (g, p) => {
     const nodes: Pt[] = [[6, 6], [6, 24], [6, 42], [54, 12], [54, 36]];
     g.lineWidth = 1.3;
-    g.strokeStyle = GREY;
+    g.strokeStyle = p.grey;
     nodes.forEach(([x, y]) => {
       g.beginPath();
       g.moveTo(30, 24);
       g.lineTo(x, y);
       g.stroke();
     });
-    poly(g, [[21, 14], [41, 14], [39, 34], [19, 34]], LIME);
-    nodes.forEach(([x, y], i) => poly(g, [[x - 4, y - 5], [x + 6, y - 5], [x + 5, y + 5], [x - 5, y + 5]], i < 3 ? ink : GREEN));
+    poly(g, [[21, 14], [41, 14], [39, 34], [19, 34]], p.lime);
+    nodes.forEach(([x, y], i) => poly(g, [[x - 4, y - 5], [x + 6, y - 5], [x + 5, y + 5], [x - 5, y + 5]], i < 3 ? p.ink : p.green));
   }],
-  phone: [32, 56, (g, ink) => {
-    ring(g, 32, 56, 2, ink);
-    box(g, 12, 3, 8, 1.5, ink);
-    box(g, 5, 8, 22, 15, GREEN);
-    poly(g, [[5, 23], [13, 14], [18, 19], [27, 11], [27, 23]], DEEP);
-    box(g, 5, 27, 18, 3, ink);
-    box(g, 5, 32, 22, 1, GREY);
-    box(g, 5, 34, 16, 1, GREY);
-    box(g, 5, 38, 10, 6, GREY);
-    box(g, 17, 38, 10, 6, GREY);
-    box(g, 5, 47, 22, 5, LIME);
+  phone: [32, 56, (g, p) => {
+    ring(g, 32, 56, 2, p.ink);
+    box(g, 12, 3, 8, 1.5, p.ink);
+    box(g, 5, 8, 22, 15, p.green);
+    poly(g, [[5, 23], [13, 14], [18, 19], [27, 11], [27, 23]], p.deep);
+    box(g, 5, 27, 18, 3, p.ink);
+    box(g, 5, 32, 22, 1, p.grey);
+    box(g, 5, 34, 16, 1, p.grey);
+    box(g, 5, 38, 10, 6, p.grey);
+    box(g, 17, 38, 10, 6, p.grey);
+    box(g, 5, 47, 22, 5, p.lime);
   }],
-  scale: [60, 60, (g, ink) => {
-    for (let i = 0; i < 9; i += 1) mark(g, (i % 3) * 21, Math.floor(i / 3) * 21, 0.255, ink);
+  scale: [60, 60, (g, p) => {
+    for (let i = 0; i < 9; i += 1) mark(g, (i % 3) * 21, Math.floor(i / 3) * 21, 0.255, p);
   }],
-  arrow: [56, 44, (g, ink) => {
+  arrow: [56, 44, (g, p) => {
     if (document.documentElement.dir === 'rtl') {
       g.translate(56, 0);
       g.scale(-1, 1);
     }
-    poly(g, [[0, 16], [30, 16], [30, 0], [56, 22], [30, 44], [30, 28], [0, 28]], ink);
+    poly(g, [[0, 16], [30, 16], [30, 0], [56, 22], [30, 44], [30, 28], [0, 28]], p.ink);
   }],
 };
 
 const cache = new Map<string, Shape | null>();
 
-/** `name` = a key above. `light` swaps the white parts for ink on light sections. */
-export function getShape(name: string, light: boolean): Shape | null {
-  const key = `${name}|${light}`;
+/** `name` = a key above, `tone` = the ground it stands on. */
+export function getShape(name: string, tone: Tone): Shape | null {
+  const key = `${name}|${tone}`;
   if (!cache.has(key)) {
     const drawer = DRAWERS[name];
-    cache.set(key, drawer ? sample(drawer[0], drawer[1], (g) => drawer[2](g, light ? INK : WHITE)) : null);
+    cache.set(key, drawer ? sample(drawer[0], drawer[1], (g) => drawer[2](g, PALETTES[tone] ?? PALETTES.dark)) : null);
   }
   return cache.get(key) ?? null;
 }

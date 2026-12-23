@@ -1,4 +1,4 @@
-import { getPhoto, getShape, type Shape } from '@/components/tiles/shapes';
+import { getPhoto, getShape, type Shape, type Tone } from '@/components/tiles/shapes';
 
 /**
  * Yoca — the tile field.
@@ -9,7 +9,8 @@ import { getPhoto, getShape, type Shape } from '@/components/tiles/shapes';
  *
  *   data-tiles="web"          shape name (components/tiles/shapes.ts)
  *   data-tiles-photo="/x.webp" mosaic of a picture instead of a shape
- *   data-tiles-light          the slot sits on a light section
+ *   data-tiles-tone           ground of the slot: dark (default), light, green, lime
+ *   data-tiles-idle           skip this slot for now (a covered card, a panel out of focus)
  *
  * Photo slots receive a `tiles:settled` event ({ detail: boolean }): true when
  * the mosaic is complete and the real picture may show underneath.
@@ -66,6 +67,7 @@ export function startTiles(canvas: HTMLCanvasElement, still: boolean): () => voi
 
   let current: HTMLElement | null = null;
   let lastTop: number | null = null;
+  let lastLeft = 0;
   let shapeId = '';
   let since = 0;
   let settled = false;
@@ -88,8 +90,9 @@ export function startTiles(canvas: HTMLCanvasElement, still: boolean): () => voi
     let currentVisible = false;
     for (const slot of slots) {
       const r = slot.getBoundingClientRect();
-      if (r.width === 0 || r.bottom < 0 || r.top > vh) continue;
+      if (r.width === 0 || r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) continue;
       if (slot === current) currentVisible = true;
+      if (slot.dataset.tilesIdle !== undefined) continue;
       const distance = Math.abs(r.top + r.height / 2 - vh / 2) - (slot === current ? 60 : 0);
       if (distance < best) {
         best = distance;
@@ -107,7 +110,7 @@ export function startTiles(canvas: HTMLCanvasElement, still: boolean): () => voi
     }
 
     const photo = next.dataset.tilesPhoto;
-    const loaded = photo ? getPhoto(photo) : getShape(next.dataset.tiles ?? '', next.dataset.tilesLight !== undefined);
+    const loaded = photo ? getPhoto(photo) : getShape(next.dataset.tiles ?? '', (next.dataset.tilesTone as Tone) ?? 'dark');
     const shape: Shape | null = loaded ?? null;
 
     if (next !== current) {
@@ -137,7 +140,7 @@ export function startTiles(canvas: HTMLCanvasElement, still: boolean): () => voi
       document.documentElement.dataset.tilesOn = '';
     }
 
-    const id = photo ?? next.dataset.tiles ?? '';
+    const id = photo ?? `${next.dataset.tiles}|${next.dataset.tilesTone ?? ''}`;
     if (id !== shapeId) {
       shapeId = id;
       since = now;
@@ -159,12 +162,17 @@ export function startTiles(canvas: HTMLCanvasElement, still: boolean): () => voi
     clean = false;
     // The slot moved with the page: its tiles move with it.
     const shift = lastTop === null ? 0 : rect.top - lastTop;
+    const slide = lastTop === null ? 0 : rect.left - lastLeft;
     lastTop = rect.top;
+    lastLeft = rect.left;
     budget = Math.min(4, budget + dt / 16.67);
     const steps = Math.floor(budget);
     budget -= steps;
     if (!shape || (photo && still)) {
-      for (const tile of tiles) tile.y += shift;
+      for (const tile of tiles) {
+        tile.x += slide;
+        tile.y += shift;
+      }
       return;
     }
 
@@ -181,6 +189,7 @@ export function startTiles(canvas: HTMLCanvasElement, still: boolean): () => voi
       const cell = shape.cells[Math.floor((i * total) / COUNT)];
       const hx = ox + (cell.x + 0.5) * cw;
       const hy = oy + (cell.y + 0.5) * ch;
+      tile.x += slide;
       tile.y += shift;
       if (still) {
         tile.x = hx;

@@ -13,8 +13,9 @@ import ServicesGrid from '@/components/sections/ServicesGrid';
 import CtaSection from '@/components/sections/CtaSection';
 import SplitWords from '@/components/ui/SplitWords';
 import TileField from '@/components/tiles/TileField';
-import StoryRows from '@/components/tiles/StoryRows';
-import WordBoard from '@/components/tiles/WordBoard';
+import ServicesReel from '@/components/tiles/ServicesReel';
+import SystemCards from '@/components/tiles/SystemCards';
+import WordPanels from '@/components/tiles/WordPanels';
 import LiveStatus from '@/components/ui/LiveStatus';
 import { getDict } from '@/lib/i18n';
 import { getContent } from '@/lib/content';
@@ -60,21 +61,22 @@ export default async function HomePage() {
 
         {/* Brand band — the index line as a full-bleed lime strip */}
         <SectionWrapper sectionKey="clients">
-          {tiles ? <WordBoard line={t.hero.line} /> : <BrandBand line={t.hero.line} />}
+          {tiles ? <WordPanels line={t.hero.line} /> : <BrandBand line={t.hero.line} />}
         </SectionWrapper>
 
         {/* System architecture — canonical order: Brand → Growth → Scale */}
         <SectionWrapper sectionKey="bento">
           {tiles ? (
-            <StoryRows
-              light
+            <SystemCards
               heading={<SplitWords text={t.systems.heading} />}
               sub={t.systems.sub}
-              rows={t.systems.items.slice(0, 3).map((system, i) => ({
-                title: system.name,
+              more={t.services.explore}
+              cards={t.systems.items.slice(0, 3).map((system, i) => ({
+                name: system.name,
+                tagline: system.tagline,
                 body: system.body,
+                points: system.points,
                 href: `${base}/services#${['brand', 'growth', 'scale'][i]}`,
-                shape: ['mark', 'growth', 'scale'][i],
               }))}
             />
           ) : (
@@ -89,25 +91,21 @@ export default async function HomePage() {
 
         <SectionWrapper sectionKey="services">
           {tiles ? (
-            <StoryRows
+            <ServicesReel
               heading={<SplitWords text={t.services.heading} />}
               sub={t.services.sub}
-              rows={t.services.items.map((item, i) => ({
-                title: item.name,
-                body: item.desc,
+              more={t.services.explore}
+              items={t.services.items.map((item, i) => ({
+                name: item.name,
+                desc: item.desc,
                 result: item.changes,
                 href: `${base}/services/${SERVICE_SLUGS[i] ?? ''}`,
                 shape: ['type', 'web', 'growth', 'media', 'flow', 'phone'][i] ?? 'mark',
               }))}
-              footer={
-                <div className="flex flex-wrap items-center gap-4 pb-14 pt-4 lg:pb-20">
-                  <Link href={`${base}/services`} className="btn-ghost">
-                    {t.services.explore} <span aria-hidden="true" className="icon-arrow">→</span>
-                  </Link>
-                  <Link href={`${base}/contact`} className="btn-primary">
-                    {t.cta.button}
-                  </Link>
-                </div>
+              actions={
+                <Link href={`${base}/contact`} className="inline-flex min-h-[50px] items-center rounded-[3px] bg-black px-7 text-[15px] font-bold text-white transition-colors hover:bg-[#2a2d33]">
+                  {t.cta.button}
+                </Link>
               }
             />
           ) : (
@@ -117,7 +115,7 @@ export default async function HomePage() {
 
         {/* Digital Check-Up — full-bleed lime band (secondary lead magnet) */}
         <SectionWrapper sectionKey="checkup_banner">
-          <section className={`relative z-[7] overflow-hidden py-16 text-black lg:py-24 ${tiles ? 'bg-[#f4f4f1]' : 'bg-yoca-lime'}`}>
+          <section className={`relative z-[7] overflow-hidden py-16 text-black lg:py-24 ${tiles ? 'bg-yoca-green' : 'bg-yoca-lime'}`}>
             <span
               aria-hidden="true"
               className={`slant absolute -bottom-10 end-[6%] hidden h-[220px] w-[240px] lg:block ${tiles ? 'bg-yoca-lime' : 'bg-black/10'}`}
