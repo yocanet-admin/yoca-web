@@ -128,10 +128,12 @@ export default async function WorkShowcase({ t, locale, base, tiles = false }: W
           <WorkStage projects={stage} base={base} viewCase={t.viewCase} />
         </div>
       )}
-      <div className="mt-12 grid gap-5 lg:mt-16 lg:gap-7">
-        {!showStage && <Row shots={interleave(desktop)} base={base} viewCase={t.viewCase} />}
-        <Row shots={interleave(phones)} base={base} viewCase={t.viewCase} phone reverse />
-      </div>
+      {!showStage && (
+        <div className="mt-12 grid gap-5 lg:mt-16 lg:gap-7">
+          <Row shots={interleave(desktop)} base={base} viewCase={t.viewCase} />
+          <Row shots={interleave(phones)} base={base} viewCase={t.viewCase} phone reverse />
+        </div>
+      )}
     </section>
   );
 }

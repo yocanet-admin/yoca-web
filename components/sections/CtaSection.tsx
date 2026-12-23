@@ -15,20 +15,23 @@ interface CtaSectionProps {
 export default function CtaSection({ t, base, tiles }: CtaSectionProps) {
   if (tiles) {
     return (
-      <section className="relative z-[7] overflow-hidden border-t border-line bg-surface-deep py-20 lg:py-32">
-        <div className="container-y grid items-center gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
+      <section className="relative z-[7] overflow-hidden bg-yoca-lime py-20 text-black lg:py-32">
+        <div className="container-y grid items-center gap-12 lg:grid-cols-2 lg:gap-[6vw]">
           <div>
-            <h2 className="max-w-[14ch] text-[clamp(38px,5.6vw,84px)] font-extrabold leading-[1.02] tracking-[-0.03em]">
+            <h2 className="text-[clamp(42px,5.4vw,84px)] font-extrabold leading-[1.02] tracking-[-0.035em]">
               <SplitWords text={t.heading} />
             </h2>
-            <p className="mt-6 max-w-[50ch] text-[17px] leading-relaxed text-muted">{t.body}</p>
+            <p className="mt-6 max-w-[46ch] text-[17px] font-medium leading-relaxed text-black/75">{t.body}</p>
             <Magnetic className="mt-9">
-              <Link href={`${base}/contact`} className="btn-primary px-8 py-4 text-base">
+              <Link
+                href={`${base}/contact`}
+                className="inline-flex min-h-[52px] items-center rounded-[3px] bg-black px-8 py-4 text-base font-bold text-white transition-colors hover:bg-[#1a1a1a]"
+              >
                 {t.button}
               </Link>
             </Magnetic>
           </div>
-          <div aria-hidden="true" data-tiles="arrow" className="h-[30svh] w-full lg:h-[min(48svh,420px)]" />
+          <div aria-hidden="true" data-tiles="arrow" data-tiles-light="" className="h-[36svh] w-full lg:h-[min(60svh,520px)]" />
         </div>
       </section>
     );

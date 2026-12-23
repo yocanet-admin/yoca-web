@@ -1,14 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { usePrefersReducedMotion } from '@/lib/reducedMotion';
 import type { Dict } from '@/lib/i18n';
 import { EASE_YOCA } from '@/lib/motion';
 import SplitWords from '@/components/ui/SplitWords';
 import { brandText } from '@/components/ui/BrandText';
-import { useNearestRow } from '@/components/tiles/useNearestRow';
 
 /**
  * Yoca — "One methodology. Three connected systems." (soft-white break)
@@ -26,22 +25,16 @@ import { useNearestRow } from '@/components/tiles/useNearestRow';
 interface SystemPillarsProps {
   t: Dict['systems'];
   base: string;
-  /** The tile field builds the active system beside the rows (replaces the spine). */
-  tiles?: boolean;
 }
-
-const SHAPES = ['mark', 'growth', 'scale'];
 
 const ANCHORS = ['brand', 'growth', 'scale'];
 const TONE = ['bg-[#050505]', 'bg-yoca-green', 'bg-yoca-lime'];
 
-export default function SystemPillars({ t, base, tiles = false }: SystemPillarsProps) {
+export default function SystemPillars({ t, base }: SystemPillarsProps) {
   const reduced = usePrefersReducedMotion();
   const [hovered, setHovered] = useState<number | null>(null);
   const [scrolled, setScrolled] = useState(0);
-  const list = useRef<HTMLOListElement>(null);
-  const nearest = useNearestRow(list, tiles);
-  const active = hovered ?? (tiles ? nearest : scrolled);
+  const active = hovered ?? scrolled;
   const items = t.items.slice(0, 3);
 
   return (
@@ -59,12 +52,7 @@ export default function SystemPillars({ t, base, tiles = false }: SystemPillarsP
 
         <div className="lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
           {/* ── Rows ─────────────────────────────────────────────── */}
-          {tiles && (
-            <div aria-hidden="true" className="sticky top-[72px] z-10 flex h-[34svh] items-center bg-[#f4f4f1] lg:col-start-2 lg:row-start-1 lg:h-[calc(100svh-72px)]">
-              <div data-tiles={SHAPES[active]} data-tiles-light="" className="h-[28svh] w-full lg:h-[min(56svh,500px)]" />
-            </div>
-          )}
-          <ol ref={list} className={tiles ? 'lg:col-start-1 lg:row-start-1 lg:pb-[14svh]' : undefined}>
+          <ol>
             {items.map((system, index) => {
               const isActive = active === index;
               return (
@@ -77,7 +65,7 @@ export default function SystemPillars({ t, base, tiles = false }: SystemPillarsP
                       onFocus={() => setHovered(index)}
                       onBlur={() => setHovered(null)}
                       aria-current={isActive ? 'true' : undefined}
-                      className={`group grid gap-6 py-10 md:grid-cols-[88px_minmax(0,1fr)] md:gap-8 ${tiles ? 'lg:min-h-[58svh] lg:content-center' : 'lg:py-12'}`}
+                      className="group grid gap-6 py-10 md:grid-cols-[88px_minmax(0,1fr)] md:gap-8 lg:py-12"
                     >
                       <span
                         aria-hidden="true"
@@ -115,7 +103,7 @@ export default function SystemPillars({ t, base, tiles = false }: SystemPillarsP
           </ol>
 
           {/* ── Spine (desktop): three blocks, one connector, 01 → 02 → 03 ── */}
-          {!tiles && <div className="hidden lg:block">
+          <div className="hidden lg:block">
             <div className="sticky top-28">
               <ol className="relative grid gap-4 ps-8" aria-hidden="true">
                 {/* connector */}
@@ -179,7 +167,7 @@ export default function SystemPillars({ t, base, tiles = false }: SystemPillarsP
                 })}
               </ol>
             </div>
-          </div>}
+          </div>
         </div>
       </div>
     </section>

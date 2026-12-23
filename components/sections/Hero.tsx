@@ -107,7 +107,7 @@ export default function Hero({ t, base, rail = [], tileLabels }: HeroProps) {
 
         {/* The mark — allowed to run past the container edge on wide screens */}
         {tileLabels ? (
-          <div className="relative max-lg:mx-auto max-lg:mb-8 max-lg:w-[min(78vw,360px)] lg:-me-[2vw] lg:w-[min(33vw,520px)] lg:justify-self-end">
+          <div className="relative max-lg:mx-auto max-lg:mb-8 max-lg:w-[min(78vw,360px)] lg:-me-[2vw] lg:w-[min(35vw,540px)] lg:justify-self-end">
             <HeroTiles labels={tileLabels} />
           </div>
         ) : (

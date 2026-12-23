@@ -57,7 +57,7 @@ export default function WorkStage({ projects, base, viewCase }: { projects: Stag
   }, [play, active]);
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:items-center lg:gap-16">
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,8fr)] lg:items-center lg:gap-[4vw]">
       <ul className="max-lg:order-2" onPointerEnter={(event) => event.pointerType === 'mouse' && setAuto(false)} onFocus={() => setAuto(false)}>
         {projects.map((item, index) => {
           const on = index === active;

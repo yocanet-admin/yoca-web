@@ -15,10 +15,9 @@ interface ServicesGridProps {
   flows: string[][];
   ctaLabel: string;
   base: string;
-  tiles?: boolean;
 }
 
-export default function ServicesGrid({ t, flows, ctaLabel, base, tiles }: ServicesGridProps) {
+export default function ServicesGrid({ t, flows, ctaLabel, base }: ServicesGridProps) {
   return (
     <section className="relative z-[7] bg-surface-deep py-20 lg:py-32">
       <div className="container-y">
@@ -31,7 +30,7 @@ export default function ServicesGrid({ t, flows, ctaLabel, base, tiles }: Servic
           </p>
         </div>
 
-        <ServicesIndex t={t} flows={flows} base={base} tiles={tiles} />
+        <ServicesIndex t={t} flows={flows} base={base} />
 
         <div className="mt-12 flex flex-wrap items-center gap-4">
           <Link href={`${base}/services`} className="btn-ghost">

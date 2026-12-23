@@ -22,7 +22,7 @@ export default function HeroTiles({ labels }: { labels: string[] }) {
   }, [index, reduced]);
 
   return (
-    <div aria-hidden="true" className="relative h-[max(200px,34svh)] w-full lg:h-[min(60svh,540px)]">
+    <div aria-hidden="true" className="relative h-[max(200px,34svh)] w-full lg:h-[min(64svh,560px)]">
       <div data-tiles={SHAPES[index]} className="absolute inset-0">
         <svg viewBox="0 0.62 67.43 68.42" className="tiles-fallback h-full w-full">
           <polygon points={MARK.y} fill="#F4F4F1" />

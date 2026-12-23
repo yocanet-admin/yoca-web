@@ -1,12 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { usePrefersReducedMotion } from '@/lib/reducedMotion';
 import type { Dict } from '@/lib/i18n';
 import { EASE_YOCA } from '@/lib/motion';
-import { useNearestRow } from '@/components/tiles/useNearestRow';
 
 /**
  * Yoca — interactive services index (client).
@@ -25,11 +24,7 @@ interface ServicesIndexProps {
   /** Localized step flows per service (servicesPage.flows). */
   flows: string[][];
   base: string;
-  /** The tile field builds the active service beside the rows (replaces the preview card). */
-  tiles?: boolean;
 }
-
-const SHAPES = ['type', 'web', 'growth', 'media', 'flow', 'phone'];
 
 /** Six literal previews — each must read as its service in under a second.
  *  Word-based ones use the localized flow labels; none animate while idle. */
@@ -152,31 +147,20 @@ function Preview({ index, reduced, flow }: { index: number; reduced: boolean; fl
   );
 }
 
-export default function ServicesIndex({ t, flows, base, tiles = false }: ServicesIndexProps) {
+export default function ServicesIndex({ t, flows, base }: ServicesIndexProps) {
   const reduced = usePrefersReducedMotion();
-  // Pointer / keyboard choice wins; otherwise the row in the middle of the screen is active.
-  const [chosen, setChosen] = useState<number | null>(null);
-  const list = useRef<HTMLOListElement>(null);
-  const nearest = useNearestRow(list);
-  const active = chosen ?? nearest;
+  const [active, setActive] = useState(0);
 
   return (
-    <div className={`mt-12 grid lg:mt-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16 ${tiles ? '' : 'gap-10'}`}>
-      {tiles && (
-        <div aria-hidden="true" className="sticky top-[72px] z-10 flex h-[34svh] items-center bg-surface-deep lg:col-start-2 lg:row-start-1 lg:h-[calc(100svh-72px)]">
-          <div data-tiles={SHAPES[active] ?? 'mark'} className="h-[28svh] w-full lg:h-[min(52svh,460px)]" />
-        </div>
-      )}
-      <ol ref={list} className={`border-t border-line ${tiles ? 'lg:col-start-1 lg:row-start-1 lg:mb-[14svh]' : ''}`}>
+    <div className="mt-12 grid gap-10 lg:mt-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
+      <ol className="border-t border-line">
         {t.items.map((service, index) => (
           <li key={service.name} className="border-b border-line">
             <Link
               href={`${base}/services/${SERVICE_SLUGS[index] ?? ''}`}
-              onPointerEnter={(event) => event.pointerType === 'mouse' && setChosen(index)}
-              onPointerLeave={() => setChosen(null)}
-              onFocus={() => setChosen(index)}
-              onBlur={() => setChosen(null)}
-              className={`group relative grid items-start gap-3 py-6 ps-6 pe-2 transition-colors duration-300 hover:bg-surface md:grid-cols-[56px_minmax(0,1fr)_auto] md:gap-6 md:py-7 ${tiles ? 'lg:py-14' : ''} ${active === index ? 'lg:bg-surface' : ''}`}
+              onPointerEnter={() => setActive(index)}
+              onFocus={() => setActive(index)}
+              className={`group relative grid items-start gap-3 py-6 ps-6 pe-2 transition-colors duration-300 hover:bg-surface md:grid-cols-[56px_minmax(0,1fr)_auto] md:gap-6 md:py-7 ${active === index ? 'lg:bg-surface' : ''}`}
             >
               <span
                 aria-hidden="true"
@@ -205,7 +189,7 @@ export default function ServicesIndex({ t, flows, base, tiles = false }: Service
       </ol>
 
       {/* Sticky preview — desktop pointer devices */}
-      {!tiles && <div className="hover-preview lg:sticky lg:top-28 lg:self-start">
+      <div className="hover-preview lg:sticky lg:top-28 lg:self-start">
         <div className="border border-line bg-surface p-6">
           {/* Zero ambiguity: number + title of the active service, then its preview */}
           <div className="mb-5 border-b border-line pb-4">
@@ -214,7 +198,7 @@ export default function ServicesIndex({ t, flows, base, tiles = false }: Service
           </div>
           <Preview index={active} reduced={!!reduced} flow={flows[active] ?? []} />
         </div>
-      </div>}
+      </div>
     </div>
   );
 }

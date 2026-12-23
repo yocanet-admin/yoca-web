@@ -133,12 +133,12 @@ const DRAWERS: Record<string, Drawer> = {
   scale: [60, 60, (g, ink) => {
     for (let i = 0; i < 9; i += 1) mark(g, (i % 3) * 21, Math.floor(i / 3) * 21, 0.255, ink);
   }],
-  arrow: [56, 44, (g) => {
+  arrow: [56, 44, (g, ink) => {
     if (document.documentElement.dir === 'rtl') {
       g.translate(56, 0);
       g.scale(-1, 1);
     }
-    poly(g, [[0, 16], [30, 16], [30, 0], [56, 22], [30, 44], [30, 28], [0, 28]], LIME);
+    poly(g, [[0, 16], [30, 16], [30, 0], [56, 22], [30, 44], [30, 28], [0, 28]], ink);
   }],
 };
 
