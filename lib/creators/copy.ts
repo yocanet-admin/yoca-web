@@ -1,131 +1,170 @@
 import type { Locale } from '@/types';
 
-/** Yoca Creators — words of the public site. Services, formats and steps keep the same order in every language. */
+/** Yoca Creators — words of the public site (V2). Lists keep the same order in every language. */
+interface Named { name: string; text: string }
 export interface CreatorsCopy {
   meta: { title: string; description: string };
-  nav: { creators: string; brands: string; services: string; stories: string; matching: string; academy: string; contact: string; back: string; menu: string; close: string; pause: string; play: string; language: string };
-  hero: { lines: [string, string, string]; sub: string; creator: string; brand: string };
-  worlds: { create: string; createTag: string; createText: string; createPoints: string[]; createCta: string; represent: string; representTag: string; representText: string; representPoints: string[]; representCta: string };
-  wall: { title: string; text: string; names: string[] };
-  services: { title: string; items: Array<{ name: string; text: string }> };
-  stories: { title: [string, string]; text: string; next: string; previous: string; items: Array<{ name: string; text: string }> };
-  impact: { title: string; text: string; steps: Array<{ name: string; text: string }> };
-  matching: { title: [string, string]; text: string; hint: string; note: string; criteria: string[]; brand: string };
-  academy: { title: [string, string, string]; text: string; topics: string[]; note: string; cta: string };
-  finale: { title: [string, string]; creator: string; brand: string };
+  nav: { selected: string; how: string; services: string; academy: string; contact: string; apply: string; back: string; menu: string; close: string; language: string };
+  concept: string;
+  hero: { title: string; text: string; creator: string; brand: string; pause: string; play: string; alt: string };
+  view: { title: string; group: string; behind: string; finished: string; behindAlt: string; finishedAlt: string; creatorText: string; creatorCta: string; brandText: string; brandCta: string };
+  selected: { title: string; note: string; items: Array<Named & { alt: string }> };
+  how: { title: string; steps: Named[] };
+  services: { title: string; more: string; main: Array<Named & { details: Named[] }> };
+  academy: { title: string; text: string; cta: string };
+  closing: { title: string; creatorText: string; brandText: string };
   footer: { text: string; explore: string; yoca: string; privacy: string };
+  form: {
+    applyTitle: string; applyText: string; briefTitle: string; briefText: string;
+    name: string; email: string; phone: string; city: string; optional: string;
+    kind: string; kinds: [string, string, string];
+    social: string; socialHint: string; other: string; portfolio: string; portfolioHint: string;
+    fields: string; categories: string[];
+    bio: string; bioHint: string; adult: string;
+    company: string; site: string; need: string; needs: [string, string, string]; product: string; productHint: string; audience: string; content: string; contentHint: string; timing: string;
+    send: string; sending: string; done: string; doneText: string; again: string;
+    errName: string; errEmail: string; errLink: string; errBio: string; errAdult: string; errCompany: string; errProduct: string; errSend: string;
+  };
 }
 
 const tr: CreatorsCopy = {
-  meta: { title: 'Yoca Creators — İçerik üreticileri ve markalar', description: 'Yoca Creators, içerik üreticileriyle markaları buluşturur: influencer pazarlaması, UGC üretimi ve içerik üreticisi yönetimi.' },
-  nav: { creators: 'Üreticiler', brands: 'Markalar', services: 'Hizmetler', stories: 'UGC', matching: 'Eşleşme', academy: 'Akademi', contact: 'Bize yaz', back: 'Yoca’ya dön', menu: 'Menüyü aç', close: 'Menüyü kapat', pause: 'Hareketi durdur', play: 'Hareketi başlat', language: 'Dil seç' },
-  hero: { lines: ['YARATICILIK', 'İNSANLARI', 'BULUŞTURUR.'], sub: 'Markaları ve içerik üreticilerini bir araya getiriyoruz: samimi bağlar, akılda kalan hikâyeler ve ölçülebilir büyüme için.', creator: 'İçerik üreticisiyim', brand: 'Markayım' },
-  worlds: {
-    create: 'ÜRETİYORUM.', createTag: 'İçerik üreticileri için', createText: 'Takipçi sayından önce ne ürettiğine bakıyoruz. Sesine uyan markalarla, net bir brief ve net koşullarla çalışırsın.', createPoints: ['UGC için takipçi şartı yok', 'Ne isteneceği baştan yazılı', 'Kullanım hakkı ve ücret konuşulmadan çekim yok'], createCta: 'Kendini anlat',
-    represent: 'BİR MARKAYI TEMSİL EDİYORUM.', representTag: 'Markalar için', representText: 'Doğru sesi bulmaktan yayına ve ölçüme kadar bütün süreci tek ekip yürütür. Siz kararı verirsiniz, operasyonu biz taşırız.', representPoints: ['Hedefe göre üretici seçimi', 'Brief, çekim ve revizyon yönetimi', 'Kullanım hakları ve reklam etiketi'], representCta: 'Kampanyanı anlat',
+  meta: { title: 'Yoca Creators — İçerik seninle başlar', description: 'Yoca Creators, markaları ürünlerini kendi tarzıyla anlatan içerik üreticileriyle buluşturur: influencer pazarlaması ve UGC üretimi.' },
+  nav: { selected: 'Üretimler', how: 'Nasıl çalışıyoruz?', services: 'Hizmetler', academy: 'Academy', contact: 'İletişim', apply: 'Başvur', back: 'Yoca’ya dön', menu: 'Menüyü aç', close: 'Menüyü kapat', language: 'Dil seç' },
+  concept: 'Konsept çalışma',
+  hero: { title: 'İçerik seninle başlar.', text: 'Markaları, ürünlerini kendi tarzıyla anlatan içerik üreticileriyle buluşturuyoruz.', creator: 'İçerik üreticisiyim', brand: 'Markayım', pause: 'Filmi duraklat', play: 'Filmi oynat', alt: 'Bir içerik üreticisi, tripoda taktığı telefonunun kadrajını kontrol ediyor. Önünde buzlu cam bir şişe duruyor.' },
+  view: {
+    title: 'Aynı an, iki bakış.', group: 'Çekimin hangi yüzünü görmek istersin?', behind: 'Kamera arkası', finished: 'Yayındaki hâli',
+    behindAlt: 'Üretici, ışığı şişeye yansıtmak için beyaz bir kartı ayarlıyor. Telefonu tripodda.', finishedAlt: 'Aynı çekimin bitmiş karesi: bir el, buzlu cam şişeyi traverten zeminden kaldırıyor.',
+    creatorText: 'UGC için takipçi şartı yok. Ne çektiğini ve nasıl anlattığını göster.', creatorCta: 'Portfolyomla başvur',
+    brandText: 'Ürününü, hedef kitleni ve ihtiyacın olan içerikleri anlat. Uygun üreticileri birlikte seçelim.', brandCta: 'Kampanya briefi gönder',
   },
-  wall: { title: 'Her konunun bir sesi var.', text: 'Güzellikten otomobile, on üç alanda üretici arıyoruz.', names: ['Güzellik', 'Cilt bakımı', 'Moda', 'Fitness', 'Seyahat', 'Yaşam', 'Yemek', 'Teknoloji', 'Oyun', 'Otomobil', 'Ev', 'Eğlence', 'Evcil hayvan'] },
-  services: { title: 'Ne yapıyoruz?', items: [
-    { name: 'Influencer pazarlaması', text: 'Hedef kitlenin zaten dinlediği kişilerle, markaya uyan bir hikâye kurarız.' },
-    { name: 'UGC üretimi', text: 'Ürünü gerçek kullanımıyla gösteren dikey videolar. Akışta reklam gibi durmaz.' },
-    { name: 'Üretici yönetimi', text: 'İletişim, takvim, revizyon ve teslim tek elden yürür.' },
-    { name: 'Ürün gönderimi', text: 'Ürünü doğru kişiye ulaştırır, deneyimin içeriğe dönüşmesini takip ederiz.' },
-    { name: 'Marka elçileri', text: 'Tek seferlik paylaşım yerine aylarca süren, tanıdık bir yüz.' },
-    { name: 'Satış ortaklığı', text: 'Üreticinin kazancı satışa bağlanır, katkısı bağlantı ve kodla izlenir.' },
-    { name: 'Yaratıcı kampanyalar', text: 'Birçok üreticinin aynı fikri kendi diliyle anlattığı kampanyalar.' },
-    { name: 'Reklam içerikleri', text: 'Üretici videolarını reklam formatına uyarlar, farklı açılışları test ederiz.' } ] },
-  stories: { title: ['GERÇEK İNSANLAR.', 'GERÇEK HİKÂYELER.'], text: 'UGC’nin sekiz hâli. Hepsi tek bir soruya cevap verir: Bunu ben de kullanır mıyım?', next: 'Sonraki', previous: 'Önceki', items: [
-    { name: 'Ürün yorumu', text: 'Denedim, işte düşüncem.' }, { name: 'Kutu açılışı', text: 'İlk karşılaşma anı.' }, { name: 'Nasıl yapılır', text: 'Adım adım kullanım.' }, { name: 'Günlük yaşam', text: 'Ürün, hayatın içinde.' }, { name: 'Ürün gösterimi', text: 'Ne işe yaradığını göster.' }, { name: 'Deneyim anlatımı', text: 'Öncesi ve sonrası.' }, { name: 'Kısa reklam', text: 'On beş saniyede bir fikir.' }, { name: 'Performans videosu', text: 'Test edilmek için çekilir.' } ] },
-  impact: { title: 'Fikirden etkiye', text: 'Yoca Growth Engine™ yöntemi, içerik üreticileriyle çalışıyor.', steps: [
-    { name: 'KEŞFET', text: 'Hedefi, kitleyi ve konuşulan dili öğreniriz.' }, { name: 'EŞLEŞTİR', text: 'Markaya uyan üreticileri bir araya getiririz.' }, { name: 'ÜRET', text: 'Tek brief, her üreticide farklı bir anlatım.' }, { name: 'YAYINLA', text: 'İçerik doğru kanalda, doğru sırayla çıkar.' }, { name: 'ÖLÇ', text: 'İşe yarayanı büyütür, yaramayanı bırakırız.' } ] },
-  matching: { title: ['DOĞRU SES.', 'DOĞRU KİTLE.'], text: 'Önce ölçütleri süzeriz, sonra insan gözüyle karar veririz. Ölçüt seç, kimlerin yaklaştığını gör.', hint: 'Ölçüt seç', note: 'Örnek gösterimdir, gerçek kişi verisi içermez.', criteria: ['Marka uyumu', 'İçerik tarzı', 'Kitle', 'Dil', 'Konum', 'Bütçe', 'Hedef', 'Performans'], brand: 'MARKA' },
-  academy: { title: ['ÖĞREN.', 'ÜRET.', 'BÜYÜ.'], text: 'Yoca Academy, üretici olmak ve markalarla çalışmak isteyenler için hazırlanıyor.', topics: ['UGC’nin temelleri', 'Kişisel marka', 'Telefonla video çekimi', 'Influencer pazarlaması', 'Üreticiler için yapay zekâ', 'Kurgu teknikleri', 'Yaratıcı strateji', 'Markalarla çalışmak'], note: 'Henüz açılmadı.', cta: 'Açılınca haber ver' },
-  finale: { title: ['SIRADAKİNİ', 'BİRLİKTE ÜRETELİM.'], creator: 'Üretici ol', brand: 'Kampanya başlat' },
-  footer: { text: 'Markalar ve gerçek sesler burada buluşur.', explore: 'Keşfet', yoca: 'Yoca', privacy: 'Gizlilik' },
+  selected: { title: 'Seçili üretimler', note: 'Bu kareler yaklaşımımızı göstermek için yapay zekâyla hazırlandı. Gerçek bir müşteri ya da kişi göstermezler.', items: [
+    { name: 'Sokakta stil videosu', text: 'Dikey video. Kıyafeti hareket hâlinde göstermek için.', alt: 'Kadıköy’de krem gömlekli bir adam dönerken arkadaşı onu telefonla çekiyor.' },
+    { name: 'Stüdyodan üretim günlüğü', text: 'Dikey video serisi. Markanın nasıl çalıştığını anlatmak için.', alt: 'Bir yönetmen, stüdyoda kamerasının netliğini kontrol ediyor.' } ] },
+  how: { title: 'Nasıl çalışıyoruz?', steps: [
+    { name: 'Brief', text: 'Ürünü, hedefi ve sınırları yazarız.' }, { name: 'Eşleştirme', text: 'Tarzı markaya uyan üreticileri seçeriz.' }, { name: 'Çekim', text: 'Üretici kendi dilinde çeker.' }, { name: 'Onay', text: 'Kareyi, metni ve kullanım hakkını netleştiririz.' }, { name: 'Ölçüm', text: 'İşe yarayanı görür, sonrakini ona göre çekeriz.' } ] },
+  services: { title: 'Hizmetler', more: 'Neler dahil?', main: [
+    { name: 'Influencer Marketing', text: 'Ürünü, kitlenin zaten dinlediği kişiler anlatır.', details: [{ name: 'Marka elçileri', text: 'Tek paylaşım yerine aylarca süren iş birliği.' }, { name: 'Ürün gönderimi', text: 'Ürünü doğru kişiye ulaştırır, içeriğe dönüşmesini takip ederiz.' }, { name: 'Satış ortaklığı', text: 'Üreticinin kazancı satışa bağlanır.' }, { name: 'Yaratıcı kampanyalar', text: 'Birçok üretici aynı fikri kendi diliyle anlatır.' }] },
+    { name: 'UGC Production', text: 'Ürünü gerçek kullanımıyla gösteren, akışa ait duran videolar.', details: [{ name: 'Reklam içerikleri', text: 'Üretici videolarını reklam formatına uyarlarız.' }, { name: 'Üretici yönetimi', text: 'İletişim, takvim, revizyon ve teslim tek elden yürür.' }] } ] },
+  academy: { title: 'Academy hazırlanıyor.', text: 'Çekim, kurgu ve markalarla çalışma üzerine bir eğitim programı kuruyoruz. Erken katılmak istersen bize yaz.', cta: 'Bize yaz' },
+  closing: { title: 'Birlikte ne üretelim?', creatorText: 'Hesaplarını ve işlerini paylaş, seni tanıyalım.', brandText: 'Ürününü ve hedefini anlat, planı birlikte kuralım.' },
+  footer: { text: 'Markalar ve kendi sesiyle anlatanlar burada buluşur.', explore: 'Keşfet', yoca: 'Yoca', privacy: 'Gizlilik' },
+  form: {
+    applyTitle: 'Bize kendini göster.', applyText: 'Birkaç dakika sürer. Takipçi sayını sormuyoruz.', briefTitle: 'Neyi anlatmak istiyorsun?', briefText: 'Bildiğin kadarını yaz. Eksikleri birlikte tamamlarız.',
+    name: 'Ad soyad', email: 'E-posta', phone: 'Telefon', city: 'Şehir', optional: 'isteğe bağlı',
+    kind: 'Nasıl çalışmak istersin?', kinds: ['UGC üretirim', 'Kendi hesabımda paylaşırım', 'İkisi de'],
+    social: 'Sosyal medya hesapların', socialHint: 'Kullanıcı adı ya da bağlantı. En az bir hesap ya da portfolyo bağlantısı yeterli.', other: 'Diğer hesap', portfolio: 'Portfolyo bağlantısı', portfolioHint: 'Drive klasörü, web sitesi ya da beğendiğin bir videon.',
+    fields: 'Hangi konularda üretiyorsun?', categories: ['Güzellik', 'Cilt bakımı', 'Moda', 'Fitness', 'Seyahat', 'Yaşam', 'Yemek', 'Teknoloji', 'Oyun', 'Otomobil', 'Ev', 'Eğlence', 'Evcil hayvan'],
+    bio: 'Kısa biyografi', bioHint: 'Kimsin, ne çekiyorsun, hangi dilde anlatıyorsun?', adult: '18 yaşından büyüğüm.',
+    company: 'Marka ya da şirket', site: 'Web sitesi ya da sosyal hesap', need: 'Neye ihtiyacın var?', needs: ['UGC videoları', 'Influencer iş birliği', 'Henüz emin değilim'], product: 'Ürün ve hedef', productHint: 'Ne satıyorsun, bu kampanyadan ne bekliyorsun?', audience: 'Hedef kitle', content: 'İhtiyacın olan içerikler', contentHint: 'Örneğin: 6 dikey video, Türkçe ve İngilizce.', timing: 'Ne zaman yayınlansın?',
+    send: 'Gönder', sending: 'Gönderiliyor', done: 'Bize ulaştı.', doneText: 'Okuyup e-postana döneceğiz.', again: 'Creators’a dön',
+    errName: 'Adını yaz.', errEmail: 'Geçerli bir e-posta yaz.', errLink: 'En az bir hesap ya da portfolyo bağlantısı ekle.', errBio: 'Kendinden bir iki cümleyle bahset.', errAdult: 'Başvurmak için 18 yaşından büyük olman gerekiyor.', errCompany: 'Marka ya da şirket adını yaz.', errProduct: 'Ürününü ve hedefini kısaca anlat.', errSend: 'Gönderilemedi. Biraz sonra tekrar dene.',
+  },
 };
 
 const en: CreatorsCopy = {
-  meta: { title: 'Yoca Creators — Creators and brands', description: 'Yoca Creators brings creators and brands together: influencer marketing, UGC production and creator management.' },
-  nav: { creators: 'For creators', brands: 'For brands', services: 'Services', stories: 'UGC', matching: 'Matching', academy: 'Academy', contact: 'Write to us', back: 'Back to Yoca', menu: 'Open menu', close: 'Close menu', pause: 'Pause motion', play: 'Play motion', language: 'Choose language' },
-  hero: { lines: ['CREATIVITY', 'CONNECTS', 'PEOPLE.'], sub: 'We bring brands and creators together to build authentic connections, unforgettable stories and measurable growth.', creator: 'I’m a creator', brand: 'I’m a brand' },
-  worlds: {
-    create: 'I CREATE.', createTag: 'For creators', createText: 'We look at what you make before how many follow you. You work with brands that suit your voice, on a clear brief and clear terms.', createPoints: ['No follower count needed for UGC', 'What is expected is written down first', 'No shoot before rights and fees are agreed'], createCta: 'Tell us about you',
-    represent: 'I REPRESENT A BRAND.', representTag: 'For brands', representText: 'One team runs the whole process, from finding the right voice to publishing and measuring. You make the calls, we carry the work.', representPoints: ['Creators chosen for your goal', 'Brief, shoot and revisions handled', 'Usage rights and ad disclosure'], representCta: 'Tell us your campaign',
+  meta: { title: 'Yoca Creators — It starts with you', description: 'Yoca Creators connects brands with creators who tell product stories in their own way: influencer marketing and UGC production.' },
+  nav: { selected: 'Work', how: 'How we work', services: 'Services', academy: 'Academy', contact: 'Contact', apply: 'Apply', back: 'Back to Yoca', menu: 'Open menu', close: 'Close menu', language: 'Choose language' },
+  concept: 'Concept work',
+  hero: { title: 'It starts with you.', text: 'We connect brands with creators who tell product stories in their own way.', creator: 'I’m a creator', brand: 'I represent a brand', pause: 'Pause film', play: 'Play film', alt: 'A creator checks the framing on a phone fixed to a tripod. A frosted glass bottle stands in front of her.' },
+  view: {
+    title: 'One moment, two views.', group: 'Which side of the shoot do you want to see?', behind: 'Behind the camera', finished: 'As published',
+    behindAlt: 'The creator adjusts a white card to bounce light onto the bottle. Her phone is on a tripod.', finishedAlt: 'The finished frame of the same shoot: a hand lifts the frosted bottle from the travertine.',
+    creatorText: 'You do not need a follower count for UGC. Show us what you film and how you tell it.', creatorCta: 'Apply with my portfolio',
+    brandText: 'Tell us about your product, your audience and the content you need. We choose the right creators together.', brandCta: 'Send a campaign brief',
   },
-  wall: { title: 'Every subject has a voice.', text: 'From beauty to cars, we are looking for creators in thirteen fields.', names: ['Beauty', 'Skincare', 'Fashion', 'Fitness', 'Travel', 'Lifestyle', 'Food', 'Technology', 'Gaming', 'Automotive', 'Home', 'Entertainment', 'Pets'] },
-  services: { title: 'What we do', items: [
-    { name: 'Influencer marketing', text: 'A story that fits the brand, told by people your audience already listens to.' },
-    { name: 'UGC production', text: 'Vertical videos that show the product in real use and belong in the feed.' },
-    { name: 'Creator management', text: 'Contact, calendar, revisions and delivery in one pair of hands.' },
-    { name: 'Product seeding', text: 'We get the product to the right person and follow it until it becomes content.' },
-    { name: 'Brand ambassadors', text: 'A familiar face for months instead of a single post.' },
-    { name: 'Affiliate marketing', text: 'Creators earn from sales, and links and codes show what they brought.' },
-    { name: 'Creative campaigns', text: 'One idea that many creators tell in their own way.' },
-    { name: 'Paid social content', text: 'We turn creator videos into ads and test different openings.' } ] },
-  stories: { title: ['REAL PEOPLE.', 'REAL STORIES.'], text: 'Eight kinds of UGC. All of them answer one question: would I use this too?', next: 'Next', previous: 'Previous', items: [
-    { name: 'Product review', text: 'I tried it, here is what I think.' }, { name: 'Unboxing', text: 'The first meeting.' }, { name: 'Tutorial', text: 'Step by step.' }, { name: 'Lifestyle', text: 'The product inside a day.' }, { name: 'Demonstration', text: 'Show what it does.' }, { name: 'Testimonial', text: 'Before and after.' }, { name: 'Short commercial', text: 'One idea in fifteen seconds.' }, { name: 'Performance creative', text: 'Filmed to be tested.' } ] },
-  impact: { title: 'From idea to impact', text: 'The Yoca Growth Engine™ method, working with creators.', steps: [
-    { name: 'DISCOVER', text: 'We learn the goal, the audience and the way they talk.' }, { name: 'MATCH', text: 'We bring together the creators who suit the brand.' }, { name: 'CREATE', text: 'One brief, a different telling from every creator.' }, { name: 'LAUNCH', text: 'Content goes out on the right channel, in the right order.' }, { name: 'MEASURE', text: 'We grow what works and drop what does not.' } ] },
-  matching: { title: ['THE RIGHT VOICE.', 'THE RIGHT AUDIENCE.'], text: 'We filter by criteria first, then people decide. Pick criteria and see who moves closer.', hint: 'Pick criteria', note: 'An illustration. It holds no real person’s data.', criteria: ['Brand fit', 'Content style', 'Audience', 'Language', 'Location', 'Budget', 'Goal', 'Performance'], brand: 'BRAND' },
-  academy: { title: ['LEARN.', 'CREATE.', 'GROW.'], text: 'Yoca Academy is in the making for people who want to create and work with brands.', topics: ['UGC fundamentals', 'Personal branding', 'Mobile video production', 'Influencer marketing', 'AI for creators', 'Editing techniques', 'Creative strategy', 'Working with brands'], note: 'Not open yet.', cta: 'Tell me when it opens' },
-  finale: { title: ['LET’S CREATE', 'WHAT’S NEXT.'], creator: 'Become a creator', brand: 'Start a campaign' },
-  footer: { text: 'Where brands meet authentic voices.', explore: 'Explore', yoca: 'Yoca', privacy: 'Privacy' },
+  selected: { title: 'Selected work', note: 'These frames were made with AI to show our approach. They do not show a real client or person.', items: [
+    { name: 'Style video on the street', text: 'Vertical video. To show the clothes in motion.', alt: 'In Kadıköy a man in a cream shirt turns while a friend films him on a phone.' },
+    { name: 'Production diary from the studio', text: 'Vertical series. To show how a brand works.', alt: 'A filmmaker checks focus on her camera in a studio.' } ] },
+  how: { title: 'How we work', steps: [
+    { name: 'Brief', text: 'We write down the product, the goal and the limits.' }, { name: 'Match', text: 'We choose creators whose style suits the brand.' }, { name: 'Shoot', text: 'The creator films it in their own voice.' }, { name: 'Approve', text: 'We settle the frame, the words and the usage rights.' }, { name: 'Measure', text: 'We see what works and film the next one accordingly.' } ] },
+  services: { title: 'Services', more: 'What is included?', main: [
+    { name: 'Influencer Marketing', text: 'People your audience already listens to talk about the product.', details: [{ name: 'Brand ambassadors', text: 'Months of working together instead of one post.' }, { name: 'Product seeding', text: 'We get the product to the right person and follow it until it becomes content.' }, { name: 'Affiliate marketing', text: 'What the creator earns depends on sales.' }, { name: 'Creative campaigns', text: 'Many creators tell one idea in their own way.' }] },
+    { name: 'UGC Production', text: 'Videos that show the product in real use and belong in the feed.', details: [{ name: 'Paid social content', text: 'We turn creator videos into ads.' }, { name: 'Creator management', text: 'Contact, calendar, revisions and delivery in one pair of hands.' }] } ] },
+  academy: { title: 'Academy is in the making.', text: 'We are building a programme on filming, editing and working with brands. Write to us if you want to join early.', cta: 'Write to us' },
+  closing: { title: 'What shall we make together?', creatorText: 'Share your accounts and your work so we can get to know you.', brandText: 'Tell us the product and the goal, and we plan it together.' },
+  footer: { text: 'Where brands meet people who tell it their own way.', explore: 'Explore', yoca: 'Yoca', privacy: 'Privacy' },
+  form: {
+    applyTitle: 'Show us who you are.', applyText: 'It takes a few minutes. We do not ask how many follow you.', briefTitle: 'What do you want to say?', briefText: 'Write what you know. We fill in the rest together.',
+    name: 'Full name', email: 'Email', phone: 'Phone', city: 'City', optional: 'optional',
+    kind: 'How would you like to work?', kinds: ['I make UGC', 'I post on my own account', 'Both'],
+    social: 'Your social accounts', socialHint: 'Username or link. One account or a portfolio link is enough.', other: 'Another account', portfolio: 'Portfolio link', portfolioHint: 'A Drive folder, a website or one video you like.',
+    fields: 'What do you make content about?', categories: ['Beauty', 'Skincare', 'Fashion', 'Fitness', 'Travel', 'Lifestyle', 'Food', 'Technology', 'Gaming', 'Automotive', 'Home', 'Entertainment', 'Pets'],
+    bio: 'Short bio', bioHint: 'Who are you, what do you film, in which language?', adult: 'I am 18 or older.',
+    company: 'Brand or company', site: 'Website or social account', need: 'What do you need?', needs: ['UGC videos', 'Influencer collaboration', 'Not sure yet'], product: 'Product and goal', productHint: 'What do you sell, and what should this campaign do?', audience: 'Audience', content: 'Content you need', contentHint: 'For example: 6 vertical videos in Turkish and English.', timing: 'When should it go live?',
+    send: 'Send', sending: 'Sending', done: 'We have it.', doneText: 'We will read it and answer by email.', again: 'Back to Creators',
+    errName: 'Write your name.', errEmail: 'Write a valid email address.', errLink: 'Add at least one account or a portfolio link.', errBio: 'Tell us about yourself in a sentence or two.', errAdult: 'You need to be 18 or older to apply.', errCompany: 'Write the name of the brand or company.', errProduct: 'Tell us briefly about the product and the goal.', errSend: 'It could not be sent. Please try again in a moment.',
+  },
 };
 
 const az: CreatorsCopy = {
-  meta: { title: 'Yoca Creators — Kreatorlar və brendlər', description: 'Yoca Creators kreatorları və brendləri bir araya gətirir: influencer marketinqi, UGC istehsalı və kreator idarəçiliyi.' },
-  nav: { creators: 'Kreatorlar', brands: 'Brendlər', services: 'Xidmətlər', stories: 'UGC', matching: 'Uyğunluq', academy: 'Akademiya', contact: 'Bizə yaz', back: 'Yoca’ya qayıt', menu: 'Menyunu aç', close: 'Menyunu bağla', pause: 'Hərəkəti dayandır', play: 'Hərəkəti başlat', language: 'Dil seç' },
-  hero: { lines: ['YARADICILIQ', 'İNSANLARI', 'BİRLƏŞDİRİR.'], sub: 'Brendləri və kreatorları bir araya gətiririk: səmimi əlaqələr, yadda qalan hekayələr və ölçülə bilən inkişaf üçün.', creator: 'Mən kreatoram', brand: 'Mən brendəm' },
-  worlds: {
-    create: 'YARADIRAM.', createTag: 'Kreatorlar üçün', createText: 'İzləyici sayından əvvəl nə yaratdığına baxırıq. Səsinə uyğun brendlərlə, aydın brif və aydın şərtlərlə işləyirsən.', createPoints: ['UGC üçün izləyici şərti yoxdur', 'Gözlənilən iş əvvəlcədən yazılır', 'Hüquq və ödəniş razılaşdırılmadan çəkiliş yoxdur'], createCta: 'Özün haqqında yaz',
-    represent: 'BİR BRENDİ TƏMSİL EDİRƏM.', representTag: 'Brendlər üçün', representText: 'Düzgün səsi tapmaqdan yayıma və ölçməyə qədər bütün prosesi bir komanda aparır. Qərarı siz verirsiniz, işi biz daşıyırıq.', representPoints: ['Məqsədə uyğun kreator seçimi', 'Brif, çəkiliş və düzəlişlərin idarəsi', 'İstifadə hüquqları və reklam nişanı'], representCta: 'Kampaniyanı danış',
+  meta: { title: 'Yoca Creators — Məzmun səninlə başlayır', description: 'Yoca Creators brendləri məhsullarını öz tərzində danışan kreatorlarla görüşdürür: influencer marketinqi və UGC istehsalı.' },
+  nav: { selected: 'İşlər', how: 'Necə işləyirik?', services: 'Xidmətlər', academy: 'Academy', contact: 'Əlaqə', apply: 'Müraciət et', back: 'Yoca’ya qayıt', menu: 'Menyunu aç', close: 'Menyunu bağla', language: 'Dil seç' },
+  concept: 'Konsept iş',
+  hero: { title: 'Məzmun səninlə başlayır.', text: 'Brendləri məhsullarını öz tərzində danışan kreatorlarla görüşdürürük.', creator: 'Mən kreatoram', brand: 'Brendi təmsil edirəm', pause: 'Filmi dayandır', play: 'Filmi oynat', alt: 'Kreator ştativdəki telefonun kadrını yoxlayır. Qarşısında tutqun şüşə qab dayanır.' },
+  view: {
+    title: 'Eyni an, iki baxış.', group: 'Çəkilişin hansı tərəfini görmək istəyirsən?', behind: 'Kamera arxası', finished: 'Yayımdakı halı',
+    behindAlt: 'Kreator işığı şüşəyə yönəltmək üçün ağ kartı düzəldir. Telefonu ştativdədir.', finishedAlt: 'Eyni çəkilişin hazır kadrı: əl tutqun şüşəni travertin üzərindən qaldırır.',
+    creatorText: 'UGC üçün izləyici şərti yoxdur. Nə çəkdiyini və necə danışdığını göstər.', creatorCta: 'Portfoliomla müraciət et',
+    brandText: 'Məhsulunu, auditoriyanı və lazım olan məzmunu danış. Uyğun kreatorları birlikdə seçək.', brandCta: 'Kampaniya brifi göndər',
   },
-  wall: { title: 'Hər mövzunun bir səsi var.', text: 'Gözəllikdən avtomobilə qədər on üç sahədə kreator axtarırıq.', names: ['Gözəllik', 'Dəriyə qulluq', 'Moda', 'Fitnes', 'Səyahət', 'Həyat tərzi', 'Yemək', 'Texnologiya', 'Oyun', 'Avtomobil', 'Ev', 'Əyləncə', 'Ev heyvanı'] },
-  services: { title: 'Nə edirik?', items: [
-    { name: 'Influencer marketinqi', text: 'Auditoriyanın onsuz da dinlədiyi insanlarla brendə uyğun hekayə qururuq.' },
-    { name: 'UGC istehsalı', text: 'Məhsulu real istifadədə göstərən şaquli videolar.' },
-    { name: 'Kreator idarəçiliyi', text: 'Əlaqə, təqvim, düzəliş və təhvil bir əldən aparılır.' },
-    { name: 'Məhsul göndərişi', text: 'Məhsulu düzgün insana çatdırır, kontentə çevrilməsini izləyirik.' },
-    { name: 'Brend elçiləri', text: 'Tək paylaşım əvəzinə aylarla davam edən tanış sima.' },
-    { name: 'Satış tərəfdaşlığı', text: 'Kreatorun qazancı satışa bağlanır, töhfəsi link və kodla izlənir.' },
-    { name: 'Kreativ kampaniyalar', text: 'Bir ideyanı çoxlu kreator öz dilində danışır.' },
-    { name: 'Reklam məzmunu', text: 'Kreator videolarını reklama uyğunlaşdırır, müxtəlif girişləri sınayırıq.' } ] },
-  stories: { title: ['REAL İNSANLAR.', 'REAL HEKAYƏLƏR.'], text: 'UGC-nin səkkiz növü. Hamısı bir suala cavab verir: bunu mən də istifadə edərəmmi?', next: 'Növbəti', previous: 'Əvvəlki', items: [
-    { name: 'Məhsul rəyi', text: 'Sınadım, fikrim budur.' }, { name: 'Qutu açılışı', text: 'İlk görüş anı.' }, { name: 'Necə edilir', text: 'Addım-addım istifadə.' }, { name: 'Gündəlik həyat', text: 'Məhsul həyatın içində.' }, { name: 'Məhsul nümayişi', text: 'Nəyə yaradığını göstər.' }, { name: 'Təcrübə', text: 'Əvvəl və sonra.' }, { name: 'Qısa reklam', text: 'On beş saniyədə bir ideya.' }, { name: 'Performans videosu', text: 'Sınaq üçün çəkilir.' } ] },
-  impact: { title: 'İdeyadan təsirə', text: 'Yoca Growth Engine™ metodu kreatorlarla işləyir.', steps: [
-    { name: 'KƏŞF ET', text: 'Məqsədi, auditoriyanı və onun dilini öyrənirik.' }, { name: 'UYĞUNLAŞDIR', text: 'Brendə uyğun kreatorları bir araya gətiririk.' }, { name: 'YARAT', text: 'Bir brif, hər kreatorda fərqli hekayə.' }, { name: 'YAYIMLA', text: 'Kontent düzgün kanalda, düzgün ardıcıllıqla çıxır.' }, { name: 'ÖLÇ', text: 'İşləyəni böyüdür, işləməyəni buraxırıq.' } ] },
-  matching: { title: ['DÜZGÜN SƏS.', 'DÜZGÜN AUDİTORİYA.'], text: 'Əvvəl meyarlara görə süzürük, sonra insanlar qərar verir. Meyar seç, kimin yaxınlaşdığını gör.', hint: 'Meyar seç', note: 'Nümunə təsvirdir, real şəxs məlumatı yoxdur.', criteria: ['Brend uyğunluğu', 'Məzmun tərzi', 'Auditoriya', 'Dil', 'Məkan', 'Büdcə', 'Məqsəd', 'Performans'], brand: 'BREND' },
-  academy: { title: ['ÖYRƏN.', 'YARAT.', 'BÖYÜ.'], text: 'Yoca Academy kreator olmaq və brendlərlə işləmək istəyənlər üçün hazırlanır.', topics: ['UGC-nin əsasları', 'Şəxsi brend', 'Telefonla video çəkilişi', 'Influencer marketinqi', 'Kreatorlar üçün süni intellekt', 'Montaj texnikaları', 'Kreativ strategiya', 'Brendlərlə işləmək'], note: 'Hələ açılmayıb.', cta: 'Açılanda xəbər ver' },
-  finale: { title: ['NÖVBƏTİNİ', 'BİRLİKDƏ YARADAQ.'], creator: 'Kreator ol', brand: 'Kampaniya başlat' },
-  footer: { text: 'Brendlər və səmimi səslər burada görüşür.', explore: 'Kəşf et', yoca: 'Yoca', privacy: 'Məxfilik' },
+  selected: { title: 'Seçilmiş işlər', note: 'Bu kadrlar yanaşmamızı göstərmək üçün süni intellektlə hazırlanıb. Real müştəri və ya şəxs göstərmir.', items: [
+    { name: 'Küçədə stil videosu', text: 'Şaquli video. Geyimi hərəkətdə göstərmək üçün.', alt: 'Kadıköydə krem köynəkli kişi dönərkən dostu onu telefonla çəkir.' },
+    { name: 'Studiyadan istehsal gündəliyi', text: 'Şaquli video seriyası. Brendin necə işlədiyini göstərmək üçün.', alt: 'Rejissor studiyada kameranın fokusunu yoxlayır.' } ] },
+  how: { title: 'Necə işləyirik?', steps: [
+    { name: 'Brif', text: 'Məhsulu, məqsədi və sərhədləri yazırıq.' }, { name: 'Uyğunlaşdırma', text: 'Tərzi brendə uyğun kreatorları seçirik.' }, { name: 'Çəkiliş', text: 'Kreator öz dilində çəkir.' }, { name: 'Təsdiq', text: 'Kadrı, mətni və istifadə hüququnu dəqiqləşdiririk.' }, { name: 'Ölçmə', text: 'Nəyin işlədiyini görür, növbətini ona görə çəkirik.' } ] },
+  services: { title: 'Xidmətlər', more: 'Nələr daxildir?', main: [
+    { name: 'Influencer Marketing', text: 'Məhsulu auditoriyanın onsuz da dinlədiyi insanlar danışır.', details: [{ name: 'Brend elçiləri', text: 'Tək paylaşım əvəzinə aylarla əməkdaşlıq.' }, { name: 'Məhsul göndərişi', text: 'Məhsulu düzgün insana çatdırır, məzmuna çevrilməsini izləyirik.' }, { name: 'Satış tərəfdaşlığı', text: 'Kreatorun qazancı satışa bağlanır.' }, { name: 'Kreativ kampaniyalar', text: 'Çoxlu kreator bir ideyanı öz dilində danışır.' }] },
+    { name: 'UGC Production', text: 'Məhsulu real istifadədə göstərən, lentə yaraşan videolar.', details: [{ name: 'Reklam məzmunu', text: 'Kreator videolarını reklama uyğunlaşdırırıq.' }, { name: 'Kreator idarəçiliyi', text: 'Əlaqə, təqvim, düzəliş və təhvil bir əldən aparılır.' }] } ] },
+  academy: { title: 'Academy hazırlanır.', text: 'Çəkiliş, montaj və brendlərlə işləmək haqqında proqram qururuq. Erkən qoşulmaq istəyirsənsə, bizə yaz.', cta: 'Bizə yaz' },
+  closing: { title: 'Birlikdə nə yaradaq?', creatorText: 'Hesablarını və işlərini paylaş, səni tanıyaq.', brandText: 'Məhsulunu və məqsədini danış, planı birlikdə quraq.' },
+  footer: { text: 'Brendlər və öz səsi ilə danışanlar burada görüşür.', explore: 'Kəşf et', yoca: 'Yoca', privacy: 'Məxfilik' },
+  form: {
+    applyTitle: 'Bizə özünü göstər.', applyText: 'Bir neçə dəqiqə çəkir. İzləyici sayını soruşmuruq.', briefTitle: 'Nəyi danışmaq istəyirsən?', briefText: 'Bildiyin qədər yaz. Qalanını birlikdə tamamlayarıq.',
+    name: 'Ad və soyad', email: 'E-poçt', phone: 'Telefon', city: 'Şəhər', optional: 'istəyə bağlı',
+    kind: 'Necə işləmək istəyirsən?', kinds: ['UGC hazırlayıram', 'Öz hesabımda paylaşıram', 'Hər ikisi'],
+    social: 'Sosial media hesabların', socialHint: 'İstifadəçi adı və ya link. Bir hesab və ya portfolio linki kifayətdir.', other: 'Digər hesab', portfolio: 'Portfolio linki', portfolioHint: 'Drive qovluğu, sayt və ya bəyəndiyin bir videon.',
+    fields: 'Hansı mövzularda məzmun hazırlayırsan?', categories: ['Gözəllik', 'Dəriyə qulluq', 'Moda', 'Fitnes', 'Səyahət', 'Həyat tərzi', 'Yemək', 'Texnologiya', 'Oyun', 'Avtomobil', 'Ev', 'Əyləncə', 'Ev heyvanı'],
+    bio: 'Qısa bioqrafiya', bioHint: 'Kimsən, nə çəkirsən, hansı dildə danışırsan?', adult: '18 yaşım tamam olub.',
+    company: 'Brend və ya şirkət', site: 'Sayt və ya sosial hesab', need: 'Nəyə ehtiyacın var?', needs: ['UGC videoları', 'Influencer əməkdaşlığı', 'Hələ əmin deyiləm'], product: 'Məhsul və məqsəd', productHint: 'Nə satırsan, bu kampaniyadan nə gözləyirsən?', audience: 'Hədəf auditoriya', content: 'Lazım olan məzmun', contentHint: 'Məsələn: 6 şaquli video, türkcə və ingiliscə.', timing: 'Nə vaxt yayımlansın?',
+    send: 'Göndər', sending: 'Göndərilir', done: 'Bizə çatdı.', doneText: 'Oxuyub e-poçtuna cavab yazacağıq.', again: 'Creators’a qayıt',
+    errName: 'Adını yaz.', errEmail: 'Düzgün e-poçt yaz.', errLink: 'Ən azı bir hesab və ya portfolio linki əlavə et.', errBio: 'Özün haqqında bir-iki cümlə yaz.', errAdult: 'Müraciət üçün 18 yaşın tamam olmalıdır.', errCompany: 'Brend və ya şirkət adını yaz.', errProduct: 'Məhsulu və məqsədi qısaca danış.', errSend: 'Göndərilmədi. Bir az sonra yenidən cəhd et.',
+  },
 };
 
 const ar: CreatorsCopy = {
-  meta: { title: 'Yoca Creators — صنّاع المحتوى والعلامات', description: 'تجمع Yoca Creators صنّاع المحتوى والعلامات التجارية: تسويق المؤثرين وإنتاج UGC وإدارة صنّاع المحتوى.' },
-  nav: { creators: 'لصنّاع المحتوى', brands: 'للعلامات', services: 'الخدمات', stories: 'UGC', matching: 'المطابقة', academy: 'الأكاديمية', contact: 'راسلنا', back: 'العودة إلى Yoca', menu: 'فتح القائمة', close: 'إغلاق القائمة', pause: 'إيقاف الحركة', play: 'تشغيل الحركة', language: 'اختر اللغة' },
-  hero: { lines: ['الإبداع', 'يجمع', 'الناس.'], sub: 'نجمع العلامات وصنّاع المحتوى لبناء روابط صادقة وقصص لا تُنسى ونمو يمكن قياسه.', creator: 'أنا صانع محتوى', brand: 'أنا علامة تجارية' },
-  worlds: {
-    create: 'أنا أصنع.', createTag: 'لصنّاع المحتوى', createText: 'ننظر إلى ما تصنعه قبل عدد متابعيك. تعمل مع علامات تناسب صوتك، بموجز واضح وشروط واضحة.', createPoints: ['لا يُشترط عدد متابعين لمحتوى UGC', 'المطلوب مكتوب منذ البداية', 'لا تصوير قبل الاتفاق على الحقوق والأجر'], createCta: 'عرّفنا بنفسك',
-    represent: 'أمثّل علامة تجارية.', representTag: 'للعلامات', representText: 'فريق واحد يدير العملية كلها، من إيجاد الصوت المناسب إلى النشر والقياس. القرار لكم والتنفيذ علينا.', representPoints: ['اختيار صنّاع المحتوى وفق الهدف', 'إدارة الموجز والتصوير والتعديلات', 'حقوق الاستخدام والإفصاح الإعلاني'], representCta: 'حدّثنا عن حملتك',
+  meta: { title: 'Yoca Creators — المحتوى يبدأ بك', description: 'تجمع Yoca Creators العلامات بصنّاع محتوى يروون قصص المنتجات بأسلوبهم: تسويق المؤثرين وإنتاج UGC.' },
+  nav: { selected: 'الأعمال', how: 'كيف نعمل؟', services: 'الخدمات', academy: 'Academy', contact: 'تواصل', apply: 'قدّم الآن', back: 'العودة إلى Yoca', menu: 'فتح القائمة', close: 'إغلاق القائمة', language: 'اختر اللغة' },
+  concept: 'عمل تصوّري',
+  hero: { title: 'المحتوى يبدأ بك.', text: 'نجمع العلامات بصنّاع محتوى يروون قصص المنتجات بأسلوبهم الخاص.', creator: 'أنا صانع محتوى', brand: 'أمثّل علامة تجارية', pause: 'إيقاف الفيلم', play: 'تشغيل الفيلم', alt: 'صانعة محتوى تتحقق من إطار هاتفها المثبّت على حامل، وأمامها زجاجة مصنفرة.' },
+  view: {
+    title: 'لحظة واحدة، نظرتان.', group: 'أي جانب من التصوير تريد أن ترى؟', behind: 'خلف الكاميرا', finished: 'كما نُشر',
+    behindAlt: 'تضبط صانعة المحتوى بطاقة بيضاء لتعكس الضوء على الزجاجة، وهاتفها على الحامل.', finishedAlt: 'الإطار النهائي للتصوير نفسه: يد ترفع الزجاجة المصنفرة عن حجر الترافرتين.',
+    creatorText: 'لا يُشترط عدد متابعين لمحتوى UGC. أرنا ماذا تصوّر وكيف ترويه.', creatorCta: 'قدّم بأعمالي',
+    brandText: 'حدّثنا عن منتجك وجمهورك والمحتوى الذي تحتاجه، ولنختر الصنّاع المناسبين معًا.', brandCta: 'أرسل موجز الحملة',
   },
-  wall: { title: 'لكل موضوع صوت.', text: 'من الجمال إلى السيارات، نبحث عن صنّاع محتوى في ثلاثة عشر مجالًا.', names: ['الجمال', 'العناية بالبشرة', 'الأزياء', 'اللياقة', 'السفر', 'نمط الحياة', 'الطعام', 'التقنية', 'الألعاب', 'السيارات', 'المنزل', 'الترفيه', 'الحيوانات الأليفة'] },
-  services: { title: 'ماذا نقدّم؟', items: [
-    { name: 'تسويق المؤثرين', text: 'قصة تناسب العلامة يرويها أشخاص يستمع إليهم جمهورك أصلًا.' },
-    { name: 'إنتاج UGC', text: 'فيديوهات عمودية تُظهر المنتج في استخدامه الحقيقي.' },
-    { name: 'إدارة صنّاع المحتوى', text: 'التواصل والجدول والتعديلات والتسليم في يد واحدة.' },
-    { name: 'إرسال المنتجات', text: 'نوصل المنتج إلى الشخص المناسب ونتابع تحوّله إلى محتوى.' },
-    { name: 'سفراء العلامة', text: 'وجه مألوف لأشهر بدل منشور واحد.' },
-    { name: 'التسويق بالعمولة', text: 'يرتبط ربح الصانع بالمبيعات وتُقاس مساهمته بالروابط والرموز.' },
-    { name: 'حملات إبداعية', text: 'فكرة واحدة يرويها كثيرون كلٌّ بأسلوبه.' },
-    { name: 'محتوى الإعلانات', text: 'نحوّل فيديوهات الصنّاع إلى إعلانات ونختبر بدايات مختلفة.' } ] },
-  stories: { title: ['أناس حقيقيون.', 'قصص حقيقية.'], text: 'ثمانية أشكال من UGC تجيب كلها عن سؤال واحد: هل سأستخدمه أنا أيضًا؟', next: 'التالي', previous: 'السابق', items: [
-    { name: 'مراجعة منتج', text: 'جرّبته وهذا رأيي.' }, { name: 'فتح العلبة', text: 'لحظة اللقاء الأول.' }, { name: 'شرح الاستخدام', text: 'خطوة بخطوة.' }, { name: 'الحياة اليومية', text: 'المنتج وسط اليوم.' }, { name: 'عرض المنتج', text: 'أظهر ما يفعله.' }, { name: 'تجربة شخصية', text: 'قبل وبعد.' }, { name: 'إعلان قصير', text: 'فكرة في خمس عشرة ثانية.' }, { name: 'فيديو أداء', text: 'صُوِّر ليُختبر.' } ] },
-  impact: { title: 'من الفكرة إلى الأثر', text: 'منهجية Yoca Growth Engine™ تعمل مع صنّاع المحتوى.', steps: [
-    { name: 'اكتشف', text: 'نتعرّف إلى الهدف والجمهور ولغته.' }, { name: 'طابِق', text: 'نجمع الصنّاع المناسبين للعلامة.' }, { name: 'اصنع', text: 'موجز واحد ورواية مختلفة من كل صانع.' }, { name: 'أطلق', text: 'يظهر المحتوى في القناة الصحيحة وبالترتيب الصحيح.' }, { name: 'قِس', text: 'ننمّي ما ينجح ونترك ما لا ينجح.' } ] },
-  matching: { title: ['الصوت المناسب.', 'الجمهور المناسب.'], text: 'نصفّي بالمعايير أولًا ثم يقرّر البشر. اختر معايير وشاهد من يقترب.', hint: 'اختر معايير', note: 'عرض توضيحي لا يحتوي بيانات أشخاص حقيقيين.', criteria: ['ملاءمة العلامة', 'أسلوب المحتوى', 'الجمهور', 'اللغة', 'الموقع', 'الميزانية', 'الهدف', 'الأداء'], brand: 'العلامة' },
-  academy: { title: ['تعلّم.', 'اصنع.', 'انمُ.'], text: 'نُعدّ Yoca Academy لمن يريد صناعة المحتوى والعمل مع العلامات.', topics: ['أساسيات UGC', 'العلامة الشخصية', 'تصوير الفيديو بالهاتف', 'تسويق المؤثرين', 'الذكاء الاصطناعي للصنّاع', 'تقنيات المونتاج', 'الاستراتيجية الإبداعية', 'العمل مع العلامات'], note: 'لم تُفتح بعد.', cta: 'أخبرني عند الافتتاح' },
-  finale: { title: ['لنصنع معًا', 'ما هو قادم.'], creator: 'كن صانع محتوى', brand: 'ابدأ حملة' },
-  footer: { text: 'هنا تلتقي العلامات بالأصوات الصادقة.', explore: 'استكشف', yoca: 'Yoca', privacy: 'الخصوصية' },
+  selected: { title: 'أعمال مختارة', note: 'أُعدّت هذه الصور بالذكاء الاصطناعي لتوضيح أسلوبنا، ولا تُظهر عميلًا أو شخصًا حقيقيًا.', items: [
+    { name: 'فيديو أزياء في الشارع', text: 'فيديو عمودي يُظهر الملابس أثناء الحركة.', alt: 'رجل بقميص كريمي يستدير في كاديكوي بينما يصوّره صديقه بالهاتف.' },
+    { name: 'يوميات الإنتاج من الاستوديو', text: 'سلسلة عمودية تروي كيف تعمل العلامة.', alt: 'مخرجة تتحقق من تركيز الكاميرا داخل استوديو.' } ] },
+  how: { title: 'كيف نعمل؟', steps: [
+    { name: 'الموجز', text: 'نكتب المنتج والهدف والحدود.' }, { name: 'المطابقة', text: 'نختار صنّاعًا يناسب أسلوبهم العلامة.' }, { name: 'التصوير', text: 'يصوّر الصانع بلغته الخاصة.' }, { name: 'الموافقة', text: 'نحسم الصورة والنص وحقوق الاستخدام.' }, { name: 'القياس', text: 'نرى ما ينجح ونصوّر التالي وفقًا له.' } ] },
+  services: { title: 'الخدمات', more: 'ماذا يشمل؟', main: [
+    { name: 'Influencer Marketing', text: 'يتحدث عن المنتج أشخاص يستمع إليهم جمهورك أصلًا.', details: [{ name: 'سفراء العلامة', text: 'تعاون يمتد أشهرًا بدل منشور واحد.' }, { name: 'إرسال المنتجات', text: 'نوصل المنتج إلى الشخص المناسب ونتابع تحوّله إلى محتوى.' }, { name: 'التسويق بالعمولة', text: 'يرتبط ربح الصانع بالمبيعات.' }, { name: 'حملات إبداعية', text: 'يروي كثيرون فكرة واحدة كلٌّ بأسلوبه.' }] },
+    { name: 'UGC Production', text: 'فيديوهات تُظهر المنتج في استخدامه الحقيقي.', details: [{ name: 'محتوى الإعلانات', text: 'نحوّل فيديوهات الصنّاع إلى إعلانات.' }, { name: 'إدارة صنّاع المحتوى', text: 'التواصل والجدول والتعديلات والتسليم في يد واحدة.' }] } ] },
+  academy: { title: 'نُعدّ Academy.', text: 'نبني برنامجًا عن التصوير والمونتاج والعمل مع العلامات. إن أردت الانضمام مبكرًا فراسلنا.', cta: 'راسلنا' },
+  closing: { title: 'ماذا نصنع معًا؟', creatorText: 'شاركنا حساباتك وأعمالك لنتعرّف إليك.', brandText: 'حدّثنا عن المنتج والهدف ولنضع الخطة معًا.' },
+  footer: { text: 'هنا تلتقي العلامات بمن يروي بأسلوبه.', explore: 'استكشف', yoca: 'Yoca', privacy: 'الخصوصية' },
+  form: {
+    applyTitle: 'عرّفنا بنفسك.', applyText: 'يستغرق دقائق قليلة، ولا نسأل عن عدد متابعيك.', briefTitle: 'ماذا تريد أن تروي؟', briefText: 'اكتب ما تعرفه ونكمل الباقي معًا.',
+    name: 'الاسم الكامل', email: 'البريد الإلكتروني', phone: 'الهاتف', city: 'المدينة', optional: 'اختياري',
+    kind: 'كيف تودّ العمل؟', kinds: ['أنتج محتوى UGC', 'أنشر في حسابي', 'كلاهما'],
+    social: 'حساباتك على وسائل التواصل', socialHint: 'اسم المستخدم أو الرابط. يكفي حساب واحد أو رابط لأعمالك.', other: 'حساب آخر', portfolio: 'رابط الأعمال', portfolioHint: 'مجلد Drive أو موقع أو فيديو تحبه.',
+    fields: 'عن ماذا تصنع المحتوى؟', categories: ['الجمال', 'العناية بالبشرة', 'الأزياء', 'اللياقة', 'السفر', 'نمط الحياة', 'الطعام', 'التقنية', 'الألعاب', 'السيارات', 'المنزل', 'الترفيه', 'الحيوانات الأليفة'],
+    bio: 'نبذة قصيرة', bioHint: 'من أنت، وماذا تصوّر، وبأي لغة؟', adult: 'عمري 18 عامًا أو أكثر.',
+    company: 'العلامة أو الشركة', site: 'الموقع أو الحساب', need: 'ماذا تحتاج؟', needs: ['فيديوهات UGC', 'تعاون مع مؤثرين', 'لست متأكدًا بعد'], product: 'المنتج والهدف', productHint: 'ماذا تبيع، وماذا تنتظر من هذه الحملة؟', audience: 'الجمهور المستهدف', content: 'المحتوى المطلوب', contentHint: 'مثال: 6 فيديوهات عمودية بالتركية والإنجليزية.', timing: 'متى يُنشر؟',
+    send: 'إرسال', sending: 'جارٍ الإرسال', done: 'وصلنا طلبك.', doneText: 'سنقرأه ونردّ على بريدك.', again: 'العودة إلى Creators',
+    errName: 'اكتب اسمك.', errEmail: 'اكتب بريدًا صحيحًا.', errLink: 'أضف حسابًا واحدًا على الأقل أو رابط أعمالك.', errBio: 'حدّثنا عن نفسك في جملة أو جملتين.', errAdult: 'يجب أن يكون عمرك 18 عامًا أو أكثر.', errCompany: 'اكتب اسم العلامة أو الشركة.', errProduct: 'حدّثنا بإيجاز عن المنتج والهدف.', errSend: 'تعذّر الإرسال. حاول بعد قليل.',
+  },
 };
 
 export const CREATORS_COPY: Record<Locale, CreatorsCopy> = { en, tr, az, ar };

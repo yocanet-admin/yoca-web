@@ -25,7 +25,7 @@ export default function WorldGate() {
     const warm = (event: Event) => {
       const next = target(event);
       if (!next) return;
-      void ready();
+      void ready().then((gate) => next.to && gate.warm());
       router.prefetch(next.href);
     };
     const click = (event: MouseEvent) => {

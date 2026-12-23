@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Hero from '@/components/creators/Hero';
-import { Academy, Finale, Impact, Matching, Services, Stories, Wall, Worlds } from '@/components/creators/Sections';
+import { Academy, Closing, How, Selected, Services } from '@/components/creators/Sections';
+import View from '@/components/creators/View';
 import { CREATORS_COPY } from '@/lib/creators/copy';
 import { buildMetadata, getRequestContext } from '@/lib/seo';
 
@@ -16,15 +17,13 @@ export default async function CreatorsPage() {
   const t = CREATORS_COPY[locale];
   return (
     <>
-      <Hero t={t.hero} />
-      <Worlds t={t.worlds} base={base} />
-      <Wall t={t.wall} />
+      <Hero t={t.hero} concept={t.concept} signature="/creators/brand/creators-signature-dark-ground.svg" />
+      <View t={t.view} concept={t.concept} base={base} />
+      <Selected t={t.selected} concept={t.concept} />
+      <How t={t.how} />
       <Services t={t.services} />
-      <Stories t={t.stories} />
-      <Impact t={t.impact} />
-      <Matching t={t.matching} />
       <Academy t={t.academy} base={base} />
-      <Finale t={t.finale} base={base} />
+      <Closing t={t.closing} hero={t.hero} base={base} />
     </>
   );
 }
