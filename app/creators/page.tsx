@@ -17,9 +17,9 @@ export default async function CreatorsPage() {
   const t = CREATORS_COPY[locale];
   return (
     <>
-      <Hero t={t.hero} concept={t.concept} signature="/creators/brand/creators-signature-dark-ground.svg" />
-      <View t={t.view} concept={t.concept} base={base} />
-      <Selected t={t.selected} concept={t.concept} />
+      <Hero t={t.hero} film={t.film} concept={t.concept} base={base} locale={locale} />
+      <View t={t.view} film={t.film} concept={t.concept} locale={locale} />
+      <Selected t={t.selected} film={t.film} concept={t.concept} locale={locale} />
       <How t={t.how} />
       <Services t={t.services} />
       <Academy t={t.academy} base={base} />

@@ -1,14 +1,15 @@
-import { HERO_TALL, HERO_WIDE, TALL_POSITION, TALL_QUERY, WIDE_POSITION } from '@/components/creators/photos';
+import { filmBox, GROUND, OPENING, POSITION } from '@/components/creators/photos';
 
 /**
- * The passage between Yoca and Creators (V2), 1.2 seconds on one canvas.
+ * The passage between Yoca and Creators (V3), 1.3 seconds on one canvas.
  *
  *   0–180 ms    the page darkens, the Y leaves the header
  *   180–480     it grows in the middle, its three pieces part
  *   480–850     the shoot appears inside the pieces
- *   850–1200    the Y opens until the photograph fills the window
+ *   700–1000    the Y opens until the photograph fills the window
+ *   1000–1300   the photograph settles into its place on the page
  *
- * The last frame is drawn with the crop of the hero, so the page can change
+ * The last frame is drawn where the opening film stands, so the page can change
  * underneath without anything moving. Way back: a 400 ms fade with the Y.
  * Whatever happens, the layer is gone after five seconds.
  */
@@ -34,15 +35,14 @@ export function cover(image: HTMLImageElement, w: number, h: number, [px, py]: [
   return [(w - iw) * px, (h - ih) * py, iw, ih] as const;
 }
 
-let picture: { tall: boolean; image: HTMLImageElement; ready: Promise<unknown> } | null = null;
+let picture: HTMLImageElement | null = null;
 /** Called on hover or touch, so the photograph is usually there before the click. */
 export function warm() {
-  const tall = window.matchMedia(TALL_QUERY).matches;
-  if (picture?.tall === tall) return picture;
-  const image = new Image();
-  image.decoding = 'async';
-  image.src = tall ? HERO_TALL : HERO_WIDE;
-  picture = { tall, image, ready: image.decode().catch(() => undefined) };
+  if (picture) return picture;
+  picture = new Image();
+  picture.decoding = 'async';
+  picture.src = OPENING;
+  picture.decode().catch(() => undefined);
   return picture;
 }
 
@@ -106,16 +106,27 @@ export async function pass(toCreators: boolean, go: () => void, hard: () => void
     };
 
     if (toCreators) {
-      const { image, tall } = warm();
-      const spot = tall ? TALL_POSITION : WIDE_POSITION;
+      const image = warm();
+      const place = filmBox(w, h, document.documentElement.dir === 'rtl');
       const parts: Array<[number, number]> = [[-7, -6], [-10, 5], [6, 3]];
       // Big enough for the stem to cover the farthest corner of the window.
       const far = (Math.hypot(w, h) / 5.2) * 1.05;
       const usable = () => image.complete && image.naturalWidth > 0;
-      const photo = (alpha: number) => {
-        if (!usable()) return;
+      /** settle 0: the whole window, 1: its place on the page. */
+      const photo = (alpha: number, settle: number) => {
         g.globalAlpha = alpha;
-        g.drawImage(image, ...cover(image, w, h, spot));
+        g.fillStyle = GROUND;
+        g.fillRect(0, 0, w, h);
+        if (usable()) {
+          const box = { x: place.x * settle, y: place.y * settle, w: mix(w, place.w, settle), h: mix(h, place.h, settle) };
+          const [x, y0, iw, ih] = cover(image, box.w, box.h, POSITION);
+          g.save();
+          g.beginPath();
+          g.rect(box.x, box.y, box.w, box.h);
+          g.clip();
+          g.drawImage(image, box.x + x, box.y + y0, iw, ih);
+          g.restore();
+        }
         g.globalAlpha = 1;
       };
       const y = (ms: number) => {
@@ -123,8 +134,8 @@ export async function pass(toCreators: boolean, go: () => void, hard: () => void
         const x0 = mix(small.x, mid.x, up);
         const y0 = mix(small.y, mid.y, up);
         const s0 = mix(small.s, mid.s, up);
-        const part = inOut(between(ms, 220, 560)) * (1 - inOut(between(ms, 700, 1000)));
-        const open = inOut(between(ms, 640, 1180)) ** 1.25;
+        const part = inOut(between(ms, 220, 560)) * (1 - inOut(between(ms, 680, 940)));
+        const open = inOut(between(ms, 600, 1020)) ** 1.25;
         const s = s0 * (far / s0) ** open;
         const cx = mix(x0 + EYE[0] * s0, w / 2, open);
         const cy = mix(y0 + EYE[1] * s0, h / 2, open);
@@ -134,27 +145,30 @@ export async function pass(toCreators: boolean, go: () => void, hard: () => void
           g.translate(cx + (parts[i][0] * part - EYE[0]) * s, cy + (parts[i][1] * part - EYE[1]) * s);
           g.scale(s, s);
           if (seen < 1 || !usable()) {
-            g.fillStyle = usable() ? FILL[i] : ['#A2FF00', '#40C401', '#1c1813'][i];
+            g.fillStyle = usable() ? FILL[i] : ['#A2FF00', '#40C401', GROUND][i];
             g.fill(path);
           }
           if (seen > 0) {
             g.clip(path);
             g.setTransform(dpr, 0, 0, dpr, 0, 0);
-            photo(seen);
+            photo(seen, 0);
           }
           g.restore();
         });
       };
-      await play(1200, (ms) => {
+      await play(1300, (ms) => {
+        if (ms > 1020) {
+          g.setTransform(dpr, 0, 0, dpr, 0, 0);
+          photo(1, inOut(between(ms, 1020, 1300)));
+          return;
+        }
         veil(0.35 * between(ms, 0, 180) + 0.61 * between(ms, 180, 460));
         y(ms);
       });
       // Rest on the first frame of the hero, whatever the mask left open.
       const rest = () => {
         g.setTransform(dpr, 0, 0, dpr, 0, 0);
-        g.fillStyle = '#1c1813';
-        g.fillRect(0, 0, w, h);
-        photo(1);
+        photo(1, 1);
       };
       rest();
       if (!usable()) void image.decode().then(rest, () => undefined);

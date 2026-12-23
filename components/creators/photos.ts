@@ -1,17 +1,21 @@
 /**
- * Yoca Creators — photographs of the V2 campaign (public/creators/photos, made
- * with ChatGPT on 23 December 2026; see docs/creators/ASSET-BRIEF.md). They are
- * concept work: no real person, client or product, and labelled so on the page.
+ * Yoca Creators — where the opening film stands on the first screen. The page
+ * (Hero, creators.css) and the passage (gate.ts) read the same numbers: the
+ * passage has to end on the very frame the page begins with.
  */
-export const HERO_WIDE = '/creators/photos/hero-wide.webp';
-export const HERO_TALL = '/creators/photos/hero-tall.webp';
-export const BEHIND = '/creators/photos/behind.webp';
-export const FINISHED = '/creators/photos/finished.webp';
-export const STREET = '/creators/photos/street.webp';
-export const STUDIO = '/creators/photos/studio.webp';
+export const OPENING = '/creators/film/opening.webp';
+export const PRODUCT = '/creators/film/product.webp';
+/** object-position of the opening film. */
+export const POSITION: [number, number] = [0.4, 0.2];
+export const GROUND = '#F6F3EC';
+export const BAR = 72;
+/** Room for title, text and both actions under the film on a phone. */
+export const WORDS = 300;
 
-/** The tall picture is used up to this width / height ratio, in the hero and in the passage alike. */
-export const TALL_QUERY = '(max-aspect-ratio: 4/5)';
-/** object-position of the hero pictures: the passage has to end on the very same frame. */
-export const WIDE_POSITION: [number, number] = [0.62, 0.3];
-export const TALL_POSITION: [number, number] = [0.5, 0.22];
+export function filmBox(w: number, h: number, rtl: boolean) {
+  if (w >= 1024 && w > h) {
+    const width = Math.min(w * 0.46, (h - BAR) * 0.8);
+    return { x: rtl ? 0 : w - width, y: BAR, w: width, h: h - BAR };
+  }
+  return { x: 0, y: BAR, w, h: Math.max(280, h - BAR - WORDS) };
+}

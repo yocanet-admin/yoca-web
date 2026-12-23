@@ -1,14 +1,15 @@
-# Yoca Creators — tasarım sistemi (V2)
+# Yoca Creators — tasarım sistemi (V3)
 
-**Fikir: "Aynı an, iki bakış."** Kamera arkası ile yayındaki reklam aynı çekimin iki yüzüdür. Renk kıyafetten, mekândan ve ışıktan gelir; arayüzü siyah, kırık beyaz ve lime tutar.
+**Fikir: ürünü anlatan insanı görelim.** İlk karede bir üretici ziyaretçiye bakıp konuşur. Yazı filmin yanında durur, üstüne binmez; filtre yok. Kamera arkası ikinci bölümdedir.
 
 ## Renk
 
 | Ad | Değer | Kullanım |
 |---|---|---|
 | Lime | `#A2FF00` | Ana çağrı, odak, Academy şeridi |
-| Siyah | `#141210`, `#0A0A0A` | Üst alan, koyu bölümler, yazı |
+| Siyah | `#0A0A0A`, `#141210` | Yazı, altyazı, kapanış |
 | Kırık beyaz | `#F6F3EC` | Ana zemin |
+| Havlu mavisi | `#C9DDE8` | İki bakış |
 | Kum | `#E4DCCB` | Hizmetler |
 
 Lime zeminde yazı siyahtır. Açık zeminde lime yazı kullanılmaz.
@@ -25,7 +26,7 @@ Lime zeminde yazı siyahtır. Açık zeminde lime yazı kullanılmaz.
 
 ## Hareket
 
-- Açılışta beş fotoğraf, yaklaşık on saniye. Durdur düğmesi var; ekrandan çıkınca durur.
-- "Hareketi azalt" ya da "veri tasarrufu" açıksa tek fotoğraf kalır ve diğerleri açılış için indirilmez.
-- İkinci ekranda yayındaki kare, şişenin çevresinden mercek gibi açılır (0,62 sn).
+- Filmler sessiz başlar; duraklat, ses ve altyazı düğmesi var. Ekrandan çıkınca durur.
+- "Hareketi azalt" ya da "veri tasarrufu" açıksa ilk kare ve oynat düğmesi kalır, film indirilmez.
+- İki bakış: dikey film tezgâhtaki telefonun içinden büyür (0,55 sn) ve aynı andan devam eder. Ses ve duraklatma tercihi korunur.
 - Uzun kaydırma kilidi yok.

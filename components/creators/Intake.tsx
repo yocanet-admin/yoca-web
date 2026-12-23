@@ -17,7 +17,7 @@ interface Props { kind: 'creator' | 'brand'; t: CreatorsCopy['form']; locale: Lo
 type Values = Record<string, string>;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TR_KINDS = ['UGC', 'Influencer', 'UGC ve influencer'];
-const TR_NEEDS = ['UGC videoları', 'Influencer iş birliği', 'Emin değil'];
+const TR_NEEDS = ['İçerik üretimi (UGC)', 'Üreticinin hesabında paylaşım', 'İkisi birlikte', 'Emin değil'];
 const TR_FIELDS = ['Güzellik', 'Cilt bakımı', 'Moda', 'Fitness', 'Seyahat', 'Yaşam', 'Yemek', 'Teknoloji', 'Oyun', 'Otomobil', 'Ev', 'Eğlence', 'Evcil hayvan'];
 const SOCIAL = [['instagram', 'Instagram'], ['tiktok', 'TikTok'], ['youtube', 'YouTube']] as const;
 
@@ -127,9 +127,10 @@ export default function Intake({ kind, t, locale, base, legal }: Props) {
       {note(key)}
     </div>
   );
-  const pick = (label: string, options: string[]) => (
+  const pick = (label: string, options: string[], hint: string) => (
     <fieldset>
       <legend className="text-[17px] font-bold">{label}</legend>
+      <p className="mt-1 max-w-[60ch] text-[16px] text-black/70">{hint}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {options.map((option, index) => (
           <label key={option} className="cr-chip"><input type="radio" name="in-choice" checked={choice === index} onChange={() => setChoice(index)} className="sr-only" /><span>{option}</span></label>
@@ -141,7 +142,7 @@ export default function Intake({ kind, t, locale, base, legal }: Props) {
   return (
     <form onSubmit={submit} noValidate className="relative grid gap-9">
       <Honeypot id="in-homepage" value={honeypot} onChange={setHoneypot} />
-      {pick(creator ? t.kind : t.need, creator ? t.kinds : t.needs)}
+      {pick(creator ? t.kind : t.need, creator ? t.kinds : t.needs, creator ? t.kindHint : t.needHint)}
       {!creator && field('company', t.company, { autoComplete: 'organization' })}
       <div className="grid gap-8 sm:grid-cols-2">
         {field('name', t.name, { autoComplete: 'name' })}

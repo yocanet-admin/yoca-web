@@ -1,20 +1,26 @@
-# Yoca Creators — görseller
+# Yoca Creators — filmler ve görseller (V3)
 
-Sitedeki altı fotoğraf yapay zekâyla üretildi (ChatGPT, 23 Aralık 2026). Kişiler gerçek değildir. Sayfada "Konsept çalışma" etiketiyle ve Seçili üretimler bölümünde açık notla gösterilir; müşteri işi ya da kullanıcı yorumu gibi sunulmaz.
+Sitedeki filmler yapay zekâyla üretildi (23 Aralık 2026). Kişiler gerçek değildir. Her film sayfada "Konsept film, yapay zekâ" etiketiyle durur; gerçek müşteri yorumu ya da yayınlanmış iş gibi sunulmaz.
 
-| Kod | Dosya (`public/creators/photos`) | Özgün boyut | Kullanım |
-|---|---|---|---|
-| A1 | `hero-wide.webp` | 1672×941 | Geniş ekran açılışı, geçişin son karesi, "Çekim" adımı |
-| A2 | `hero-tall.webp` | 941×1672 | Telefon açılışı, başvuru sayfası, "Eşleştirme", kapanış |
-| A3 | `behind.webp` | 1122×1402 | "Kamera arkası", açılış kurgusu, "Brief" |
-| A4 | `finished.webp` | 1122×1402 | "Yayındaki hâli", açılış kurgusu, "Onay", "Ölçüm", brief sayfası |
-| B1 | `street.webp` | 941×1672 | Seçili üretimler, açılış kurgusu |
-| C1 | `studio.webp` | 941×1672 | Seçili üretimler, açılış kurgusu (geniş ekranda aynalı) |
+| Dosya (`public/creators/film`) | Boyut | Süre | Kullanım | Söz |
+|---|---|---|---|---|
+| `opening.mp4` | 1080×1920 | 13,5 sn, döngü | Açılış | "Güneş kreminde ilk neye bakıyorsun? Ben dokusuna. Bak, şu kadarını elimin üstüne alıyorum. Yayınca böyle görünüyor. Bu da Cleova'nın güneş kremi." |
+| `room.mp4` | 1920×1080 | 6 sn, sessiz | İki bakış, kamera arkası | |
+| `phone.mp4` | 1080×1920 | 6 sn | İki bakış, yayına hazır | Açılışın ikinci planı |
+| `bag.mp4` | 1080×1920 | 8 sn | Moda örneği | "Şu küçücük çantaya neler sığıyor, göstereyim." |
+| `coffee.mp4` | 1080×1920 | 5,2 sn | Yeme içme örneği | "Buzlu kahvemi bugün böyle hazırlıyorum." |
+| `product.webp` | 960×1200 | | Nasıl çalışıyoruz, formlar | |
 
-Açılıştaki on saniyelik kurgu, fotoğrafların art arda gelmesidir; bitmiş bir film değildir.
+## Üretim yolu
+
+1. Ürün: Cleova Solvera SPF50, stüdyo fotoğrafı `DSCF1357.JPG` (sahibinin onayıyla). Kahve ambalajı "Kuşluk" bizim tasarımımız, gerçek bir marka değil. Çanta markasız.
+2. Durağan kareler ChatGPT'de, ürün fotoğrafı referans verilerek. İlk karenin ana kopyası 2160×3840.
+3. Video: Vercel AI Gateway, `google/veo-3.1-fast-generate-001`, 1080p, sesli. Yedi çekim, 5,70 $. Bir çekim (kahve, paket bozuldu) reddedilip yeniden alındı.
+4. Etiket: üretilen videoda küçük yazılar bozulduğu için tüpün ön yüzü kare kare izlenip gerçek ambalajdan yerleştirildi. İkinci planın ilk yarım saniyesinde etiket üretim hâlindedir.
+5. Konuşma, yazıya dökülerek metinle karşılaştırıldı. Eşleşen anlar `films.ts` içinde (`MARKS`).
 
 ## Hâlâ eksik
 
-1. Gerçek üreticilerle çekilmiş film (açılış: 10 sn, 16:9 ve 9:16, sessiz, kusursuz döngü).
-2. En az üç gerçek iş örneği (marka ve üretici izniyle).
-3. Kullanım izni: web, sosyal medya, reklam; süre ve bölge yazılı.
+- 1920×1080 yatay açılış filmi. Masaüstünde dikey film kendi oranında, başlığın yanında duruyor; ortadan kesilip büyütülmüyor.
+- Gerçek üreticilerle çekim. Aynı metin ve plan sırası çekim listesi olarak kullanılabilir.
+- En az üç gerçek iş örneği ve yazılı kullanım izinleri.

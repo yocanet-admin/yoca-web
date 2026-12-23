@@ -23,14 +23,14 @@ Durum: 23 Aralık 2026. Dayanak: depo incelemesi (`feature/yoca-creators`, `ec3a
 4. **Açık konu: oturumun yeri.** Plan, giriş anahtarının `localStorage` içinde tutulmamasını istiyor. Bugünkü Yoca Admin tam olarak bunu yapıyor. İki panelin ortak oturumu için önce Yoca Admin'in güvenli çereze geçmesi gerekir. Bu değişiklik canlı paneli etkiler; Faz E'de ayrı bir adım olarak, sahibin onayıyla yapılacak.
 5. **`/creators/admin` rotası** `middleware.ts` eşleştiricisinden çıkarılacak (dil öneki almaz, `/admin` gibi).
 6. **Teklif ve PDF** için mevcut `lib/documents` genişletilecek; ikinci bir teklif motoru yazılmayacak.
-7. **Medya:** kamuya açık fotoğraflar depoda (altı WebP, toplam 0,5 MB). Başvuru dosyaları özel Supabase Storage kovasında, kısa süreli imzalı bağlantıyla.
+7. **Medya:** kamuya açık filmler depoda (beş MP4, toplam 23 MB). Başvuru dosyaları özel Supabase Storage kovasında, kısa süreli imzalı bağlantıyla.
 8. **Arama motorları:** Creators yayına kadar `noindex` ve site haritasının dışında.
 
 ## Yoca → Creators geçişi
 
 `components/creators/WorldGate.tsx` kök düzende durur ve yalnız iki dünya arasındaki bağlantıları yakalar. Animasyon `gate.ts` içinde, yönlendirici sayfayı değiştirirken üst katmanda oynar.
 
-Süre 1,2 saniye: 0–180 ms kararma ve Y'nin ayrılması, 180–480 büyüme, 480–850 çekimin parçaların içinde görünmesi, 850–1200 karenin açılması. Son kare, ana ekranın ilk fotoğrafıyla aynı kırpımdır (`photos.ts` içindeki konumlar ikisinde de kullanılır). Dönüş 370 ms.
+Süre 1,3 saniye: kararma ve Y'nin ayrılması, büyüme, ilk karenin parçaların içinde görünmesi (460–720 ms), açılma (600–1020) ve karenin sayfadaki yerine oturması (1020–1300). Yer hesabı `photos.ts` içindeki `filmBox`; `creators.css` aynı sayıları kullanır. Dönüş 370 ms.
 
 - Yeni sekme, geri/ileri, yenileme, doğrudan giriş ve "hareketi azalt": normal gezinme.
 - Hedef sayfa 3,2 saniyede gelmezse tarayıcı normal şekilde yönlendirilir.

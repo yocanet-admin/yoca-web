@@ -1,11 +1,11 @@
 # Yoca Creators — durum
 
-Dal: `feature/yoca-creators-v2` (V1: `feature/yoca-creators`). Canlıya, veritabanına, alan adına dokunulmadı.
+Dal: `feature/yoca-creators-v3` (V2: `feature/yoca-creators-v2`, V1: `feature/yoca-creators`). Canlıya, veritabanına, alan adına dokunulmadı.
 
 | Faz | Durum | Not |
 |---|---|---|
 | A — İnceleme ve mimari | Tamam | `ARCHITECTURE.md`. Araştırma: Whalar, Insense, Billion Dollar Boy ana sayfaları (metin düzeyinde) |
-| B — Yaratıcı temel | V2, onay bekliyor | "Aynı an, iki bakış": geçiş, açılış, iki bakış ekranı, altı fotoğraf |
+| B — Yaratıcı temel | V3, onay bekliyor | Konuşan açılış filmi, aynı an iki bakış, iki kısa örnek |
 | C — Kamu sitesi | Kısmen | Ana sayfa, başvuru ve brief sayfaları dört dilde. Diğer alt sayfalar yok |
 | D — Veritabanı ve başvurular | Başlamadı | |
 | E — Console temeli | Başlamadı | Oturum kararı onay bekliyor (`ARCHITECTURE.md`, karar 4) |
@@ -20,5 +20,6 @@ Dal: `feature/yoca-creators-v2` (V1: `feature/yoca-creators`). Canlıya, veritab
 
 ## Bilinen sınırlar
 
-- Gerçek çekim ve film yok; fotoğraflar yapay zekâ üretimi (`ASSET-BRIEF.md`).
+- Filmler yapay zekâ üretimi, gerçek çekim yok (`ASSET-BRIEF.md`).
 - Planın altı ayrı videosundan 01 (geçiş) canlı animasyon olarak var. 02–06 üretilmedi.
+- Yoca Admin'deki "Creators Admin'e geç" ve geri dönüş düğmeleri yok; Creators paneli henüz yapılmadı (Faz E).
