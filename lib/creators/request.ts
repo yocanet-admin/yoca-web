@@ -21,7 +21,7 @@ export const BRAND_STATUS = ['new', 'contact', 'proposal', 'won', 'lost'] as con
 
 /** Turkish names for the panel. */
 export const TR = {
-  service: { ugc: 'UGC üretimi', influencer: 'Influencer iş birliği' } as Record<string, string>,
+  service: { ugc: 'UGC içerik üretimi', influencer: 'Influencer Marketing' } as Record<string, string>,
   category: { beauty: 'Güzellik', skincare: 'Cilt bakımı', fashion: 'Moda', fitness: 'Fitness', travel: 'Seyahat', lifestyle: 'Yaşam', food: 'Yemek', technology: 'Teknoloji', gaming: 'Oyun', automotive: 'Otomobil', home: 'Ev', entertainment: 'Eğlence', pets: 'Evcil hayvan' } as Record<string, string>,
   language: { tr: 'Türkçe', en: 'İngilizce', az: 'Azerbaycanca', ar: 'Arapça', de: 'Almanca', ru: 'Rusça', fr: 'Fransızca', es: 'İspanyolca' } as Record<string, string>,
   platform: { instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube', facebook: 'Facebook', other: 'Diğer' } as Record<string, string>,

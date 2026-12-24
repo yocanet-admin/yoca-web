@@ -190,8 +190,8 @@ body:has([data-full]) .cookie-box { display: none; }
 /* Details, forms */
 .cr-more summary { list-style: none; }
 .cr-more summary::-webkit-details-marker { display: none; }
-.cr-plus { position: relative; width: 16px; height: 16px; background: linear-gradient(currentColor, currentColor) center / 16px 2.5px no-repeat, linear-gradient(currentColor, currentColor) center / 2.5px 16px no-repeat; transition: transform 0.25s; }
-.cr-more[open] .cr-plus { transform: rotate(45deg); }
+.cr-plus { position: relative; width: 16px; height: 16px; background: linear-gradient(currentColor, currentColor) center / 16px 2.5px no-repeat, linear-gradient(currentColor, currentColor) center / 2.5px 16px no-repeat; transition: background-size 0.25s; }
+.cr-more[open] .cr-plus { background-size: 16px 2.5px, 0 0; }
 .cr-chip span { display: grid; min-height: 48px; place-items: center; border: 1.5px solid rgba(10, 10, 10, 0.4); padding: 0 18px; font-size: 17px; font-weight: 600; cursor: pointer; transition: background-color 0.15s, color 0.15s; }
 .cr-chip span:hover { border-color: #0a0a0a; }
 .cr-chip input:checked + span { border-color: #0a0a0a; background: #0a0a0a; color: #fff; }

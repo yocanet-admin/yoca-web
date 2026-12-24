@@ -18,8 +18,8 @@ export default function Hero({ t, film, words, concept, base, locale }: { t: Cre
         <h1 className="cr-display">{t.lines.map((line, i) => <span key={line}>{i > 0 && ' '}{line}</span>)}</h1>
         <p className="mt-3 max-w-[36ch] text-[17px] font-medium leading-snug lg:mt-7 lg:text-[24px]">{t.text}</p>
         <div className="cr-ways">
-          <Link href={`${base}/creators/apply?from=hero`} className="cr-button cr-tight bg-[#A2FF00] text-black hover:bg-black hover:text-white">{t.creator}</Link>
-          <Link href={`${base}/creators/request-proposal?from=hero`} className="cr-button cr-tight border-2 border-black text-black hover:bg-black hover:text-white">{t.brand}</Link>
+          <Link href={`${base}/creators/apply?from=hero`} className="cr-button cr-tight bg-[#A2FF00] text-black hover:bg-black hover:text-white"><span className="sm:hidden">{t.short?.[0] ?? t.creator}</span><span className="hidden sm:inline">{t.creator}</span></Link>
+          <Link href={`${base}/creators/request-proposal?from=hero`} className="cr-button cr-tight border-2 border-black text-black hover:bg-black hover:text-white"><span className="sm:hidden">{t.short?.[1] ?? t.brand}</span><span className="hidden sm:inline">{t.brand}</span></Link>
         </div>
       </div>
       <Film film={film} t={words} concept={concept} locale={locale} layout="open" priority sizes={SIZES} className="cr-hero-film" />

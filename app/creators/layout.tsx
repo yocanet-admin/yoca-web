@@ -22,7 +22,7 @@ export default async function CreatorsLayout({ children }: { children: ReactNode
     [t.nav.services, `${home}#services`],
     ...(listed(articles, ctx.locale).length ? [[t.nav.academy, `${home}/academy`] as [string, string]] : []),
   ];
-  const links: Array<[string, string]> = [...sections, [t.nav.apply, `${home}/apply?from=footer`]];
+  const links: Array<[string, string]> = [...sections, [t.nav.apply, `${home}/apply?from=footer`], [t.nav.brand, `${home}/request-proposal?from=footer`]];
   return (
     <div className="cr" data-creators="">
       <Arrival />

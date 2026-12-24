@@ -1,46 +1,46 @@
 import type { Locale } from '@/types';
 
 type Words = { title: string; summary: string; body: string };
-/** The first three Academy articles. Same structure in every language: short guide, worked example, checklist. */
+/** The first three Academy articles. Every language has a short guide, a worked example and a checklist. */
 export const ACADEMY_TEXTS: Array<Record<Locale, Words> & { slug: string }> = [
   {
     slug: 'ilk-ugc-portfolyosu',
     tr: {
       title: 'İlk UGC portfolyonu nasıl hazırlarsın?',
-      summary: 'Marka işin olmadan, evdeki üç ürünle gösterilebilir bir portfolyo kur.',
-      body: `Marka senden önce tek bir şeyi görmek ister: ürünü nasıl anlattığını. Bunun için geçmiş iş birliğine gerek yok. Evde zaten kullandığın ürünlerle çekilmiş üç kısa video yeterli bir başlangıç.
+      summary: 'Günlük hayatta kullandığın üç ürünle farklı video formatlarında örnek çalışmalar hazırla.',
+      body: `İlk portfolyon için daha önce bir markayla çalışmış olman gerekmiyor. Kullandığın üç ürünü seç. Bir videoda ürünün nasıl çalıştığını göster, diğerinde kameraya konuş, sonuncusunda ürünü günlük rutinine dahil et.
 
-## Üç video, üç farklı iş
+## Portfolyon için üç video formatı
 
-1. **Ürün demosu.** Ürün ne yapıyor, nasıl kullanılıyor? Yüzünden çok ellerin görünsün.
-2. **Kameraya konuşma.** Neden kullandığını kendi cümlelerinle anlat. Ezberleme, üç madde not al.
-3. **Tarif ya da rutin.** Ürünü gününün içinde göster: sabah kahvesi, spor çantası, akşam bakımı.
+1. **Ürün tanıtımı.** Ürün ne işe yarıyor, nasıl kullanılıyor? Ürünü kullanırken ellerini ve ürünün ilgili detayını kadrajda tut.
+2. **Kamera karşısında ürün anlatımı.** Ürünü neden kullandığını kendi cümlelerinle anlat. Metni ezberlemek yerine üç madde not al.
+3. **Tarif veya günlük rutin.** Ürünü günün içinde göster: sabah kahvesi, spor çantası, akşam bakımı.
 
-Her video 15–30 saniye olsun ve ilk üç saniyede konu anlaşılsın.
+Her video 15–30 saniye sürsün ve konu ilk üç saniyede anlaşılsın.
 
-## Örnek: evdeki diş macunuyla demo
+## Örnek: iş günü için sırt çantası
 
-- **0–3 sn:** Lavaboda tüpü kapaksız gösterirsin. “Bu kapak beni her sabah uğraştırıyordu.”
-- **3–12 sn:** Yeni tüpü tek elle açarsın. Yakın çekim, sadece el ve tüp.
-- **12–18 sn:** Fırçaya sıkarsın, miktarı gösterirsin.
-- **18–22 sn:** Kameraya dönersin. “Tek elle açılması yetti.”
+- **0–3 sn:** Boş çantayı ve yanına dizdiğin eşyaları göster. “Bir iş günü için yanıma aldıklarım bu çantaya sığıyor mu?”
+- **3–12 sn:** Bilgisayarı, şarj aletini ve matarayı sırayla yerleştir. Yakın çekimde çantanın içi görünsün.
+- **12–18 sn:** Dolu çantayı kapat ve kameraya göster. Sonucu çekimde gördüğün gibi aktar. Bir eşya sığmadıysa bunu da söyle.
 
-Bu çekim bir pencere ve bir telefonla yarım saatte biter. Portfolyoda altına şunu yaz: “Kendi çalışmam, marka iş birliği değildir.”
+Videonun altına şu açıklamayı ekle: “Kişisel portfolyo çalışmasıdır. Marka tarafından sipariş edilmemiştir.”
 
-## Nasıl sunarsın?
+## Portfolyonu nasıl paylaşırsın?
 
-Tek bir bağlantı ver. Drive klasörü ya da basit bir sayfa olabilir. Her videonun altına formatını ve neyi gösterdiğini bir satırla ekle. Dosya adları açık olsun: \`ad-soyad_demo_dis-macunu.mp4\`.
+Tek bir bağlantı hazırla. Bu bir Drive klasörü veya basit bir sayfa olabilir. Her videonun altına formatını ve neyi gösterdiğini bir satırla yaz. Dosya adları anlaşılır olsun: \`ad-soyad_urun-tanitimi_sirt-cantasi.mp4\`.
 
-Takipçi sayını başa koyma. UGC’de videoyu marka kendi hesabında kullanır, kitleni değil çekimini satın alır.
+UGC portfolyosunda ürün anlatımın, görüntü kaliten ve kurgu becerin öne çıkar. Takipçi sayını yazmak istersen sayfanın sonuna ekleyebilirsin.
 
 ## Kontrol listesi
 
-- Üç video var, üçü de farklı formatta
-- Her biri 15–30 saniye ve dikey
-- İlk üç saniyede konu belli
-- Ses anlaşılır, yazısız izlenince de konu anlaşılıyor
-- Marka iş birliği olmayan çekimler öyle yazılmış
-- Bağlantı giriş yapmadan açılıyor
+- Üç farklı formatta üç video var
+- Her video 15–30 saniye sürüyor
+- Konu ilk üç saniyede anlaşılıyor
+- Konuşma net duyuluyor
+- Video sessiz izlendiğinde de ana mesaj anlaşılıyor
+- Kişisel çalışmalar açıkça etiketlendi
+- Bağlantı, giriş yapmadan açılıyor
 - E-posta adresin sayfada görünüyor`,
     },
     en: {
@@ -161,47 +161,49 @@ Bir link ver. Drive qovluğu və ya sadə bir səhifə ola bilər. Hər videonun
   {
     slug: 'briefi-cekim-planina-donusturmek',
     tr: {
-      title: 'Marka briefini çekim planına dönüştürmek',
-      summary: 'Bir sayfalık briefi, çekim günü elinde tutacağın kısa bir listeye çevir.',
-      body: `Brief ne istendiğini söyler, nasıl çekileceğini söylemez. Aradaki boşluğu çekimden önce doldurursan aynı videoyu iki kez çekmezsin.
+      title: 'Marka briefinden çekim planına',
+      summary: 'Markanın beklentilerini sahnelere, çekim sürelerine ve teslim listesine dönüştür.',
+      body: `Brief, markanın kampanyadan ne beklediğini anlatan kısa proje özetidir. Çekim planında bu beklentileri hangi sahnede, kaç saniyede ve nasıl göstereceğini belirlersin.
 
-## Önce dört şeyi bul
+## Briefte önce bunları bul
 
-- **Tek mesaj.** İzleyen aklında ne tutacak? Birden fazlaysa markaya hangisinin öncelikli olduğunu sor.
-- **Zorunlu olanlar.** Söylenecek cümle, gösterilecek detay, yazılacak etiket.
-- **Yasak olanlar.** Sağlık iddiası, rakip marka, kullanılamayacak müzik.
-- **Teslim.** Kaç video, hangi süre, hangi oran, hangi tarih, nerede kullanılacak.
+- **Ana mesaj.** İzleyen kişi videodan sonra neyi hatırlamalı? Birden fazla mesaj varsa markaya hangisinin öncelikli olduğunu sor.
+- **Mutlaka yer alacaklar.** Söylenecek cümle, gösterilecek ürün detayı, eklenecek etiket.
+- **Kaçınılacak ifadeler ve görüntüler.** Doğrulanmamış ürün iddiaları, rakip markalar, kullanım izni olmayan müzikler.
+- **Teslim bilgileri.** Video sayısı, süre, görüntü oranı ve teslim tarihi.
 
-Eksik olanı çekimden önce yazılı sor. Kullanım süresi ve reklamda kullanım en sık unutulan iki sorudur.
+Eksik bilgileri çekimden önce yazılı olarak sor. Videonun hangi kanallarda, ne kadar süreyle kullanılacağını, reklamlarda yer alıp almayacağını ve teslim tarihini netleştir.
 
 ## Mesajı sahnelere böl
 
-Her sahne tek bir iş yapsın: dikkat çek, göster, kanıtla, bitir. Dört ya da beş sahne 20–30 saniyelik bir video için yeterlidir.
+Her sahnenin amacı belli olsun. İlk sahne konuyu tanıtır, sonraki sahneler ürünü kullanım sırasında gösterir, son sahne videoyu tamamlar. Dört sahne, 20–30 saniyelik bir video için yeterlidir.
 
-## Örnek: termos markası
+## Örnek: termos için 25 saniyelik video
 
-**Briefte yazan:** “Termosumuz kahveyi sıcak tutar. Genç çalışanlar. 1 video, 25 sn, 9:16. Dökülmez demeyin.”
+**Briefte yazan:** “Termosumuzu işe giderken kahvesini yanında taşıyanlara tanıtmak istiyoruz. 1 video, 25 saniye, 9:16. Sıcaklık süresiyle ilgili ifade kullanmayın.”
 
-Bunu şu listeye çevirirsin:
+Videonun fikri: “Sabah kahvemi ofise böyle götürüyorum.”
 
-1. **Dikkat (0–3 sn):** Masada soğumuş kahve bardağı. “Toplantı bitti, kahvem de bitti.”
-2. **Göster (3–10 sn):** Sabah mutfakta termosa dolum, kapağı kapatma. Yakın çekim.
-3. **Kanıtla (10–19 sn):** Aynı gün masada kapağı açma, buhar. Saat kadrajda görünsün, kesme yapma.
-4. **Bitir (19–25 sn):** Bir yudum, kameraya bakış. “Öğleden sonra hâlâ sıcaktı.”
+1. **0–6 sn, mutfak:** Kahveyi termosa doldur. Fikri ilk cümlede söyle.
+2. **6–11 sn, mutfak:** Kapağı kapat, termosu çantana koy. Kapağı yakın çekimde göster.
+3. **11–19 sn, ofis:** Masana otur, termosu aç ve kahveyi bardağa dök.
+4. **19–25 sn, ofis:** Bardağı ve termosu aynı kadrajda göster. Videoyu markanın istediği cümleyle bitir.
 
-**Dikkat:** “Dökülmez” deme, termosu ters çevirme. **Sor:** Kaç saat ifadesi kullanılabilir mi?
+**Dikkat:** Ürünle ilgili yalnızca markanın doğruladığı bilgileri kullan. Denemediğin bir özelliği kendi deneyimin gibi anlatma.
 
-Her sahneyi iki kez çek: biri konuşmalı, biri sessiz. Kurguda seçeneğin olur.
+**Markaya sor:** Kapak ve sıcaklık hakkında hangi ifadeleri kullanabilirsin?
+
+Her sahneyi iki kez çek. Birinde konuş, diğerinde yalnızca görüntü al. Kurguda daha fazla seçeneğin olur.
 
 ## Kontrol listesi
 
-- Tek mesaj bir cümleyle yazıldı
-- Zorunlu ve yasak listesi ayrı
-- Her sahnenin işi, süresi ve yeri belli
-- Ürün temiz, yedeği var
+- Ana mesaj tek cümleyle yazıldı
+- Yer alacak ve kaçınılacak ifadeler iki ayrı listede
+- Her sahnenin amacı, süresi ve mekânı belli
+- Ürün temiz ve çekime hazır
 - Ölçü, süre ve teslim tarihi yazılı
-- Kullanım yeri ve süresi soruldu
-- Plan çekimden önce markaya gösterildi`,
+- Kullanım kanalları, süresi ve reklam izni netleşti
+- Plan çekimden önce markayla paylaşıldı`,
     },
     en: {
       title: 'Turning a brand brief into a shot plan',
@@ -336,39 +338,39 @@ Hər səhnəni iki dəfə çək: biri danışıqla, biri səssiz. Montajda seçi
   {
     slug: 'telefonla-isik-ve-ses',
     tr: {
-      title: 'Telefonla çekimde ışık ve ses kontrolü',
-      summary: 'Pahalı ekipman almadan, çekimden önce beş dakikada yapılacak kontroller.',
-      body: `İyi görünen bir ev çekiminin sırrı genelde kamera değil, pencerenin yeridir. Sesin sırrı da telefonun ağzına uzaklığıdır.
+      title: 'Telefonla video çekiminde ışık ve ses',
+      summary: 'Kısa bir deneme kaydıyla kadrajı, ürünün görünürlüğünü ve ses kalitesini kontrol et.',
+      body: `Telefonunu göz hizasına yerleştir. Pencereye dönerek on saniyelik bir deneme kaydı al. Yüzünün ve ürünün net görünüp görünmediğine bak, ardından kaydı kulaklıkla dinle.
 
 ## Işık
 
-- **Pencereye dön.** Işık yüzüne önden ya da hafif yandan gelsin. Pencere arkanda kalırsa yüzün kararır.
-- **Tavan lambasını kapat.** Gün ışığı mavi, lamba sarıdır. İkisi bir arada cildi ve ürünü yanlış renkte gösterir.
-- **Netliği ve ışığı kilitle.** Telefon ekranında yüzüne basılı tut. Kilitlemezsen elini kaldırdığında görüntü parlar ya da kararır.
-- **Merceği sil.** En sık atlanan adım budur.
+- **Pencereye dön.** Işık yüzüne önden veya hafif yandan gelsin. Pencere arkanda kalırsa yüzün karanlık görünür.
+- **Işıkları tek tek dene.** Farklı renklerdeki ışıklar cilt tonunu veya ürünün rengini değiştirebilir. Işıkları tek tek deneyerek görüntüyü karşılaştır.
+- **Netliği ve pozlamayı kilitle.** Telefonun destekliyorsa ekranda yüzüne veya ürüne basılı tut. Böylece hareket ettiğinde görüntünün parlaklığı değişmez.
+- **Lensi temizle.** Çekimden önce yumuşak bir bezle sil.
 
 ## Ses
 
-- **Yakın dur.** Telefon bir kol boyundan uzaksa kablolu ya da yaka mikrofonu kullan.
-- **Odayı sustur.** Buzdolabı, klima, bildirim sesi. On saniye sessiz kayıt al ve kulaklıkla dinle.
-- **Yankıyı kes.** Banyo ve boş oda yankı yapar. Kadrajın dışına havlu ya da battaniye koy.
+- **Telefona yakın dur.** Telefon bir kol boyundan uzaktaysa kablolu mikrofon veya yaka mikrofonu kullan.
+- **Arka plan seslerini kontrol et.** Buzdolabı, klima ve bildirim sesleri kayda girebilir. On saniye konuşmadan kayıt al ve kulaklıkla dinle.
+- **Yankıyı azalt.** Yankıyı azaltmak için perde veya halı bulunan bir alan dene.
 
 ## Örnek: banyoda krem çekimi
 
-Pencere solda, tezgâh önünde. Telefonu göz hizasında, pencereyle aranda durmayacak biçimde koy. Tavan ışığını kapat. Kremi eline sür ve ekrana bak: beyaz krem bembeyaz bir leke gibi görünüyorsa ışık fazladır, pozlamayı biraz düşür.
+Pencereyi soluna al ve telefonu tezgâhın üzerinde göz hizasına yerleştir. Telefonun gölgesi yüzüne düşmesin. Kremi elinin üzerine sür ve ekrana bak. Krem, dokusu seçilmeyen beyaz bir leke gibi görünüyorsa pozlamayı biraz düşür.
 
-Sonra on saniyelik deneme çek ve üç yeri kontrol et: yüzün, ürünün yazısı, elin. El alt kenarda kesiliyorsa telefonu geri al, yakınlaştırma yapma. Son olarak kapının arkasına bir havlu as ve sesi bir daha dinle.
+On saniyelik bir deneme kaydı al ve üç noktayı kontrol et: yüzün, ürünün üzerindeki yazı ve ellerin. Ellerin kadrajın dışında kalıyorsa yakınlaştırma kullanmadan telefonu biraz geriye al. Ses yankılanıyorsa kapıya bir havlu as ve kaydı tekrar dinle.
 
 ## Kontrol listesi
 
-- Mercek temiz
-- Pencere önde ya da yanda, tavan ışığı kapalı
-- Netlik ve pozlama kilitli
-- 1080p ya da üstü, dikey
-- Ürünün yazısı okunuyor
-- El ve ürün hareket ederken kadrajda kalıyor
-- On saniyelik deneme kulaklıkla dinlendi
-- Uçak modu açık, depolamada yer var`,
+- Lens temiz
+- Işık önden veya yandan geliyor
+- Netlik ve pozlama ayarlandı
+- Görüntü yönü ve çözünürlüğü projede istenen ölçülerle aynı
+- Ürünün üzerindeki yazı okunuyor
+- Eller ve ürün hareket ederken kadrajda kalıyor
+- Deneme kaydı kulaklıkla dinlendi
+- Bildirimler kapalı, telefonda yeterli depolama alanı var`,
     },
     en: {
       title: 'Checking light and sound when you film with a phone',

@@ -31,7 +31,7 @@ export interface SiteFilm {
   height: number;
   sound: boolean;
   name: Loc;
-  /** Format in one or two words: "Ürün demosu". */
+  /** Format in one or two words: "Ürün tanıtımı". */
   format: Loc;
   note: Loc;
   alt: Loc;
@@ -92,14 +92,13 @@ export const BUILT_IN: SiteDoc = {
     base('concept-bag', BAG_FILM, {
       captions: split(BAG_CUES), focus: { mobile: [50, 30], desktop: [50, 30] },
       name: { tr: 'Bu çantaya neler sığıyor?', en: 'What fits in this bag?', az: 'Bu çantaya nələr sığır?', ar: 'ماذا تتّسع هذه الحقيبة؟' },
-      format: { tr: 'Ürün demosu', en: 'Product demo', az: 'Məhsul nümayişi', ar: 'عرض منتج' },
+      format: { tr: 'Ürün tanıtımı', en: 'Product demo', az: 'Məhsul nümayişi', ar: 'عرض منتج' },
       alt: { tr: 'Mavi tişörtlü bir üretici sokakta küçük yeşil çantasını kameraya gösterip gözlüğünü içine koyuyor.', en: 'A creator in a blue shirt shows his small green bag to the camera on the street and puts his sunglasses in.', az: 'Mavi köynəkli kreator küçədə kiçik yaşıl çantasını kameraya göstərib eynəyini içinə qoyur.', ar: 'صانع محتوى بقميص أزرق يُري الكاميرا حقيبته الخضراء الصغيرة في الشارع ويضع نظارته فيها.' },
     }),
     base('concept-coffee', COFFEE_FILM, {
       captions: split(COFFEE_CUES), focus: { mobile: [50, 30], desktop: [50, 30] },
       name: { tr: 'Evde buzlu kahve', en: 'Iced coffee at home', az: 'Evdə buzlu qəhvə', ar: 'قهوة مثلّجة في المنزل' },
       format: { tr: 'Tarif', en: 'Recipe', az: 'Resept', ar: 'وصفة' },
-      note: { tr: 'Kahve markası bizim tasarımımız.', en: 'The coffee brand is our own design.', az: 'Qəhvə brendi bizim dizaynımızdır.', ar: 'علامة القهوة من تصميمنا.' },
       alt: { tr: 'Gözlüklü bir üretici mutfağında kahve paketini yüzünün yanında tutup kameraya konuşuyor.', en: 'A creator with glasses holds a coffee pack next to her face in her kitchen and talks to the camera.', az: 'Eynəkli kreator mətbəxində qəhvə paketini üzünün yanında tutub kameraya danışır.', ar: 'صانعة محتوى بنظارة تمسك عبوة القهوة بجانب وجهها في مطبخها وتتحدث إلى الكاميرا.' },
     }),
   ],
@@ -165,6 +164,11 @@ export function publicSite(doc: SiteDoc, blocked: string[] = []): PublicSite {
     product: doc.product,
   };
 }
+
+/** Texts written about the films that ship with the code hold only while exactly those are shown: a replaced video has a new id. */
+export const onlyBuiltIn = (examples: SiteFilm[]) => examples.length === BUILT_IN.examples.length && examples.every((f) => BUILT_IN.examples.some((one) => one.id === f.id));
+/** The coffee pack in this film is Yoca's own sample brand. */
+export const KAVRA_FILM = 'concept-coffee';
 
 /** Does the public site show this file right now? */
 export function showsFile(site: PublicSite, name: string) {

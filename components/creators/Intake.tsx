@@ -20,8 +20,9 @@ type Lists = Record<string, string[]>;
 const SOCIAL = [['instagram', 'Instagram'], ['tiktok', 'TikTok'], ['youtube', 'YouTube']] as const;
 const ORDER: FieldKey[] = ['services', 'company', 'name', 'email', 'instagram', 'categories', 'languages', 'bio', 'summary', 'adult'];
 
-export default function Intake({ kind, t, locale, base, services, source, legal }: Props) {
+export default function Intake({ kind, t: all, locale, base, services, source, legal }: Props) {
   const creator = kind === 'creator';
+  const t = creator ? all : { ...all, ...all.brand };
   const [v, setV] = useState<Values>({});
   const [lists, setLists] = useState<Lists>({ services });
   const [adult, setAdult] = useState(false);
@@ -83,8 +84,8 @@ export default function Intake({ kind, t, locale, base, services, source, legal 
   if (finished) {
     return (
       <div className="grid justify-items-start gap-5 py-10" data-stored={status}>
-        <h2 ref={done} tabIndex={-1} className="cr-display text-[clamp(44px,5vw,88px)] leading-[0.95] outline-none">{t.done}</h2>
-        <p className="max-w-[40ch] text-[20px] font-medium">{status === 'already' ? t.already : t.doneText}</p>
+        <h2 ref={done} tabIndex={-1} className="cr-display text-[clamp(44px,5vw,88px)] leading-[0.95] outline-none">{status === 'already' ? t.already : t.done}</h2>
+        {status === 'done' && <p className="max-w-[40ch] text-[20px] font-medium">{t.doneText}</p>}
         <Link href={`${base}/creators`} className="cr-button mt-4 bg-black text-white hover:bg-[#A2FF00] hover:text-black">{t.again}</Link>
       </div>
     );

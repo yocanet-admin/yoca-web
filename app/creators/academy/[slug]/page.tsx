@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Guide from '@/components/creators/Guide';
 import { listed } from '@/lib/creators/academy';
-import { CREATORS_COPY } from '@/lib/creators/copy';
+import { CREATORS_COPY, tabTitle } from '@/lib/creators/copy';
 import { getArticles } from '@/lib/creators/server';
 import { buildMetadata, getRequestContext } from '@/lib/seo';
 
@@ -18,7 +18,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const { ctx, article } = await find(props);
   if (!article) return { robots: { index: false, follow: false } };
   const { title, summary } = article.text[ctx.locale];
-  return { ...buildMetadata({ ctx, path: `/creators/academy/${article.slug}`, title: `${title} — Yoca Creators`, description: summary }), robots: { index: false, follow: false } };
+  return { ...buildMetadata({ ctx, path: `/creators/academy/${article.slug}`, title: tabTitle(title), description: summary }), robots: { index: false, follow: false } };
 }
 
 export default async function Page(props: Props) {

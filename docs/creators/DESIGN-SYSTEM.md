@@ -41,3 +41,11 @@ Lime zeminde yazı siyahtır. Açık zeminde lime yazı kullanılmaz.
 - Karşılaştırmada yalnız seçili açı görünür. Kaydırma geçişi bitince ikinci yüz arkada kalmaz.
 - Nasıl çalışıyoruz (`Flow.tsx`): film kenardan kenara. Geniş ekranda beş açıklama durakların altında; telefonda filmin hemen altında yalnız o adımın açıklaması ve beş numara, yükseklik sabit. Film soldan sağa aktığı için geniş ekranda sıra her dilde soldan sağa. Film çalışırken adım seçmek oradan sürdürür, dururken yalnız o anı gösterir. Hareket istemeyen ziyaretçi son durumu ve beş açıklamayı görür.
 - Başlık yazısı erken yüklenir, yedek yazı aynı genişliktedir; film yer değiştirmez.
+
+## Metin kuralları (Türkçe)
+
+- Ortak alanlar tarafsız, marka alanları “siz”, üretici başvurusu ve rehberler “sen”. Bir metinde ikisi karışmaz. Form metinleri `form`, markaya özel karşılıkları `form.brand` altında.
+- Adlar: Influencer Marketing, influencer kampanyası, marka elçiliği, UGC içerik üretimi. “İş birliği” kullanılmaz. Eski ifadeleri `tests/creators.test.ts` arar.
+- Örnek videoların tanıtım cümlesi yalnız koddaki iki film gösterilirken çıkar; medya değişirse genel cümle gelir. Yapay zekâ notu yalnız konsept filmler için yazılır.
+- Üst menü: geniş ekranda iki düğme, 768 pikselden dar ekranda “Başla” iki yolu açar, form sayfalarında yalnız diğer yol görünür.
+- Okuma süresi metnin kelime sayısından hesaplanır (dakikada 210 kelime, üç dakikanın altında saniyesiyle).

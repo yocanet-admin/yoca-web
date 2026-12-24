@@ -1,13 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createTurns } from '../components/creators/turns';
-import { BUILT_IN_ARTICLES, listed } from '../lib/creators/academy';
+import { BUILT_IN_ARTICLES, listed, readingTime } from '../lib/creators/academy';
 import { CREATORS_COPY } from '../lib/creators/copy';
 import { closedFor, LIVE_PROJECT, mayNotify, TEST_PROJECT } from '../lib/creators/environment';
 import { sniff } from '../lib/creators/files';
-import { BUDGETS, CATEGORIES, fingerprint, missing, PLATFORMS, readSubmission, SERVICES, USAGE } from '../lib/creators/request';
+import { BUDGETS, CATEGORIES, fingerprint, missing, PLATFORMS, readSubmission, SERVICES, TR, USAGE } from '../lib/creators/request';
 import { campaignOf, formName } from '../lib/creators/measure';
-import { BUILT_IN, linesToText, problems, publicSite, readDoc, replaceVideo, sameMoment, setSlot, showsFile, textToLines } from '../lib/creators/site';
+import { BUILT_IN, linesToText, onlyBuiltIn, problems, publicSite, readDoc, replaceVideo, sameMoment, setSlot, showsFile, textToLines } from '../lib/creators/site';
 import { canOpen, creatorsHome } from '../lib/admin/roles';
 
 const id = '11111111-2222-3333-4444-555555555555';
@@ -140,4 +140,16 @@ test('outside production a message goes to a capture address or nowhere', () => 
   assert.equal(mayNotify({ VERCEL_ENV: 'preview', NOTIFY_RESEND_ENDPOINT: 'http://x', NOTIFY_TELEGRAM_API: 'http://x', RESEND_API_KEY: 'k', TELEGRAM_BOT_TOKEN: 't' }), true);
   assert.equal(mayNotify({ VERCEL_ENV: 'preview' }), true);
   assert.equal(mayNotify({ VERCEL_ENV: 'production', RESEND_API_KEY: 'k' }), true);
+});
+
+test('Turkish Creators texts: one voice per form, agreed names, honest reading times', () => {
+  const t = CREATORS_COPY.tr;
+  const site = JSON.stringify([t, TR, BUILT_IN, BUILT_IN_ARTICLES.map((one) => one.text.tr)]);
+  for (const old of ['iş birli', 'işbirli', 'Üretimler', 'Çekmeden önce oku', 'marka işi', 'Ürün demosu', 'Kuşluk', 'sıra sende']) assert.equal(site.toLocaleLowerCase('tr').includes(old.toLocaleLowerCase('tr')), false, old);
+  const w = { ...t.form, ...t.form.brand };
+  for (const key of ['briefTitle', 'briefText', 'need', 'needHint', 'summary', 'usage', 'many', 'send', 'doneText', 'errName', 'errEmail', 'errCompany', 'errSummary', 'errChoice', 'errSend', 'errMany', 'errSpam', 'errPreview'] as const) assert.doesNotMatch(w[key], /(?:sin|sın|sün|sun|rın|rin| yaz| dene| işaretle| ekle)[.?]/, key);
+  assert.equal(new Set(BUILT_IN_ARTICLES.map((one) => readingTime(one.text.tr.body, t.academy.reading))).size, BUILT_IN_ARTICLES.length);
+  assert.equal(readingTime('söz '.repeat(420), t.academy.reading), '2 dk okuma');
+  assert.equal(onlyBuiltIn(publicSite(BUILT_IN).examples), true);
+  assert.equal(onlyBuiltIn(publicSite(BUILT_IN).examples.slice(1)), false);
 });

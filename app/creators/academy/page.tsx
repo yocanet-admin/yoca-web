@@ -2,14 +2,14 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Academy } from '@/components/creators/Sections';
 import { listed } from '@/lib/creators/academy';
-import { CREATORS_COPY } from '@/lib/creators/copy';
+import { CREATORS_COPY, tabTitle } from '@/lib/creators/copy';
 import { getArticles } from '@/lib/creators/server';
 import { buildMetadata, getRequestContext } from '@/lib/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
   const ctx = await getRequestContext();
   const { academy } = CREATORS_COPY[ctx.locale];
-  return { ...buildMetadata({ ctx, path: '/creators/academy', title: `${academy.all} — Yoca Creators`, description: academy.text }), robots: { index: false, follow: false } };
+  return { ...buildMetadata({ ctx, path: '/creators/academy', title: tabTitle(academy.title), description: academy.text }), robots: { index: false, follow: false } };
 }
 
 export default async function Page() {

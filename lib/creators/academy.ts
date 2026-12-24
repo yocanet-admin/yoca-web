@@ -1,5 +1,6 @@
 import type { Locale } from '@/types';
 import { ACADEMY_TEXTS } from '@/lib/creators/academyTexts';
+import { markdownToText } from '@/lib/markdown';
 
 /**
  * Yoca Creators — Academy articles. The three below ship with the code; the
@@ -22,3 +23,10 @@ export const readArticle = (slug: string, content: unknown): Article | null => (
 export const listed = (articles: Article[], locale: Locale) => articles.filter(({ text }) => text[locale].on && text[locale].title && text[locale].body);
 
 export const BUILT_IN_ARTICLES: Article[] = ACADEMY_TEXTS.map(({ slug, ...text }) => ({ slug, text: Object.fromEntries(LOCALES.map((l) => [l, { ...text[l], on: true }])) as Record<Locale, Text> }));
+
+/** Reading time from the real length of the text (210 words a minute). Short guides differ by seconds, so those are kept, to the nearest five; from three minutes up only minutes. */
+export function readingTime(body: string, [minutes, both]: [string, string]): string {
+  const seconds = Math.max(5, Math.round((markdownToText(body).split(' ').filter(Boolean).length / 210) * 12) * 5);
+  if (seconds >= 180 || seconds % 60 === 0) return minutes.replace('{m}', String(Math.round(seconds / 60)));
+  return both.replace('{m}', String(Math.floor(seconds / 60))).replace('{s}', String(seconds % 60));
+}
