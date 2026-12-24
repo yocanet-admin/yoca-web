@@ -73,13 +73,13 @@ export default function Film({ film, t, concept, locale, layout, priority, sizes
       document.removeEventListener('fullscreenchange', change);
     };
   }, [full, leave]);
+  const open = layout === 'open';
   const lines = film.captions[locale];
   const retry = () => {
     setBroken(false);
     setShown(false);
     setAttempt((n) => n + 1);
   };
-  const open = layout === 'open';
   return (
     <div ref={shell} className={className}>
       <div ref={player} className={`cr-player cr-player-${layout}`} style={{ '--ar': film.width / film.height } as React.CSSProperties} data-running={running || undefined} data-full={full || undefined} role={full ? 'dialog' : undefined} aria-modal={full || undefined} aria-label={full ? say(film.name, locale) || concept : undefined}>
@@ -94,7 +94,7 @@ export default function Film({ film, t, concept, locale, layout, priority, sizes
         </div>
         <div className="cr-side">
           {film.kind === 'concept' && <p className="cr-kind">{concept}</p>}
-          {broken ? <Failed t={t} retry={retry} /> : <Spoken video={video} lines={lines} locale={locale} on={captions && shown} />}
+          {broken ? <Failed t={t} retry={retry} /> : <Spoken video={video} lines={lines} locale={locale} on={captions && (open || shown)} waiting={!shown} />}
           <Keys t={t} running={running} toggle={broken ? retry : toggle} muted={muted} setMuted={setMuted} captions={captions} setCaptions={setCaptions} sound={film.sound} lines={lines.length > 0}>
             {open && (
               <button type="button" data-full-key="" className="cr-key" disabled={broken} onClick={full ? leave : enter} aria-label={full ? t.leave : t.full} title={full ? t.leave : t.full}>

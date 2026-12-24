@@ -15,6 +15,7 @@ import { captureSignatureVisit, refData } from '@/lib/signatureRef';
  *   checkup_start   first Check-Up answer               (CheckUpWizard)
  *   checkup_submit  Check-Up sent                       (CheckUpWizard)
  *   contact_submit  contact form sent                   (ContactForm)
+ *   creators_submit Creators form stored                (lib/creators/measure.ts)
  *   signature_visit arrived via a client site's "Built by YOCA" link { site, page }
  * Events after a signature visit also carry { ref: site } for the session.
  */

@@ -36,7 +36,7 @@ Lime zeminde yazı siyahtır. Açık zeminde lime yazı kullanılmaz.
 - Dikey film her zaman kendi oranında ve tam görünür. Üzerine yazı ya da düğme konmaz, kenarına siyah ya da bulanık dolgu eklenmez.
 - Açılış filmi (`layout="open"`): hemen altında tek satır (konsept bilgisi, oynat, ses, altyazı, tam ekran), onun altında altyazı için sabit iki satırlık yer. Altyazı değişince düğmeler ve sayfa kımıldamaz.
 - Filme dokunmak ya da son düğme tam ekran açar. Aynı oynatıcı büyür, an ve altyazı korunur; Esc ya da düğme kapatır.
-- Telefonda sıra: başlık, açıklama, iki düğme, film. Geniş ekranda sol metin, sağ film.
+- Telefonda sıra: başlık, açıklama, iki düğme, söylenen satır, film, düğme satırı. İlk satır film başlamadan da görünür; altyazı kapatılınca yeri korunur. Geniş ekranda sol metin, sağ film.
 - Örnek kartları (`layout="under"`) ve karşılaştırma siyah şeridi korur.
 - Karşılaştırmada yalnız seçili açı görünür. Kaydırma geçişi bitince ikinci yüz arkada kalmaz.
 - Başlık yazısı erken yüklenir, yedek yazı aynı genişliktedir; film yer değiştirmez.

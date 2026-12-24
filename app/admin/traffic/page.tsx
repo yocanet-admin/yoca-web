@@ -23,6 +23,7 @@ const EVENT_LABEL: Record<string, string> = {
   checkup_start: 'Check-Up başlatma',
   checkup_submit: 'Check-Up gönderme',
   contact_submit: 'İletişim formu gönderme',
+  creators_submit: 'Creators başvurusu veya talebi (kaydedilen)',
 };
 
 const COUNTRY = (() => {
@@ -250,7 +251,7 @@ export default function AdminTraffic() {
             <RankList
               rows={[
                 { label: 'Ziyaretçi', value: report?.totals.visitors ?? 0 },
-                ...(['cta_click', 'checkup_start', 'checkup_submit', 'contact_submit'] as const).map((name) => ({ label: EVENT_LABEL[name], value: eventCount(name) })),
+                ...(['cta_click', 'checkup_start', 'checkup_submit', 'contact_submit', 'creators_submit'] as const).map((name) => ({ label: EVENT_LABEL[name], value: eventCount(name) })),
               ]}
             />
             <p className="mt-3 text-[12px] text-subtle">Olaylar bu sürümle toplanmaya başladı; önceki günlerde sıfır görünür.</p>

@@ -6,10 +6,14 @@ import { CREATORS_COPY } from '../lib/creators/copy';
 import { closedFor, LIVE_PROJECT, mayNotify, TEST_PROJECT } from '../lib/creators/environment';
 import { sniff } from '../lib/creators/files';
 import { BUDGETS, CATEGORIES, fingerprint, missing, PLATFORMS, readSubmission, SERVICES, USAGE } from '../lib/creators/request';
+import { campaignOf, formName } from '../lib/creators/measure';
 import { BUILT_IN, linesToText, problems, publicSite, readDoc, replaceVideo, sameMoment, setSlot, showsFile, textToLines } from '../lib/creators/site';
 import { canOpen, creatorsHome } from '../lib/admin/roles';
 
 const id = '11111111-2222-3333-4444-555555555555';
+/** Two angles of one shoot, made from films that ship with the code. */
+const angle = (from: number, name: string, change = {}) => ({ ...structuredClone(BUILT_IN.examples[from]), id: name, shoot: 'a', ...change });
+const TWO = { ...BUILT_IN, films: { ...BUILT_IN.films, phone: angle(0, 'two-phone'), room: angle(1, 'two-room') }, pair: { offset: 0, marks: [[0, 0], [0.5, 1.5], [1.25, 2.75], [3.25, 4.25], [4.25, 4.9], [6, 6]] as Array<[number, number]>, place: null } };
 const clip = { id: 'film-new', src: `/media/creators/${id}.mp4`, width: 1080, height: 1920 };
 
 test('the built-in document survives reading and can be published', () => {
@@ -19,7 +23,7 @@ test('the built-in document survives reading and can be published', () => {
 
 test('unknown fields and foreign addresses do not get through; an unmarked film counts as real', () => {
   const raw = JSON.parse(JSON.stringify(BUILT_IN));
-  raw.secret = 'x'; raw.films.opening.phone = '+90'; delete raw.films.opening.kind; raw.films.phone.src = 'https://example.com/a.mp4'; raw.product = 'javascript:alert(1)';
+  raw.secret = 'x'; raw.films.opening.phone = '+90'; delete raw.films.opening.kind; raw.films.phone = { ...raw.films.opening, src: 'https://example.com/a.mp4' }; raw.product = 'javascript:alert(1)';
   const doc = readDoc(raw)!;
   assert.equal(JSON.stringify(doc).includes('+90') || 'secret' in doc, false);
   assert.equal(doc.films.opening?.kind, 'real');
@@ -28,10 +32,10 @@ test('unknown fields and foreign addresses do not get through; an unmarked film 
 });
 
 test('a new video is real, hidden and unpaired, so the old room is never shown with it', () => {
-  const doc = setSlot(BUILT_IN, 'phone', { ...replaceVideo(BUILT_IN.films.phone, clip), poster: '/creators/film/phone.webp', visible: true, kind: 'concept' });
+  const doc = setSlot(TWO, 'phone', { ...replaceVideo(TWO.films.phone, clip), poster: '/creators/film/bag.webp', visible: true, kind: 'concept' });
   assert.deepEqual(doc.pair, { offset: 0, marks: [], place: null });
   assert.equal(publicSite(doc).pair, null);
-  const room = { ...doc.films.room!, shoot: 'a' };
+  const room = doc.films.room!;
   assert.ok(publicSite({ ...doc, films: { ...doc.films, room, phone: { ...doc.films.phone!, shoot: 'a' } } }).pair);
   assert.equal(replaceVideo(BUILT_IN.films.opening, clip).kind, 'real');
   assert.equal(replaceVideo(BUILT_IN.films.opening, clip).visible, false);
@@ -41,13 +45,13 @@ test('blocked and hidden films are left out; the opening falls back to the conce
   const doc = setSlot(BUILT_IN, 'opening', { ...replaceVideo(BUILT_IN.films.opening, clip), visible: true });
   assert.equal(showsFile(publicSite(doc), `${id}.mp4`), true);
   const site = publicSite(doc, ['film-new', 'concept-bag']);
-  assert.equal(site.opening.id, 'concept-opening');
+  assert.equal(site.opening.id, 'concept-story');
   assert.equal(showsFile(site, `${id}.mp4`), false);
   assert.deepEqual(site.examples.map((f) => f.id), ['concept-coffee']);
 });
 
 test('the same moment in both angles, with marks and with a plain offset', () => {
-  const { pair } = BUILT_IN;
+  const { pair } = TWO;
   assert.equal(sameMoment(0.5, 'phone', pair), 1.5);
   assert.equal(sameMoment(4.25, 'room', pair), 3.25);
   assert.equal(sameMoment(3, 'phone', { offset: 2, marks: [] }), 5);
@@ -61,6 +65,15 @@ test('captions: own format, pasted srt, clear errors', () => {
   assert.deepEqual(textToLines('1\n00:00:01,000 --> 00:00:02,500\nMerhaba\nbütün satır\n\n2\n00:00:03,000 --> 00:00:04,000\nSon').lines, [{ from: 1, to: 2.5, text: 'Merhaba bütün satır' }, { from: 3, to: 4, text: 'Son' }]);
   assert.match(textToLines('00:03 > 00:01 a').error!, /1\. satır/);
   assert.match(textToLines('bozuk').error!, /anlaşılamadı/);
+});
+
+test('campaign: short labels only, nothing that could name a person', () => {
+  assert.equal(campaignOf('?utm_source=Meta&utm_medium=paid social&utm_campaign=creators-ocak'), 'meta/paid-social/creators-ocak');
+  assert.equal(campaignOf('?utm_source=meta'), 'meta/-/-');
+  assert.equal(campaignOf('?utm_campaign=x'), '');
+  assert.equal(campaignOf('?utm_source=ayse@example.com&utm_medium=mail'), '');
+  assert.equal(campaignOf('?utm_source=meta&utm_campaign=0532-123-45-67'), 'meta/-/-');
+  assert.deepEqual([formName('creator', ['ugc']), formName('brand', ['ugc']), formName('brand', ['ugc', 'influencer'])], ['creator', 'brand-ugc', 'brand-ugc-influencer']);
 });
 
 test('turns: one film at a time, a press goes first, an ended film lets the next one in', () => {

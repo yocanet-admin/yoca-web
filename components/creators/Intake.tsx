@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import Honeypot from '@/components/ui/Honeypot';
 import type { CreatorsCopy } from '@/lib/creators/copy';
 import { BUDGETS, CATEGORIES, LANGUAGE_NAMES, LANGUAGES, missing, PLATFORMS, SERVICES, USAGE, type FieldKey, type Service } from '@/lib/creators/request';
+import { submitted } from '@/lib/creators/measure';
 import type { Locale } from '@/types';
 
 /**
@@ -65,8 +66,12 @@ export default function Intake({ kind, t, locale, base, services, source, legal 
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...answers, kind, locale, source, key: key.current, website: honeypot, elapsed: opened.current ? Date.now() - opened.current : 0 }),
       });
-      const result = (await response.json()) as { ok?: boolean; already?: boolean; code?: string; fields?: FieldKey[] };
-      if (response.ok && result.ok) return setStatus(result.already ? 'already' : 'done');
+      const result = (await response.json()) as { ok?: boolean; already?: boolean; same?: boolean; code?: string; fields?: FieldKey[] };
+      if (response.ok && result.ok) {
+        // The same form again means its first answer got lost on the way, so it was not counted yet.
+        if (!result.already || result.same) submitted(kind, SERVICES.filter((one) => lists.services?.includes(one)));
+        return setStatus(result.already ? 'already' : 'done');
+      }
       if (result.code === 'fields' && result.fields?.length) point(result.fields);
       setProblem(({ many: t.errMany, spam: t.errSpam, preview: t.errPreview } as Values)[result.code ?? ''] ?? t.errSend);
     } catch {

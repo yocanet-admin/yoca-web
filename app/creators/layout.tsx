@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import Arrival from '@/components/creators/Arrival';
 import CreatorsHeader from '@/components/creators/CreatorsHeader';
 import { CREATORS_COPY } from '@/lib/creators/copy';
 import { listed } from '@/lib/creators/academy';
@@ -24,6 +25,7 @@ export default async function CreatorsLayout({ children }: { children: ReactNode
   const links: Array<[string, string]> = [...sections, [t.nav.apply, `${home}/apply?from=footer`]];
   return (
     <div className="cr" data-creators="">
+      <Arrival />
       <CreatorsHeader t={t.nav} base={ctx.base} locale={ctx.locale} links={sections} />
       <main id="main">{children}</main>
       <footer className="border-t border-white/15 bg-[#141210] px-5 pb-8 pt-16 text-white sm:px-8 lg:px-10">

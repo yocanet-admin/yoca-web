@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
 
   // A retry of a stored form is answered before it can use up the hourly limit.
   const again = await db.from('creators_requests').select('id').eq('submission_key', one.submission_key).maybeSingle();
-  if (again.data) return NextResponse.json({ ok: true, already: true });
+  if (again.data) return NextResponse.json({ ok: true, already: true, same: true });
   if (await rateLimited('creators', clientIp(request.headers))) return no('many', 429);
 
   const recent = await db.from('creators_requests').select('kind,name,email,company,services,data').eq('email', one.email).eq('kind', one.kind).gte('created_at', new Date(Date.now() - WINDOW_MS).toISOString()).limit(10);
@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
 
   const { data, error } = await db.from('creators_requests').insert(one).select('id').single();
   if (error || !data) {
-    if (error?.code === '23505') return NextResponse.json({ ok: true, already: true });
+    if (error?.code === '23505') return NextResponse.json({ ok: true, already: true, same: true });
     console.error('creators request insert failed:', error?.message);
     return no('failed', 503);
   }

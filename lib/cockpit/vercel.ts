@@ -96,7 +96,7 @@ function day(offset: number): string {
 }
 
 /** Conversion events sent with track() from the public site. */
-export const CONVERSION_EVENTS = ['cta_click', 'checkup_start', 'checkup_submit', 'contact_submit'] as const;
+export const CONVERSION_EVENTS = ['cta_click', 'checkup_start', 'checkup_submit', 'contact_submit', 'creators_submit'] as const;
 
 const DOMAIN = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/;
 const bare = (host: string) => host.toLowerCase().replace(/^www\./, '');

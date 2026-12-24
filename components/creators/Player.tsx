@@ -103,10 +103,10 @@ export function Keys({ t, running, toggle, muted, setMuted, captions, setCaption
 }
 
 /** The line being spoken, in a place of its own next to the picture. Renders only when the line changes. */
-export function Spoken({ video, lines, locale, on }: { video: RefObject<HTMLVideoElement | null>; lines: Line[]; locale: Locale; on: boolean }) {
+export function Spoken({ video, lines, locale, on, waiting }: { video: RefObject<HTMLVideoElement | null>; lines: Line[]; locale: Locale; on: boolean; /** Not playing yet: the first line already stands with the first frame. */ waiting?: boolean }) {
   const [index, setIndex] = useState(-1);
   useEffect(() => {
-    if (!on) return undefined;
+    if (!on || waiting) return undefined;
     let frame = 0;
     const read = () => {
       const now = video.current?.currentTime ?? 0;
@@ -115,8 +115,8 @@ export function Spoken({ video, lines, locale, on }: { video: RefObject<HTMLVide
     };
     frame = requestAnimationFrame(read);
     return () => cancelAnimationFrame(frame);
-  }, [video, lines, on]);
-  return <p className="cr-spoken" lang={locale}>{on ? lines[index]?.text : null}</p>;
+  }, [video, lines, on, waiting]);
+  return <p className="cr-spoken" lang={locale}>{on ? lines[waiting ? 0 : index]?.text : null}</p>;
 }
 
 export function Failed({ t, retry }: { t: Words; retry: () => void }) {

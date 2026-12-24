@@ -61,6 +61,11 @@ body:has([data-creators]) .page-enter, body:has([data-creators]) .page-enter mai
 .cr-player-open:not([data-full]) .cr-key:disabled { color: rgba(10, 10, 10, 0.4); }
 .cr-player-open .cr-spoken { min-height: 54px; padding-top: 8px; }
 .cr-player-open .cr-spoken button { color: inherit; }
+/* One column: the line stands right above the picture, bottom-aligned so it stays with it; its place is kept when captions are off. */
+@media not all and (min-width: 1024px) and (orientation: landscape) {
+  .cr-player-open:not([data-full]) { grid-template: 'spoken spoken' auto 'film film' auto 'kind keys' auto / minmax(0, 1fr) auto; }
+  .cr-player-open:not([data-full]) .cr-spoken { display: grid; align-items: end; min-height: 50px; padding: 0 0 8px; font-size: 16px; }
+}
 @media (min-width: 1024px) { .cr-player-open .cr-kind { font-size: 14px; } }
 /* Full screen: the film as large as it fits, row and words keep their places below it. */
 .cr-player-open[data-full] { --film-w: min(100vw, calc((100dvh - 124px - env(safe-area-inset-bottom)) * var(--ar))); position: fixed; inset: 0; z-index: 200; width: 100%; height: 100%; align-content: center; padding-inline: calc((100vw - max(var(--film-w), 320px)) / 2); background: #0a0a0a; color: #fff; }

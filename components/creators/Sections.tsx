@@ -3,7 +3,8 @@ import Link from 'next/link';
 import Film from '@/components/creators/Film';
 import { listed, type Article } from '@/lib/creators/academy';
 import type { CreatorsCopy } from '@/lib/creators/copy';
-import { say, type PublicSite, type SiteFilm } from '@/lib/creators/site';
+import { HERO_STILLS } from '@/lib/creators/films';
+import { BUILT_IN, say, type PublicSite, type SiteFilm } from '@/lib/creators/site';
 import { readingMinutes } from '@/lib/markdown';
 import type { Locale } from '@/types';
 
@@ -36,14 +37,18 @@ export function How({ t, concept, site }: { t: CreatorsCopy['how']; concept: str
   const { opening, pair } = site;
   const at = (film: SiteFilm) => `${film.focus.desktop[0]}% ${film.focus.desktop[1]}%`;
   const still = (film: SiteFilm) => film.small || film.poster;
-  const phone = pair?.phone ?? opening;
+  const own = opening.id === BUILT_IN.films.opening?.id;
   const frames = [
     { src: site.product || still(opening), at: '50% 50%', zoom: 1 },
-    { src: still(opening), at: at(opening), zoom: 1.25 },
-    pair ? { src: still(pair.room), at: '66% 50%', zoom: 1 } : { src: still(opening), at: '50% 60%', zoom: 1 },
-    { src: still(phone), at: at(phone), zoom: 1 },
-    { src: still(opening), at: '6% 38%', zoom: 1.9, mark: true },
-  ];
+    ...(own
+      ? [['70% 46%', 2.1], ['40% 48%', 1.15], ['50% 40%', 1], ['50% 45%', 1]].map(([place, zoom], i) => ({ src: HERO_STILLS[i], at: String(place), zoom: Number(zoom), mark: i === 3 }))
+      : [
+          { src: still(opening), at: at(opening), zoom: 1.25 },
+          pair ? { src: still(pair.room), at: '66% 50%', zoom: 1 } : { src: still(opening), at: '50% 60%', zoom: 1 },
+          { src: still(pair?.phone ?? opening), at: at(pair?.phone ?? opening), zoom: 1 },
+          { src: still(opening), at: '6% 38%', zoom: 1.9, mark: true },
+        ]),
+  ] as Array<{ src: string; at: string; zoom: number; mark?: boolean }>;
   return (
     <section id="how" className="scroll-mt-16 overflow-hidden bg-white py-20 text-black lg:py-32">
       <h2 className="cr-display mx-auto max-w-[1720px] px-5 lg:px-10 text-[clamp(40px,5.4vw,96px)] leading-[0.96] sm:px-8">{t.title}</h2>

@@ -30,8 +30,8 @@ let r = await call('/api/creators/request', null, { ...creator, email: 'x', cate
 assert.equal(r.status, 422); assert.deepEqual(r.body.fields, ['email', 'categories']); ok('missing fields are named, nothing is stored');
 r = await call('/api/creators/request', null, { ...creator, website: 'http://bot' }); assert.equal(r.body.code, 'spam'); ok('honeypot is refused, not answered with success');
 r = await call('/api/creators/request', null, creator); assert.deepEqual(r.body, { ok: true }); ok('creator application stored');
-r = await call('/api/creators/request', null, creator); assert.deepEqual(r.body, { ok: true, already: true }); ok('same key: one row');
-r = await call('/api/creators/request', null, { ...creator, key: randomUUID() }); assert.equal(r.body.already, true); ok('same answers again: one row');
+r = await call('/api/creators/request', null, creator); assert.deepEqual(r.body, { ok: true, already: true, same: true }); ok('same key: one row');
+r = await call('/api/creators/request', null, { ...creator, key: randomUUID() }); assert.deepEqual(r.body, { ok: true, already: true }); ok('same answers again: one row');
 r = await call('/api/creators/request', null, brand); assert.deepEqual(r.body, { ok: true }); ok('brand request stored');
 
 // ── Who may see what
@@ -86,9 +86,12 @@ p = await call('/api/admin/creators/site', editor, { action: 'publish', expected
 let html = await page(); assert.ok(html.includes(video.name)); assert.ok(!html.includes('id="cekim"') && !html.includes('#cekim')); assert.ok(!html.includes('Gizli Kişi')); ok('published: new film is on the site, no comparison, no link to it, no name from the permission');
 let m = await fetch(`${APP}/media/creators/${video.name}`, { redirect: 'manual' }); assert.equal(m.status, 302); m = await fetch(m.headers.get('location'), { headers: { Range: 'bytes=0-99' } }); assert.equal(m.status, 206); ok('its file is served in parts');
 await call('/api/admin/creators/site', editor, { action: 'consent', film: next.films.opening.id, status: 'withdrawn', holder: 'Gizli Kişi' }); await wait(300);
-html = await page(); assert.ok(!html.includes(video.name) && html.includes('/creators/film/opening')); assert.equal((await fetch(`${APP}/media/creators/${video.name}`, { redirect: 'manual' })).status, 404); ok('permission withdrawn: the film leaves the site at once, the concept film is back');
+html = await page(); assert.ok(!html.includes(video.name) && html.includes('/creators/film/story')); assert.equal((await fetch(`${APP}/media/creators/${video.name}`, { redirect: 'manual' })).status, 404); ok('permission withdrawn: the film leaves the site at once, the concept film is back');
+const two = structuredClone(BUILT_IN); ['phone', 'room'].forEach((slot, i) => { two.films[slot] = { ...two.examples[i], id: `two-${slot}`, shoot: 'test' }; });
+s = await call('/api/admin/creators/site', editor, { action: 'save', doc: two }); await call('/api/admin/creators/site', editor, { action: 'publish', expected: s.body.updated_at });
+html = await page(); assert.ok(html.includes('id="cekim"') && html.includes('#cekim')); ok('two angles of one shoot: the comparison and its link are on the site');
 s = await call('/api/admin/creators/site', editor, { action: 'save', doc: BUILT_IN }); p = await call('/api/admin/creators/site', editor, { action: 'publish', expected: s.body.updated_at }); assert.equal(p.status, 200);
-html = await page(); assert.ok(html.includes('id="cekim"') && html.includes('#cekim')); const v = (await site()).versions; assert.equal(v.filter((x) => x.status === 'published').length, 1); assert.ok(v.some((x) => x.status === 'archived')); ok('going back to an older version works; the old one is kept');
+html = await page(); assert.ok(!html.includes('id="cekim"') && html.includes('/creators/film/story')); const v = (await site()).versions; assert.equal(v.filter((x) => x.status === 'published').length, 1); assert.ok(v.some((x) => x.status === 'archived')); ok('going back to an older version works; the old one is kept');
 
 // ── Academy
 const slug = `test-${tag}`; const T = (on) => ({ title: `Başlık ${tag}`, summary: 'Özet', body: '## Bir\n\nMetin', on });

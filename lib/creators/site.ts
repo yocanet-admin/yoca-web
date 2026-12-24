@@ -1,5 +1,5 @@
 import type { Locale } from '@/types';
-import { BAG_CUES, BAG_FILM, COFFEE_CUES, COFFEE_FILM, HERO_CUES, HERO_FILM, PHONE_CUES, PHONE_FILM, ROOM_FILM } from '@/lib/creators/films';
+import { BAG_CUES, BAG_FILM, COFFEE_CUES, COFFEE_FILM, HERO_CUES, HERO_FILM } from '@/lib/creators/films';
 
 /**
  * Yoca Creators — the media document (V4): which films the site shows and
@@ -77,23 +77,16 @@ const base = (id: string, film: typeof HERO_FILM, more: Partial<SiteFilm>): Site
 
 export const BUILT_IN: SiteDoc = {
   films: {
-    opening: base('concept-opening', HERO_FILM, {
-      focus: { mobile: [40, 20], desktop: [40, 20] }, captions: split(HERO_CUES),
-      name: { tr: 'Cleova güneş kremi', en: 'Cleova sunscreen', az: 'Cleova günəş kremi', ar: 'واقي الشمس من Cleova' },
-      alt: { tr: 'Bir içerik üreticisi evinde kameraya bakıp konuşuyor. Yanağının yanında turuncu Cleova güneş kremi tüpünü tutuyor.', en: 'A creator at home looks into the camera and talks, holding the orange Cleova sunscreen tube next to her cheek.', az: 'Kreator evində kameraya baxıb danışır. Yanağının yanında narıncı Cleova günəş kremini tutur.', ar: 'صانعة محتوى في منزلها تنظر إلى الكاميرا وتتحدث، وتمسك أنبوب واقي الشمس البرتقالي من Cleova بجانب خدّها.' },
+    opening: base('concept-story', HERO_FILM, {
+      focus: { mobile: [66, 50], desktop: [66, 50] }, captions: split(HERO_CUES),
+      name: { tr: 'Üründen yayına', en: 'From product to post', az: 'Məhsuldan yayıma', ar: 'من المنتج إلى النشر' },
+      alt: { tr: 'Güneş alan bir masada küçük ayaklı bir telefon duruyor. Ekranda bir içerik üreticisi, yanında tanıttığı ürün var. Sırayla kahve, çanta ve güneş kremi geliyor; sonunda ürünler ve telefonlar bir Yoca Creators kutusunun etrafında buluşuyor.', en: 'A phone on a small stand on a sunlit table. A creator is on the screen, the product stands next to it. Coffee, a bag and a sunscreen take turns; at the end products and phones meet around a Yoca Creators box.', az: 'Günəşli masada kiçik dayaqda telefon durur. Ekranda kreator, yanında tanıtdığı məhsul var. Növbə ilə qəhvə, çanta və günəş kremi gəlir; sonda məhsullar və telefonlar Yoca Creators qutusunun ətrafında görüşür.', ar: 'هاتف على حامل صغير فوق طاولة مشمسة. على الشاشة صانعة محتوى وبجانبها المنتج الذي تعرضه. تتوالى القهوة والحقيبة وواقي الشمس، وفي النهاية تجتمع المنتجات والهواتف حول صندوق Yoca Creators.' },
     }),
-    phone: base('concept-phone', PHONE_FILM, {
-      shoot: 'cleova-konsept', focus: { mobile: [50, 74], desktop: [50, 74] }, captions: split(PHONE_CUES),
-      name: { tr: 'Yayına hazır', en: 'Ready to publish', az: 'Yayıma hazır', ar: 'جاهز للنشر' },
-      alt: { tr: 'Aynı an telefonun kaydettiği dikey videoda: elinin üstündeki kremi parmağıyla yayıyor.', en: 'The same moment in the vertical video the phone records: she spreads the cream on the back of her hand.', az: 'Eyni an telefonun çəkdiyi şaquli videoda: əlinin üstündəki kremi barmağı ilə yayır.', ar: 'اللحظة نفسها في الفيديو العمودي الذي يسجّله الهاتف: توزّع الكريم على ظهر يدها.' },
-    }),
-    room: base('concept-room', ROOM_FILM, {
-      shoot: 'cleova-konsept', sound: false, focus: { mobile: [47, 50], desktop: [50, 55] },
-      name: { tr: 'Kamera arkası', en: 'Behind the camera', az: 'Kamera arxası', ar: 'خلف الكاميرا' },
-      alt: { tr: 'Üretici banyosunda oturuyor, tezgâhtaki telefonuna elindeki kremi gösteriyor.', en: 'The creator sits in her bathroom and shows the cream in her hand to the phone on the counter.', az: 'Kreator hamamında oturub, masadakı telefonuna əlindəki kremi göstərir.', ar: 'تجلس صانعة المحتوى في حمّامها وتُري هاتفها الكريم على يدها.' },
-    }),
+    // Two angles need one real shoot; until there is one the comparison is not on the site.
+    phone: null,
+    room: null,
   },
-  pair: { offset: 0, marks: [[0, 0], [0.5, 1.5], [1.25, 2.75], [3.25, 4.25], [4.25, 4.9], [6, 6]], place: [30.5, 52.5, 23.5] },
+  pair: { offset: 0, marks: [], place: null },
   product: '/creators/film/product.webp',
   examples: [
     base('concept-bag', BAG_FILM, {
