@@ -121,36 +121,60 @@ body:has([data-full]) .cookie-box { display: none; }
 [data-cut] .cr-phone { transition: opacity 0.16s, visibility 0s 0.16s; }
 @media (min-width: 768px) { .cr-stage { aspect-ratio: 16 / 9; max-height: max(420px, calc(100svh - 72px - 72px - 150px)); } }
 
-/* How we work: the table runs from edge to edge; each step stands under its stop (five stops, 2.6 apart on a table 13.4 wide). */
-.cr-flow { position: relative; aspect-ratio: 720 / 778; overflow: hidden; background: #d9ccb4; }
+/* How we work. The film runs from edge to edge. Phones: the text of the step stands right below it, the five numbers under that; all texts share one cell, so its height never changes. */
+.cr-how { display: grid; grid-template: 'title' auto 'film' auto 'steps' auto 'foot' auto / minmax(0, 1fr); padding: 40px 0 56px; background: #fff; color: #0a0a0a; scroll-margin-top: 72px; overflow: hidden; }
+.cr-how > h2 { grid-area: title; margin: 0 20px 20px; font-size: clamp(36px, 5.4vw, 96px); line-height: 0.98; }
+.cr-flow { grid-area: film; position: relative; aspect-ratio: 864 / 980; overflow: hidden; background: #d9ccb4; }
 .cr-flow img, .cr-flow video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.cr-flow video { transition: opacity 0.35s; }
-.cr-steps { display: grid; padding: 0 20px; }
-.cr-steps > li { --p: 0; position: relative; border-top: 1px solid rgba(10, 10, 10, 0.18); }
-.cr-steps > li:first-child { border-top: 0; }
-.cr-steps > li::before { content: ''; position: absolute; inset-block: 10px; inset-inline-start: 0; width: 5px; background: #a2ff00; box-shadow: 0 0 0 1px rgba(10, 10, 10, 0.14); transform: scaleY(var(--p)); transform-origin: top; opacity: 0; }
-.cr-steps > li[data-now]::before { opacity: 1; }
-.cr-steps button { display: grid; width: 100%; min-height: 48px; align-content: start; gap: 2px; padding: 9px 0; text-align: start; transition: padding 0.25s; }
-.cr-steps strong { font-size: 21px; font-weight: 700; line-height: 1.2; letter-spacing: -0.03em; }
-.cr-steps span { max-width: 30ch; font-size: 16px; line-height: 1.35; color: rgba(10, 10, 10, 0.75); text-wrap: balance; }
-.cr-flow-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 20px 0; font-size: 14px; color: rgba(10, 10, 10, 0.72); }
+.cr-steps { grid-area: steps; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px 6px; padding: 14px 20px 0; }
+.cr-steps > li { --p: 0; display: contents; }
+.cr-step { grid-area: 1 / 1 / 2 / -1; visibility: hidden; }
+.cr-steps > li[data-now] .cr-step { visibility: visible; }
+.cr-step h3 { font-size: 22px; font-weight: 700; line-height: 1.2; letter-spacing: -0.03em; }
+.cr-step-at { margin-inline-end: 10px; font-size: 15px; font-weight: 600; letter-spacing: 0; font-variant-numeric: tabular-nums; color: rgba(10, 10, 10, 0.7); }
+.cr-step p { margin-top: 3px; font-size: 16px; line-height: 1.35; color: rgba(10, 10, 10, 0.78); text-wrap: pretty; }
+.cr-steps button { position: relative; grid-row: 2; min-height: 44px; overflow: hidden; background: rgba(10, 10, 10, 0.07); font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cr-steps button span { position: relative; }
+.cr-steps button::before { content: ''; position: absolute; inset: 0; background: #a2ff00; transform: scaleX(var(--p)); transform-origin: left; transition: opacity 0.6s; }
+[dir='rtl'] .cr-steps button::before { transform-origin: right; }
+.cr-steps[data-out] button::before { opacity: 0; }
+.cr-steps button:not([aria-current])::before { background: #d6ff94; }
+.cr-steps button[aria-current] { box-shadow: inset 0 0 0 2px #0a0a0a; }
+.cr-flow-foot { grid-area: foot; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 20px 0; font-size: 14px; color: rgba(10, 10, 10, 0.74); }
 .cr-flow-foot .cr-key { width: 44px; height: 44px; background: rgba(10, 10, 10, 0.08); color: #0a0a0a; }
 .cr-flow-foot .cr-key:hover { background: #a2ff00; }
-@media (max-width: 767px) { .cr-steps > li[data-now] button { padding-inline-start: 18px; } }
-@media (min-width: 768px) {
-  .cr-flow { aspect-ratio: 3600 / 1120; }
-  /* The film runs left to right, so the stops do too, whatever the language. */
-  .cr-steps { direction: ltr; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 0 1.5%; }
-  [dir='rtl'] .cr-steps button { direction: rtl; }
-  .cr-steps > li, .cr-steps > li:first-child { border-top: 0; }
-  .cr-steps > li::after { content: ''; position: absolute; inset: 18px 0 auto; height: 6px; background: rgba(10, 10, 10, 0.1); }
-  .cr-steps > li::before { inset: 18px 0 auto; z-index: 1; width: auto; height: 6px; box-shadow: none; transform: scaleX(var(--p)); transform-origin: left; opacity: 1; }
-  .cr-steps button { gap: 6px; padding: 42px 14px 8px; }
-  .cr-steps strong { font-size: clamp(21px, 1.9vw, 32px); }
-  .cr-steps span { font-size: clamp(15px, 1.2vw, 19px); }
-  .cr-steps[data-on] > li:not([data-now]) strong { color: rgba(10, 10, 10, 0.62); }
-  .cr-flow-foot { padding: 20px max(1.5%, 14px) 0; }
+/* Without motion: the still table and all five texts together. */
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .cr-steps { display: block; }
+  .cr-steps > li { position: relative; display: block; padding: 12px 0; }
+  .cr-steps > li + li { border-top: 1px solid rgba(10, 10, 10, 0.18); }
+  .cr-step { visibility: visible; }
+  .cr-steps button { position: absolute; inset: 0; width: 100%; background: transparent; }
+  .cr-steps button span, .cr-steps button::before { display: none; }
+  .cr-steps button[aria-current] { box-shadow: none; }
 }
+@media (min-width: 768px) {
+  .cr-how { grid-template: 'title foot' auto 'film film' auto 'steps steps' auto / minmax(0, 1fr) auto; padding: 72px 0 80px; }
+  .cr-how > h2 { margin: 0 32px 32px; }
+  .cr-flow { aspect-ratio: 2784 / 864; }
+  .cr-flow-foot { align-self: end; padding: 0 32px 32px; }
+  /* Five equal columns under five equal stops. The film runs left to right, so they do too, whatever the language. */
+  .cr-steps { direction: ltr; gap: 0; padding: 18px 0 0; }
+  .cr-steps > li { position: relative; display: block; padding: 24px clamp(12px, 1.6vw, 28px) 10px; }
+  [dir='rtl'] .cr-steps > li { direction: rtl; }
+  .cr-step { visibility: visible; }
+  .cr-step h3 { font-size: clamp(18px, 1.9vw, 32px); }
+  .cr-step-at { display: none; }
+  .cr-step p { margin-top: 6px; font-size: clamp(15px, 1.2vw, 19px); }
+  .cr-steps > li::after { content: ''; position: absolute; inset: 0 0 auto; height: 6px; background: rgba(10, 10, 10, 0.1); }
+  .cr-steps button { position: absolute; inset: 0; z-index: 1; width: 100%; overflow: visible; background: transparent; }
+  .cr-steps button span { display: none; }
+  .cr-steps button::before, [dir='rtl'] .cr-steps button::before { inset: 0 0 auto; height: 6px; transform-origin: left; }
+  .cr-steps button:not([aria-current])::before { background: #a2ff00; }
+  .cr-steps button[aria-current] { box-shadow: none; }
+  .cr-steps[data-on] > li:not([data-now]) h3 { color: rgba(10, 10, 10, 0.66); }
+}
+@media (min-width: 1024px) { .cr-how { padding: 96px 0 104px; } .cr-how > h2 { margin: 0 40px 48px; } .cr-flow-foot { padding: 0 40px 48px; } }
 
 /* Academy */
 .cr-prose { font-size: 19px; line-height: 1.65; }

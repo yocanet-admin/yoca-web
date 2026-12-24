@@ -35,8 +35,8 @@ export function Selected({ t, film, concept, locale, examples }: { t: CreatorsCo
 /** How a brief becomes a video: one moving table, five stops. */
 export function How({ t, film, concept }: { t: CreatorsCopy['how']; film: CreatorsCopy['film']; concept: string }) {
   return (
-    <section id="how" className="scroll-mt-16 overflow-hidden bg-white py-20 text-black lg:py-28">
-      <h2 className="cr-display mx-auto mb-8 max-w-[1720px] px-5 text-[clamp(40px,5.4vw,96px)] leading-[0.96] sm:px-8 lg:mb-14 lg:px-10">{t.title}</h2>
+    <section id="how" className="cr-how">
+      <h2 className="cr-display">{t.title}</h2>
       <Flow t={t} film={film} concept={concept} />
     </section>
   );

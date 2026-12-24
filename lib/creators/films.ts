@@ -1,3 +1,4 @@
+import clock from '@/lib/creators/flow.json';
 import type { Locale } from '@/types';
 
 /**
@@ -12,8 +13,8 @@ export interface FilmSource { src: string; poster: string; width: number; height
 
 const dir = '/creators/film/';
 export const HERO_FILM: FilmSource = { src: `${dir}story.mp4`, poster: `${dir}story.webp`, small: `${dir}story-800.webp`, width: 1080, height: 1920 };
-/** "How we work": one silent film in two cuts. from: when the product leaves for each step, in seconds. */
-export const FLOW = { wide: `${dir}flow.mp4`, tall: `${dir}flow-tall.mp4`, widePoster: `${dir}flow.webp`, tallPoster: `${dir}flow-tall.webp`, from: [0, 2.33, 4.67, 6.75, 8.58], end: 11.5 };
+/** "How we work": one silent film in two cuts. Its clock comes from the render: when the product leaves for each step (from), a telling moment of each step (still) and when the last picture leaves (out), in seconds. */
+export const FLOW = { ...clock, wide: `${dir}flow.mp4`, tall: `${dir}flow-tall.mp4`, widePoster: `${dir}flow.webp`, tallPoster: `${dir}flow-tall.webp`, /** Everything done, for visitors who want no motion. */ wideStill: `${dir}flow-still.webp`, tallStill: `${dir}flow-tall-still.webp` };
 export const BAG_FILM: FilmSource = { src: `${dir}bag.mp4`, poster: `${dir}bag.webp`, small: `${dir}bag-800.webp`, width: 1080, height: 1920 };
 export const COFFEE_FILM: FilmSource = { src: `${dir}coffee.mp4`, poster: `${dir}coffee.webp`, small: `${dir}coffee-800.webp`, width: 1080, height: 1920 };
 

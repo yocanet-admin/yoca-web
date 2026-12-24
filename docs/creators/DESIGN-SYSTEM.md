@@ -39,5 +39,5 @@ Lime zeminde yazı siyahtır. Açık zeminde lime yazı kullanılmaz.
 - Telefonda sıra: başlık, açıklama, iki düğme, söylenen satır, film, düğme satırı. İlk satır film başlamadan da görünür; altyazı kapatılınca yeri korunur. Geniş ekranda sol metin, sağ film.
 - Örnek kartları (`layout="under"`) ve karşılaştırma siyah şeridi korur.
 - Karşılaştırmada yalnız seçili açı görünür. Kaydırma geçişi bitince ikinci yüz arkada kalmaz.
-- Nasıl çalışıyoruz (`Flow.tsx`): film kenardan kenara, her adım kendi durağının altında. Akış her dilde soldan sağa. Adıma basınca film oraya gider. Hareket istemeyen ziyaretçi resmi ve bütün adımları görür.
+- Nasıl çalışıyoruz (`Flow.tsx`): film kenardan kenara. Geniş ekranda beş açıklama durakların altında; telefonda filmin hemen altında yalnız o adımın açıklaması ve beş numara, yükseklik sabit. Film soldan sağa aktığı için geniş ekranda sıra her dilde soldan sağa. Film çalışırken adım seçmek oradan sürdürür, dururken yalnız o anı gösterir. Hareket istemeyen ziyaretçi son durumu ve beş açıklamayı görür.
 - Başlık yazısı erken yüklenir, yedek yazı aynı genişliktedir; film yer değiştirmez.
