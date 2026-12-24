@@ -20,8 +20,6 @@ body:has([data-creators]) .page-enter, body:has([data-creators]) .page-enter mai
 [dir='rtl'] .cr-display { letter-spacing: 0; line-height: 1.24; font-weight: 650; }
 .cr-button { display: inline-flex; min-height: 58px; align-items: center; justify-content: center; padding: 0 26px; font-size: 18px; font-weight: 700; letter-spacing: -0.015em; transition: background-color 0.2s, color 0.2s; }
 
-.cr-tight { min-height: 54px; text-align: center; line-height: 1.15; }
-
 /* Players: the vertical film is always whole (9:16); what is said, what kind of film it is and the keys have a place of their own beside or below it. */
 .cr-picture { position: absolute; inset: 0; overflow: hidden; background: #d9d6cf; }
 .cr-picture > img, .cr-picture > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--fm); }
@@ -46,7 +44,7 @@ body:has([data-creators]) .page-enter, body:has([data-creators]) .page-enter mai
 .cr-strip .cr-spoken { padding: 14px 20px 0; }
 .cr-strip .cr-kind { align-self: center; padding: 0 20px; }
 @media (min-width: 768px) {
-  .cr-strip { grid-template: 'kind spoken keys' auto / minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); align-items: center; padding-inline: 20px; }
+  .cr-strip { grid-template: 'kind spoken keys' auto / minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); align-items: center; padding-inline: 18px; }
   .cr-strip .cr-spoken { display: grid; place-content: center; padding: 0; text-align: center; font-size: 20px; }
   .cr-strip .cr-keys { justify-content: flex-end; }
 }
@@ -58,14 +56,11 @@ body:has([data-creators]) .page-enter, body:has([data-creators]) .page-enter mai
 .cr-player-open .cr-keys { padding-top: 8px; gap: 2px; }
 .cr-player-open .cr-key { width: 44px; height: 44px; }
 .cr-player-open:not([data-full]) .cr-key:not(:hover):not([aria-pressed='true']):not(.cr-key-play) { background: rgba(10, 10, 10, 0.08); color: #0a0a0a; }
+/* One green button on the first screen: the offer. */
+.cr-player-open:not([data-full]) .cr-key:is(:hover, [aria-pressed='true'], .cr-key-play) { background: #0a0a0a; color: #fff; }
 .cr-player-open:not([data-full]) .cr-key:disabled { color: rgba(10, 10, 10, 0.4); }
 .cr-player-open .cr-spoken { min-height: 54px; padding-top: 8px; }
 .cr-player-open .cr-spoken button { color: inherit; }
-/* One column: the line stands right above the picture, bottom-aligned so it stays with it; its place is kept when captions are off. */
-@media not all and (min-width: 1024px) and (orientation: landscape) {
-  .cr-player-open:not([data-full]) { grid-template: 'spoken spoken' auto 'film film' auto 'kind keys' auto / minmax(0, 1fr) auto; }
-  .cr-player-open:not([data-full]) .cr-spoken { display: grid; align-items: end; min-height: 50px; padding: 0 0 8px; font-size: 16px; }
-}
 @media (min-width: 1024px) { .cr-player-open .cr-kind { font-size: 14px; } }
 /* Full screen: the film as large as it fits, row and words keep their places below it. */
 .cr-player-open[data-full] { --film-w: min(100vw, calc((100dvh - 124px - env(safe-area-inset-bottom)) * var(--ar))); position: fixed; inset: 0; z-index: 200; width: 100%; height: 100%; align-content: center; padding-inline: calc((100vw - max(var(--film-w), 320px)) / 2); background: #0a0a0a; color: #fff; }
@@ -74,38 +69,58 @@ body:has([data-creators]) .page-enter, body:has([data-creators]) .page-enter mai
 .cr-player-open[data-full] .cr-spoken { padding-inline: 12px; }
 body:has([data-full]) .cookie-box { display: none; }
 
-/* First screen. Phones: words and both ways in, then the film. Wide: words left, film right. */
-.cr-hero { --film-w: min(calc(100vw - 40px), 420px); padding-top: 72px; background: #f6f3ec; color: #0a0a0a; }
-.cr-hero-film { display: grid; justify-content: center; padding: 0 0 32px; }
-.cr-hero-copy { padding: 12px max(20px, env(safe-area-inset-right)) 16px max(20px, env(safe-area-inset-left)); }
-.cr-hero h1 { font-size: clamp(36px, 11vw, 72px); line-height: 0.98; }
-.cr-hero h1 > span { display: inline; }
-.cr-ways { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.cr-ways > a { flex: 1 1 auto; white-space: nowrap; }
-.cr-hero .cr-tight { min-height: 50px; padding-inline: 12px; font-size: 16px; }
+/* First screen. Phones: the offer, then the film with the choice beside it and its idea below. Wide: offer, film and idea next to each other. */
+.cr-hero { --film-w: min(calc(100vw - 142px), 340px, calc((100svh - 400px) * var(--hero-ar, 0.5625))); padding: 72px 0 40px; background: #f6f3ec; color: #0a0a0a; }
+.cr-hero-copy { container-type: inline-size; padding: 14px 20px 18px; }
+.cr-eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; }
+.cr-hero h1 { margin-top: 6px; font-size: clamp(33px, 9.8vw, 64px); line-height: 1; }
+.cr-lead { margin-top: 10px; max-width: 46ch; font-size: 16px; font-weight: 500; line-height: 1.35; }
+.cr-ways { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 14px; }
+.cr-hero .cr-button { min-height: 50px; padding-inline: 20px; }
+.cr-watch { min-height: 48px; font-size: 17px; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.cr-watch:hover { text-decoration-thickness: 5px; }
+.cr-stand { display: grid; grid-template: 'film picks' auto 'idea idea' auto / var(--film-w) minmax(0, 1fr); gap: 0 14px; padding: 0 20px; scroll-margin-top: 84px; }
+.cr-hero-film { grid-area: film; }
+.cr-picks { grid-area: picks; display: grid; align-content: start; gap: 12px; }
+.cr-picks button { display: grid; align-content: start; gap: 5px; max-width: 120px; text-align: start; font-size: 14px; font-weight: 600; line-height: 1.2; }
+.cr-picks img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; outline: 0 solid #0a0a0a; opacity: 0.72; transition: opacity 0.2s; }
+.cr-picks button:hover img { opacity: 1; }
+.cr-picks button[aria-pressed='true'] img { opacity: 1; outline: 3px solid #0a0a0a; outline-offset: -3px; box-shadow: inset 0 0 0 6px #a2ff00; }
+.cr-picks button[aria-pressed='true'] span { font-weight: 800; text-decoration: underline; text-decoration-color: #a2ff00; text-decoration-thickness: 5px; text-underline-offset: 2px; text-decoration-skip-ink: none; }
+.cr-idea { grid-area: idea; padding-top: 14px; }
+.cr-idea h2 { max-width: 20ch; font-size: 27px; font-weight: 700; line-height: 1.12; letter-spacing: -0.035em; text-wrap: balance; }
+.cr-idea dl { display: grid; gap: 12px; margin-top: 14px; }
+.cr-idea dt { font-size: 14px; font-weight: 700; color: rgba(10, 10, 10, 0.7); }
+.cr-idea dd { font-size: 18px; font-weight: 500; line-height: 1.35; }
+.cr-idea > p { margin-top: 16px; max-width: 52ch; font-size: 14px; line-height: 1.4; color: rgba(10, 10, 10, 0.72); }
+@media (max-width: 639px) {
+  .cr-player-open:not([data-full]) { grid-template: 'film' auto 'spoken' auto 'kind' auto 'keys' auto / minmax(0, 1fr); }
+  .cr-player-open:not([data-full]) .cr-spoken { min-height: 48px; padding: 8px 0 0; font-size: 15px; }
+}
 @media (min-width: 640px) {
-  .cr-hero { --film-w: min(calc(100vw - 64px), 520px); }
-  .cr-hero-copy { padding: 28px 32px 28px; }
-  .cr-hero .cr-tight { min-height: 58px; padding-inline: 24px; font-size: 18px; }
-  .cr-ways > a { flex: none; }
+  .cr-hero { --film-w: min(48vw, 400px); }
+  .cr-hero-copy { padding: 28px 32px; }
+  .cr-stand { grid-template: 'film picks' auto 'film idea' 1fr / var(--film-w) minmax(0, 1fr); gap: 0 32px; padding: 0 32px; }
+  .cr-picks { grid-template-columns: repeat(auto-fill, 104px); gap: 12px; }
+  .cr-idea { padding-top: 32px; }
+  .cr-idea h2 { font-size: 34px; }
 }
 @media (min-width: 1024px) and (orientation: landscape) {
-  .cr-hero { --film-h: max(300px, calc(100svh - 72px - 114px)); --film-w: calc(var(--film-h) * var(--hero-ar, 0.5625)); --left: 54vw; display: flex; min-height: max(560px, 100svh); }
-  .cr-hero-film { flex: none; align-content: start; padding: 0 clamp(40px, 10.5vw, 220px) 0 0; }
-  [dir='rtl'] .cr-hero-film { padding: 0 0 0 clamp(40px, 10.5vw, 220px); }
-  .cr-hero-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; justify-content: center; padding: 32px 32px 32px 40px; }
-  [dir='rtl'] .cr-hero-copy { padding: 32px 40px 32px 32px; }
-  .cr-hero h1 { font-size: clamp(48px, min(calc((var(--left) - 72px) * var(--fit, 0.19)), 27svh), 210px); }
-  .cr-hero h1 > span { display: block; white-space: nowrap; }
-  .cr-ways { gap: 12px; margin-top: 40px; }
-  .cr-hero .cr-tight { min-height: 64px; padding-inline: 28px; font-size: 20px; }
+  .cr-hero { --film-h: max(300px, calc(100svh - 72px - 118px)); --film-w: calc(var(--film-h) * var(--hero-ar, 0.5625)); display: grid; grid-template-columns: minmax(0, 1fr) auto; min-height: max(560px, 100svh); padding-bottom: 0; }
+  .cr-hero-copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 24px 40px 72px; }
+  .cr-hero h1 { margin-top: 16px; font-size: clamp(44px, min(12.6cqw, 13.5svh), 150px); }
+  .cr-lead { margin-top: 26px; font-size: clamp(18px, 1.5vw, 25px); }
+  .cr-ways { gap: 8px 30px; margin-top: 34px; }
+  .cr-hero .cr-button { min-height: 64px; padding-inline: 38px; font-size: 20px; }
+  .cr-watch { font-size: 19px; }
+  .cr-stand { grid-template: 'film idea' 1fr 'film picks' auto / var(--film-w) clamp(210px, 20vw, 360px); gap: 0 clamp(20px, 2vw, 36px); padding: 0; padding-inline-end: 40px; }
+  .cr-idea { align-self: start; padding: 28px 0 20px; }
+  .cr-idea h2 { font-size: clamp(27px, 2.35vw, 44px); }
+  .cr-idea dl { gap: 16px; margin-top: 22px; }
+  .cr-idea dd { font-size: clamp(17px, 1.3vw, 22px); }
+  .cr-picks { grid-template-columns: repeat(auto-fill, clamp(88px, 7.2vw, 116px)); padding-bottom: 118px; }
 }
-@media (min-width: 1024px) and (orientation: landscape) and (max-height: 700px) { .cr-hero { --film-h: max(300px, calc(100svh - 72px - 134px)); } .cr-player-open:not([data-full]) { grid-template: 'film' auto 'kind' auto 'keys' auto 'spoken' auto / minmax(0, 1fr); } .cr-player-open:not([data-full]) .cr-kind { padding-top: 6px; } .cr-player-open:not([data-full]) .cr-keys { padding-top: 6px; } .cr-ways { margin-top: 20px; } .cr-hero .cr-tight { min-height: 54px; font-size: 18px; } }
-
-/* How wide the longer title line is in each language. */
-.cr-hero h1:lang(en) { --fit: 0.24; }
-.cr-hero h1:lang(az) { --fit: 0.152; }
-.cr-hero h1:lang(ar) { --fit: 0.215; }
+@media (min-width: 1024px) and (orientation: landscape) and (max-height: 700px) { .cr-hero { --film-h: max(300px, calc(100svh - 72px - 134px)); } .cr-player-open:not([data-full]) { grid-template: 'film' auto 'kind' auto 'keys' auto 'spoken' auto / minmax(0, 1fr); } .cr-player-open:not([data-full]) .cr-kind { padding-top: 6px; } .cr-player-open:not([data-full]) .cr-keys { padding-top: 6px; } .cr-ways { margin-top: 20px; } .cr-lead { margin-top: 14px; } .cr-hero .cr-button { min-height: 54px; } .cr-idea { padding: 8px 0 12px; } .cr-idea dl { gap: 8px; margin-top: 12px; } .cr-picks img { aspect-ratio: 1; } }
 
 /* Two cameras, one moment. --x --y --s: the phone in the room picture (View.tsx); --p: how far the film has stepped back into it. */
 .cr-stage { --p: 1; position: relative; aspect-ratio: 9 / 10; width: 100%; overflow: hidden; background: #c9dde8; }
@@ -192,7 +207,7 @@ body:has([data-full]) .cookie-box { display: none; }
 .cr-more summary::-webkit-details-marker { display: none; }
 .cr-plus { position: relative; width: 16px; height: 16px; background: linear-gradient(currentColor, currentColor) center / 16px 2.5px no-repeat, linear-gradient(currentColor, currentColor) center / 2.5px 16px no-repeat; transition: background-size 0.25s; }
 .cr-more[open] .cr-plus { background-size: 16px 2.5px, 0 0; }
-.cr-chip span { display: grid; min-height: 48px; place-items: center; border: 1.5px solid rgba(10, 10, 10, 0.4); padding: 0 18px; font-size: 17px; font-weight: 600; cursor: pointer; transition: background-color 0.15s, color 0.15s; }
+.cr-chip span { display: grid; min-height: 48px; place-items: center; border: 1.5px solid rgba(10, 10, 10, 0.4); padding: 8px 18px; line-height: 1.25; font-size: 17px; font-weight: 600; cursor: pointer; transition: background-color 0.15s, color 0.15s; }
 .cr-chip span:hover { border-color: #0a0a0a; }
 .cr-chip input:checked + span { border-color: #0a0a0a; background: #0a0a0a; color: #fff; }
 .cr-chip input:focus-visible + span { outline: 3px solid #a2ff00; box-shadow: 0 0 0 6px #0a0a0a; }

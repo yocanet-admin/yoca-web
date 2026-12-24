@@ -21,13 +21,13 @@ export const BRAND_STATUS = ['new', 'contact', 'proposal', 'won', 'lost'] as con
 
 /** Turkish names for the panel. */
 export const TR = {
-  service: { ugc: 'UGC içerik üretimi', influencer: 'Influencer Marketing' } as Record<string, string>,
+  service: { ugc: 'UGC video üretimi', influencer: 'Influencer Marketing' } as Record<string, string>,
   category: { beauty: 'Güzellik', skincare: 'Cilt bakımı', fashion: 'Moda', fitness: 'Fitness', travel: 'Seyahat', lifestyle: 'Yaşam', food: 'Yemek', technology: 'Teknoloji', gaming: 'Oyun', automotive: 'Otomobil', home: 'Ev', entertainment: 'Eğlence', pets: 'Evcil hayvan' } as Record<string, string>,
   language: { tr: 'Türkçe', en: 'İngilizce', az: 'Azerbaycanca', ar: 'Arapça', de: 'Almanca', ru: 'Rusça', fr: 'Fransızca', es: 'İspanyolca' } as Record<string, string>,
   platform: { instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube', facebook: 'Facebook', other: 'Diğer' } as Record<string, string>,
   usage: { social: 'Markanın sosyal medyası', ads: 'Ücretli reklam', web: 'Web sitesi ve satış sayfaları', store: 'Mağaza ve ekran' } as Record<string, string>,
   budget: { open: 'Henüz belli değil', to1: '1.000 € altı', to3: '1.000–3.000 €', to10: '3.000–10.000 €', over10: '10.000 € üstü' } as Record<string, string>,
-  source: { hero: 'İlk ekran', menu: 'Üst menü', services: 'Hizmetler', academy: 'Akademi', closing: 'Sayfa sonu', footer: 'Alt bilgi', direct: 'Doğrudan' } as Record<string, string>,
+  source: { hero: 'İlk ekran', menu: 'Üst menü', services: 'Hizmetler', academy: 'Akademi', closing: 'Üretici alanı', footer: 'Alt bilgi', direct: 'Doğrudan' } as Record<string, string>,
   creator: { new: 'Yeni', review: 'İnceleniyor', approved: 'Onaylandı', waitlist: 'Beklemede', rejected: 'Uygun değil' } as Record<string, string>,
   brand: { new: 'Yeni', contact: 'Görüşülüyor', proposal: 'Teklif verildi', won: 'Kazanıldı', lost: 'Kapandı' } as Record<string, string>,
 };

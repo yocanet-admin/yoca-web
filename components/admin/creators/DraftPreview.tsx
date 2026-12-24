@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Hero from '@/components/creators/Hero';
-import { Closing, How, Selected } from '@/components/creators/Sections';
+import { CreatorCall, How, Services } from '@/components/creators/Sections';
 import View from '@/components/creators/View';
 import { adminApi } from '@/lib/cockpit/client';
 import { CREATORS_COPY } from '@/lib/creators/copy';
@@ -34,11 +34,11 @@ export default function DraftPreview() {
   return (
     <div className="cr" data-creators="" lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'} onClickCapture={(event) => (event.target as Element).closest('a') && event.preventDefault()}>
       <p className="fixed inset-x-0 top-0 z-[100] flex h-[72px] items-center bg-[#F6F3EC] px-5 text-[16px] font-bold text-black">Taslak önizlemesi</p>
-      <Hero t={t.hero} film={site.opening} words={t.film} concept={t.concept} base="" locale={locale} />
-      {site.pair && <View t={t.view} film={t.film} concept={t.concept} locale={locale} pair={site.pair} />}
-      <Selected t={t.selected} film={t.film} concept={t.concept} locale={locale} examples={site.examples} />
+      <Hero t={t.hero} films={site.films} words={t.film} concept={t.concept} base="" locale={locale} />
+      <Services t={t.services} base="" />
       <How t={t.how} film={t.film} concept={t.concept} />
-      <Closing t={t.closing} hero={t.hero} back={t.nav.back} base="" site={site} />
+      {site.pair && <View t={t.view} film={t.film} concept={t.concept} locale={locale} pair={site.pair} />}
+      <CreatorCall t={t.creator} apply={t.nav.join} base="" guides />
     </div>
   );
 }

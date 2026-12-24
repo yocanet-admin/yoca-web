@@ -7,7 +7,7 @@ import { closedFor, LIVE_PROJECT, mayNotify, TEST_PROJECT } from '../lib/creator
 import { sniff } from '../lib/creators/files';
 import { BUDGETS, CATEGORIES, fingerprint, missing, PLATFORMS, readSubmission, SERVICES, TR, USAGE } from '../lib/creators/request';
 import { campaignOf, formName } from '../lib/creators/measure';
-import { BUILT_IN, linesToText, onlyBuiltIn, problems, publicSite, readDoc, replaceVideo, sameMoment, setSlot, showsFile, textToLines } from '../lib/creators/site';
+import { BUILT_IN, linesToText, problems, publicSite, readDoc, replaceVideo, sameMoment, setSlot, showsFile, textToLines } from '../lib/creators/site';
 import { canOpen, creatorsHome } from '../lib/admin/roles';
 
 const id = '11111111-2222-3333-4444-555555555555';
@@ -23,7 +23,7 @@ test('the built-in document survives reading and can be published', () => {
 
 test('unknown fields and foreign addresses do not get through; an unmarked film counts as real', () => {
   const raw = JSON.parse(JSON.stringify(BUILT_IN));
-  raw.secret = 'x'; raw.films.opening.phone = '+90'; delete raw.films.opening.kind; raw.films.phone = { ...raw.films.opening, src: 'https://example.com/a.mp4' }; raw.product = 'javascript:alert(1)';
+  raw.secret = 'x'; raw.films.opening = structuredClone(raw.examples[0]); raw.films.opening.phone = '+90'; delete raw.films.opening.kind; raw.films.phone = { ...raw.films.opening, src: 'https://example.com/a.mp4' }; raw.product = 'javascript:alert(1)';
   const doc = readDoc(raw)!;
   assert.equal(JSON.stringify(doc).includes('+90') || 'secret' in doc, false);
   assert.equal(doc.films.opening?.kind, 'real');
@@ -41,13 +41,14 @@ test('a new video is real, hidden and unpaired, so the old room is never shown w
   assert.equal(replaceVideo(BUILT_IN.films.opening, clip).visible, false);
 });
 
-test('blocked and hidden films are left out; the opening falls back to the concept film', () => {
+test('blocked and hidden films are left out; the examples stay; a featured film goes first; with nothing left the built-in films are back', () => {
   const doc = setSlot(BUILT_IN, 'opening', { ...replaceVideo(BUILT_IN.films.opening, clip), visible: true });
   assert.equal(showsFile(publicSite(doc), `${id}.mp4`), true);
+  assert.deepEqual(publicSite(doc).films.map((f) => f.id), ['film-new', 'concept-bag', 'concept-coffee']);
   const site = publicSite(doc, ['film-new', 'concept-bag']);
-  assert.equal(site.opening.id, 'concept-story');
   assert.equal(showsFile(site, `${id}.mp4`), false);
-  assert.deepEqual(site.examples.map((f) => f.id), ['concept-coffee']);
+  assert.deepEqual(site.films.map((f) => f.id), ['concept-coffee']);
+  assert.equal(publicSite(doc, ['film-new', 'concept-bag', 'concept-coffee']).films.length, 2);
 });
 
 test('the same moment in both angles, with marks and with a plain offset', () => {
@@ -145,11 +146,12 @@ test('outside production a message goes to a capture address or nowhere', () => 
 test('Turkish Creators texts: one voice per form, agreed names, honest reading times', () => {
   const t = CREATORS_COPY.tr;
   const site = JSON.stringify([t, TR, BUILT_IN, BUILT_IN_ARTICLES.map((one) => one.text.tr)]);
-  for (const old of ['iş birli', 'işbirli', 'Üretimler', 'Çekmeden önce oku', 'marka işi', 'Ürün demosu', 'Kuşluk', 'sıra sende']) assert.equal(site.toLocaleLowerCase('tr').includes(old.toLocaleLowerCase('tr')), false, old);
+  for (const old of ['iş birli', 'işbirli', 'Üretimler', 'Çekmeden önce oku', 'marka işi', 'Kuşluk', 'sıra sende']) assert.equal(site.toLocaleLowerCase('tr').includes(old.toLocaleLowerCase('tr')), false, old);
   const w = { ...t.form, ...t.form.brand };
   for (const key of ['briefTitle', 'briefText', 'need', 'needHint', 'summary', 'usage', 'many', 'send', 'doneText', 'errName', 'errEmail', 'errCompany', 'errSummary', 'errChoice', 'errSend', 'errMany', 'errSpam', 'errPreview'] as const) assert.doesNotMatch(w[key], /(?:sin|sın|sün|sun|rın|rin| yaz| dene| işaretle| ekle)[.?]/, key);
   assert.equal(new Set(BUILT_IN_ARTICLES.map((one) => readingTime(one.text.tr.body, t.academy.reading))).size, BUILT_IN_ARTICLES.length);
   assert.equal(readingTime('söz '.repeat(420), t.academy.reading), '2 dk okuma');
-  assert.equal(onlyBuiltIn(publicSite(BUILT_IN).examples), true);
-  assert.equal(onlyBuiltIn(publicSite(BUILT_IN).examples.slice(1)), false);
+  // No promise of results, price or unlimited changes in what a brand reads before the form.
+  assert.doesNotMatch(JSON.stringify([t.hero, t.services, t.how]).toLocaleLowerCase('tr'), /garanti|sınırsız|ücretsiz/);
+  for (const one of BUILT_IN.examples) for (const l of Object.keys(CREATORS_COPY)) assert.ok(one.name[l as 'tr'] && one.idea[l as 'tr'] && one.use[l as 'tr'] && one.format[l as 'tr'], one.id + l);
 });

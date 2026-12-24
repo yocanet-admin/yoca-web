@@ -9,37 +9,16 @@ import type { Locale } from '@/types';
 import { LOCALES, localizePath } from '@/lib/domains';
 import { chooseLocale } from '@/lib/localeChoice';
 
-const LIME = 'flex min-h-12 items-center bg-[#A2FF00] px-3.5 text-[16px] font-bold transition-colors hover:bg-black hover:text-white sm:px-5';
-
-/** Logo, the two ways in (creator, brand) and one menu. Narrow screens open both ways from one button; on a form only the other way is offered. */
-export default function CreatorsHeader({ t, base, locale, links }: { t: CreatorsCopy['nav']; base: string; locale: Locale; /** Only sections that are on the page right now. */ links: Array<[string, string]> }) {
+/** Logo, sections, the way in for creators and one menu. Brands find their button on the first screen; on the creator form the brand form is offered instead. */
+export default function CreatorsHeader({ t, base, locale, links, main }: { t: CreatorsCopy['nav']; base: string; locale: Locale; /** Only sections that are on the page right now. */ links: Array<[string, string]>; /** The ones that stand in the bar on wide screens. */ main: Array<[string, string]> }) {
   const [open, setOpen] = useState(false);
-  const [ways, setWays] = useState(false);
-  const starter = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const path = (usePathname() ?? '').replace(/^\/(en|tr|az|ar)(?=\/|$)/, '') || '/creators';
   const home = `${base}/creators`;
-  const apply = { name: t.apply, href: `${home}/apply?from=menu` };
+  const apply = { name: t.join, short: t.apply, href: `${home}/apply?from=menu` };
   const brand = { name: t.brand, href: `${home}/request-proposal?from=menu` };
-  const other = path.endsWith('/creators/apply') ? brand : path.endsWith('/creators/request-proposal') ? apply : null;
-  useEffect(() => {
-    if (!ways) return undefined;
-    const key = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      setWays(false);
-      starter.current?.querySelector('button')?.focus();
-    };
-    const away = (event: Event) => !starter.current?.contains(event.target as Node) && setWays(false);
-    window.addEventListener('keydown', key);
-    document.addEventListener('pointerdown', away);
-    document.addEventListener('focusin', away);
-    return () => {
-      window.removeEventListener('keydown', key);
-      document.removeEventListener('pointerdown', away);
-      document.removeEventListener('focusin', away);
-    };
-  }, [ways]);
+  const way = path.endsWith('/creators/apply') ? { ...brand, short: t.brand } : apply;
 
   useEffect(() => {
     if (!open) return undefined;
@@ -69,27 +48,17 @@ export default function CreatorsHeader({ t, base, locale, links }: { t: Creators
   return (
     <header className="fixed inset-x-0 top-0 z-[100] bg-[#F6F3EC] text-black">
       <div className="relative z-10 flex h-[72px] items-center justify-between gap-3 px-5 sm:px-8 lg:px-10">
-        <Link href={home} aria-label="Yoca Creators" onClick={() => setOpen(false)} className="flex-none">
+        <Link href={home} aria-label="Yoca Creators" onClick={() => setOpen(false)} className="flex min-h-12 flex-none items-center">
           <img src="/creators/brand/creators-horizontal-light-ground.svg" alt="Yoca Creators" width={650} height={69} className="hidden h-[26px] w-auto sm:block" />
           <img src="/creators/brand/creators-compact-light-ground.svg" alt="" width={462} height={69} className="h-[22px] w-auto sm:hidden" />
         </Link>
+        <nav aria-label="Yoca Creators" className="me-auto hidden ps-8 lg:block xl:ps-14">
+          <ul className="flex gap-1">{main.map(([name, href]) => <li key={href}><Link href={href} onClick={() => setOpen(false)} className="block px-3 py-3 text-[17px] font-semibold underline-offset-4 hover:underline">{name}</Link></li>)}</ul>
+        </nav>
         <div className="flex items-center gap-1 sm:gap-3">
-          <Link href={base} className="hidden px-3 py-3 text-[16px] font-semibold underline-offset-4 hover:underline lg:block">{t.back}</Link>
-          {other ? <Link href={other.href} onClick={() => setOpen(false)} className={`${LIME} whitespace-nowrap max-sm:px-2.5 max-sm:text-[15px] max-[389px]:whitespace-normal max-[389px]:text-center max-[389px]:text-[14px] max-[389px]:leading-[1.15]`}>{other.name}</Link> : (
-            <>
-              <Link href={apply.href} onClick={() => setOpen(false)} className="hidden min-h-12 items-center border-2 border-black px-4 text-[16px] font-bold transition-colors hover:bg-black hover:text-white md:flex">{apply.name}</Link>
-              <Link href={brand.href} onClick={() => setOpen(false)} className={`${LIME} max-md:hidden`}>{brand.name}</Link>
-              <div ref={starter} className="relative md:hidden">
-                <button type="button" aria-expanded={ways} aria-controls="creators-ways" onClick={() => { setWays(!ways); setOpen(false); }} className={LIME}>{t.start}</button>
-                {ways && (
-                  <ul id="creators-ways" className="absolute end-0 top-[calc(100%+8px)] w-max min-w-[230px] border-2 border-black bg-[#F6F3EC]">
-                    {[apply, brand].map((way) => <li key={way.href} className="border-b border-black/25 last:border-0"><Link href={way.href} onClick={() => setWays(false)} className="flex min-h-14 items-center px-4 text-[18px] font-bold hover:bg-[#A2FF00]">{way.name}</Link></li>)}
-                  </ul>
-                )}
-              </div>
-            </>
-          )}
-          <button ref={button} type="button" onClick={() => { setOpen(!open); setWays(false); }} aria-expanded={open} aria-controls="creators-index" aria-label={open ? t.close : t.menu} className="-me-3 grid h-12 w-12 place-items-center hover:bg-[#A2FF00]">
+          <Link href={base} className="hidden px-3 py-3 text-[16px] font-semibold underline-offset-4 hover:underline xl:block">{t.back}</Link>
+          <Link href={way.href} onClick={() => setOpen(false)} className="flex min-h-12 items-center border-2 border-black px-2.5 text-[15px] font-bold leading-[1.15] transition-colors hover:bg-black hover:text-white max-[389px]:text-center max-[389px]:text-[14px] min-[390px]:whitespace-nowrap sm:px-4 sm:text-[16px]"><span className="sm:hidden">{way.short}</span><span className="hidden sm:inline">{way.name}</span></Link>
+          <button ref={button} type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="creators-index" aria-label={open ? t.close : t.menu} className="-me-3 grid h-12 w-12 place-items-center hover:bg-[#A2FF00]">
             <svg viewBox="0 0 26 26" className="h-7 w-7" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d={open ? 'M4 4l18 18M22 4L4 22' : 'M1 8.5h24M1 17.5h24'} /></svg>
           </button>
         </div>

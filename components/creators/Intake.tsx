@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import Honeypot from '@/components/ui/Honeypot';
 import type { CreatorsCopy } from '@/lib/creators/copy';
-import { BUDGETS, CATEGORIES, LANGUAGE_NAMES, LANGUAGES, missing, PLATFORMS, SERVICES, USAGE, type FieldKey, type Service } from '@/lib/creators/request';
+import { ACCOUNTS, BUDGETS, CATEGORIES, LANGUAGE_NAMES, LANGUAGES, missing, PLATFORMS, SERVICES, USAGE, type FieldKey, type Service } from '@/lib/creators/request';
 import { submitted } from '@/lib/creators/measure';
 import type { Locale } from '@/types';
 
@@ -17,7 +17,9 @@ import type { Locale } from '@/types';
 interface Props { kind: 'creator' | 'brand'; t: CreatorsCopy['form']; locale: Locale; base: string; services: Service[]; source: string; legal: { before: string; link: string; after: string } }
 type Values = Record<string, string>;
 type Lists = Record<string, string[]>;
-const SOCIAL = [['instagram', 'Instagram'], ['tiktok', 'TikTok'], ['youtube', 'YouTube']] as const;
+const LINKS = ['instagram', 'tiktok', 'youtube', 'portfolio'] as const;
+type Way = (typeof LINKS)[number];
+const BRANDS: Record<string, string> = { instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube' };
 const ORDER: FieldKey[] = ['services', 'company', 'name', 'email', 'instagram', 'categories', 'languages', 'bio', 'summary', 'adult'];
 
 export default function Intake({ kind, t: all, locale, base, services, source, legal }: Props) {
@@ -25,6 +27,7 @@ export default function Intake({ kind, t: all, locale, base, services, source, l
   const t = creator ? all : { ...all, ...all.brand };
   const [v, setV] = useState<Values>({});
   const [lists, setLists] = useState<Lists>({ services });
+  const [main, setMain] = useState<Way>('instagram');
   const [adult, setAdult] = useState(false);
   const [honeypot, setHoneypot] = useState('');
   const [wrong, setWrong] = useState<FieldKey[]>([]);
@@ -95,7 +98,12 @@ export default function Intake({ kind, t: all, locale, base, services, source, l
   const input = 'w-full border-0 border-b-2 border-black/35 bg-transparent px-0 py-2.5 text-[19px] font-medium text-black placeholder:text-[16px] placeholder:text-black/60 focus:border-black focus:outline-none aria-[invalid=true]:border-[#C22A00]';
   const note = (one: string) => bad(one) && <p id={`in-${one}-error`} className="mt-2 text-[16px] font-bold text-[#A82400]">{text[one as FieldKey]}</p>;
   const aria = (one: string) => ({ 'aria-invalid': bad(one) || undefined, 'aria-describedby': bad(one) ? `in-${one}-error` : undefined });
-  const change = (one: string) => (event: { target: { value: string } }) => setV((all) => ({ ...all, [one]: event.target.value }));
+  /** Answered: its complaint goes away at once. Any link answers the question about links. */
+  const heal = (one: string) => setWrong((all) => all.filter((field) => field !== ((ACCOUNTS as readonly string[]).includes(one) ? 'instagram' : one)));
+  const change = (one: string) => (event: { target: { value: string } }) => {
+    setV((all) => ({ ...all, [one]: event.target.value }));
+    if (event.target.value.trim()) heal(one);
+  };
   const free = <span className="font-normal text-black/65"> ({t.optional})</span>;
   const field = (one: string, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}, optional = false) => (
     <div>
@@ -120,13 +128,20 @@ export default function Intake({ kind, t: all, locale, base, services, source, l
         {codes.map((code, i) => {
           const on = lists[one]?.includes(code) ?? false;
           return (
-            <label key={code} className="cr-chip"><input id={i ? undefined : `in-${one}`} type="checkbox" value={code} checked={on} onChange={() => setLists((all) => ({ ...all, [one]: on ? all[one].filter((c) => c !== code) : [...(all[one] ?? []), code] }))} className="sr-only" /><span>{names[i]}</span></label>
+            <label key={code} className="cr-chip"><input id={i ? undefined : `in-${one}`} type="checkbox" value={code} checked={on} onChange={() => { setLists((all) => ({ ...all, [one]: on ? all[one].filter((c) => c !== code) : [...(all[one] ?? []), code] })); heal(one); }} className="sr-only" /><span>{names[i]}</span></label>
           );
         })}
       </div>
       {note(one)}
     </fieldset>
   );
+  const linkName = (one: string) => BRANDS[one] ?? (one === 'portfolio' ? t.work : t.other);
+  const linkProps = (one: string): React.InputHTMLAttributes<HTMLInputElement> => (one === 'portfolio' ? { placeholder: t.portfolioHint, inputMode: 'url', autoCapitalize: 'none', spellCheck: false } : { placeholder: one === 'other' ? undefined : '@', autoCapitalize: 'none', spellCheck: false, dir: 'ltr' });
+  /** What was typed moves with the choice, unless that place already has an answer. */
+  const lead = (next: Way) => {
+    setV((all) => (all[next] ? all : { ...all, [next]: all[main] ?? '', [main]: '' }));
+    setMain(next);
+  };
   const phone = field('phone', t.phone, { type: 'tel', autoComplete: 'tel', dir: 'ltr' }, true);
 
   return (
@@ -140,22 +155,34 @@ export default function Intake({ kind, t: all, locale, base, services, source, l
       </div>
       {creator ? (
         <>
+          {/* One link is enough for the server too (lib/creators/request.ts), so one field stands here and the rest opens on request. */}
           <fieldset>
             <legend className="text-[17px] font-bold">{t.social}</legend>
             <p className="mt-1 text-[16px] text-black/70">{t.socialHint}</p>
-            <div className="mt-5 grid gap-7 sm:grid-cols-2">
-              {SOCIAL.map(([one, label]) => <div key={one}>{field(one, label, { placeholder: '@', autoCapitalize: 'none', spellCheck: false, dir: 'ltr' })}</div>)}
-              {field('other', t.other, { autoCapitalize: 'none', spellCheck: false, dir: 'ltr' }, true)}
+            <div className="mt-3 flex flex-wrap gap-2">
+              {LINKS.map((one) => <label key={one} className="cr-chip"><input type="radio" name="main-link" value={one} checked={main === one} onChange={() => lead(one)} className="sr-only" /><span>{linkName(one)}</span></label>)}
             </div>
+            <input id="in-instagram" value={v[main] ?? ''} maxLength={300} aria-label={linkName(main)} {...aria('instagram')} onChange={change(main)} {...linkProps(main)} className={`${input} mt-3`} />
+            {note('instagram')}
+            <details className="cr-more mt-3">
+              <summary className="inline-flex min-h-12 cursor-pointer items-center gap-3 text-[17px] font-bold underline-offset-4 hover:underline">{t.moreLinks}{free}<span aria-hidden="true" className="cr-plus" /></summary>
+              <div className="grid gap-7 pb-2 pt-3 sm:grid-cols-2">
+                {[...LINKS, 'other' as const].filter((one) => one !== main).map((one) => (
+                  <div key={one}>
+                    <label htmlFor={`more-${one}`} className="text-[17px] font-bold">{linkName(one)}</label>
+                    <input id={`more-${one}`} value={v[one] ?? ''} maxLength={300} onChange={change(one)} {...linkProps(one)} className={input} />
+                  </div>
+                ))}
+              </div>
+            </details>
           </fieldset>
-          {field('portfolio', t.portfolio, { placeholder: t.portfolioHint, inputMode: 'url', autoCapitalize: 'none' }, true)}
           {chips('categories', t.fields, CATEGORIES, t.categories)}
           {chips('languages', t.languages, LANGUAGES, LANGUAGES.map((code) => LANGUAGE_NAMES[code]))}
           {area('bio', t.bio, t.bioHint)}
           <div className="grid gap-8 sm:grid-cols-2">{field('city', t.city, { autoComplete: 'address-level2' }, true)}{phone}</div>
           <div>
             <label className="flex min-h-12 cursor-pointer items-center gap-4 text-[18px] font-semibold">
-              <input id="in-adult" type="checkbox" checked={adult} {...aria('adult')} onChange={(event) => setAdult(event.target.checked)} className="h-6 w-6 flex-none accent-black" />
+              <input id="in-adult" type="checkbox" checked={adult} {...aria('adult')} onChange={(event) => { setAdult(event.target.checked); heal('adult'); }} className="h-6 w-6 flex-none accent-black" />
               {t.adult}
             </label>
             {note('adult')}

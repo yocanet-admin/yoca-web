@@ -17,22 +17,36 @@ interface Props {
   priority?: boolean;
   sizes: string;
   className?: string;
+  /** Grows by one each time the page asks for the film from its start. */
+  play?: number;
 }
 
 /** One film: the whole picture in its own proportions, nothing on top of it. */
-export default function Film({ film, t, concept, locale, layout, priority, sizes, className = '' }: Props) {
+export default function Film({ film, t, concept, locale, layout, priority, sizes, className = '', play = 0 }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
   const [captions, setCaptions] = useState(true);
   const [shown, setShown] = useState(false);
   const [broken, setBroken] = useState(false);
-  const { load, running, toggle, refused, pass } = useRun(box, 0.4, broken);
+  const { load, running, toggle, go, refused, pass } = useRun(box, 0.4, broken);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (running && load) void start(video.current, refused);
     else video.current?.pause();
-  }, [running, load, refused, attempt]);
+  }, [running, load, refused, attempt, film.id]);
+  // Another film in the same player: its own first frame, the visitor's sound and captions stay.
+  const [now, setNow] = useState(film.id);
+  if (now !== film.id) {
+    setNow(film.id);
+    setShown(false);
+    setBroken(false);
+  }
+  useEffect(() => {
+    if (!play) return;
+    if (video.current) video.current.currentTime = 0;
+    go();
+  }, [play, go]);
   // Full screen: the player itself grows over the page, so film, captions and keys stay the
   // same ones. The browser's own full screen is added where it exists (not on iPhones).
   const shell = useRef<HTMLDivElement>(null);
@@ -85,8 +99,8 @@ export default function Film({ film, t, concept, locale, layout, priority, sizes
       <div ref={player} className={`cr-player cr-player-${layout}`} style={{ '--ar': film.width / film.height } as React.CSSProperties} data-running={running || undefined} data-full={full || undefined} role={full ? 'dialog' : undefined} aria-modal={full || undefined} aria-label={full ? say(film.name, locale) || concept : undefined}>
         <div ref={box} className="cr-film">
           <div role="img" aria-label={say(film.alt, locale)} className="absolute inset-0">
-            <Picture film={film} words={say(film.alt, locale)} priority={priority} sizes={sizes} video={!broken && (
-              <video key={attempt} ref={video} src={load ? film.src : undefined} muted={muted || !running} playsInline preload="auto" tabIndex={-1} aria-hidden="true" onError={() => load && setBroken(true)} onPlaying={() => setShown(true)} onEnded={() => { if (video.current && !pass()) { video.current.currentTime = 0; void start(video.current, refused); } }} className={shown ? '' : 'opacity-0'} />
+            <Picture key={film.id} film={film} words={say(film.alt, locale)} priority={priority} sizes={sizes} video={!broken && (
+              <video key={`${film.id}${attempt}`} ref={video} src={load ? film.src : undefined} muted={muted || !running} playsInline preload="auto" tabIndex={-1} aria-hidden="true" onError={() => load && setBroken(true)} onPlaying={() => setShown(true)} onEnded={() => { if (video.current && !pass()) { video.current.currentTime = 0; void start(video.current, refused); } }} className={shown ? '' : 'opacity-0'} />
             )} />
           </div>
           {/* A touch on the picture does the same as the key below; the key is the one for keyboards and screen readers. */}

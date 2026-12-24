@@ -1,10 +1,10 @@
-# Yoca Creators — durum (V4.2)
+# Yoca Creators — durum (V5)
 
 Dal: `feature/yoca-creators-v4` (önceki: `-v3`, `-v2`, `feature/yoca-creators`). Canlı siteye, canlı veritabanına ve alan adlarına dokunulmadı.
 
 | Bölüm | Durum |
 |---|---|
-| İlk ekran, yeni açılış filmi, oynatıcı, örnekler | Tamam |
+| İlk ekran: teklif, tek film, fikir, örnek seçimi | Tamam |
 | Aynı an, iki bakış | Hazır, gizli: eşleşen gerçek çekim bekliyor |
 | Ölçüm: `creators_submit` (kaydedilen form başına bir kez) ve UTM | Tamam, önizleme veritabanı bağlanınca uçtan uca denenecek |
 | Hizmetler, Akademi (üç rehber, dört dil) | Tamam |
@@ -33,7 +33,9 @@ Sonra v26–v33 yalnız test projesinde sırayla çalıştırılır.
 
 `lib/creators/measure.ts`: form yalnız sunucu kaydı doğruladığında, form başına bir kez `creators_submit { form, campaign }` gönderir. `campaign`, geliş adresindeki `utm_source/utm_medium/utm_campaign`. Ad, telefon, e-posta ve serbest metin gönderilmez. Kampanya bilgisi bellekte durur, oturum boyunca saklanması ve Google Analytics'e gitmesi isteğe bağlı çerez iznine bağlıdır. Reklam pikseli yok.
 
-Reklam adresi örneği: `/tr/creators?utm_source=meta&utm_medium=paid&utm_campaign=creators-ocak`
+Üç giriş: genel marka `/tr/creators`, doğrudan teklif `/tr/creators/request-proposal`, üretici `/tr/creators/apply`. Üretici ve marka kayıtları `form` değeriyle ayrılır (`creator`, `brand-…`). Korumalı önizleme adresi reklam hedefi olamaz.
+
+Reklam adresi örneği: `/tr/creators/apply?utm_source=meta&utm_medium=paid&utm_campaign=creators-ocak`
 
 ## Yayına giderken sıra
 

@@ -24,7 +24,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 export default async function Page(props: Props) {
   const { ctx, list, article } = await find(props);
   if (!article) notFound();
-  const { academy, hero } = CREATORS_COPY[ctx.locale];
+  const { academy, nav } = CREATORS_COPY[ctx.locale];
   const others = list.filter((one) => one.slug !== article.slug);
   return (
     <div className="bg-[#F6F3EC] text-black">
@@ -33,7 +33,7 @@ export default async function Page(props: Props) {
         <div className="border-t-2 border-black pt-6">
           <h2 className="text-[26px] font-bold tracking-[-0.03em]">{academy.apply}</h2>
           <p className="mt-2 text-[18px]">{academy.applyText}</p>
-          <Link href={`${ctx.base}/creators/apply?from=academy`} className="cr-button mt-6 bg-[#A2FF00] hover:bg-black hover:text-white">{hero.creator}</Link>
+          <Link href={`${ctx.base}/creators/apply?from=academy`} className="cr-button mt-6 bg-[#A2FF00] hover:bg-black hover:text-white">{nav.join}</Link>
         </div>
         {others.length > 0 && (
           <ul className="border-t-2 border-black">

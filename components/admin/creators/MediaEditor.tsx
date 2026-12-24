@@ -11,7 +11,7 @@ import { allFilms, BUILT_IN, MAX_EXAMPLES, problems, readDoc, samePair, setSlot,
 interface Version { id: number; status: 'draft' | 'published' | 'archived'; doc: unknown; note: string; created_by: string; updated_at: string; published_by: string | null; published_at: string | null }
 type Reply = { ok: boolean; error?: string; code?: string; updated_at?: string };
 const SLOT_TEXT: Record<Slot, [string, string]> = {
-  opening: ['Açılış filmi', 'İlk ekranda oynar. Dikey, 9:16.'],
+  opening: ['Öne çıkan film (isteğe bağlı)', 'İlk ekranda örneklerden önce gelir. İlk gerçek çekiminizi buraya koyun. Dikey, 9:16.'],
   phone: ['Yayına hazır (telefonun kaydı)', '“Aynı an, iki bakış” bölümünün dikey videosu.'],
   room: ['Kamera arkası', 'Aynı çekimin yatay görüntüsü, 16:9. Yoksa boş bırakın: bölüm ve menü bağlantısı kendiliğinden gizlenir.'],
 };
@@ -151,13 +151,13 @@ export default function MediaEditor() {
       )}
 
       <section className="grid gap-3">
-        <h2 className="text-[19px] font-bold">Açılış ve kamera arkası</h2>
-        {(['opening', 'phone', 'room'] as Slot[]).map((slot) => <FilmCard key={slot} title={SLOT_TEXT[slot][0]} hint={SLOT_TEXT[slot][1]} film={doc.films[slot]} consent={consents[doc.films[slot]?.id ?? '']} onConsent={consent} readOnly={readOnly} pairable={slot !== 'opening'} onChange={(film) => setDoc((now) => now && setSlot(now, slot, film))} onRemove={slot === 'opening' ? undefined : () => setDoc((now) => now && setSlot(now, slot, null))} />)}
+        <h2 className="text-[19px] font-bold">Öne çıkan film ve kamera arkası</h2>
+        {(['opening', 'phone', 'room'] as Slot[]).map((slot) => <FilmCard key={slot} title={SLOT_TEXT[slot][0]} hint={SLOT_TEXT[slot][1]} film={doc.films[slot]} consent={consents[doc.films[slot]?.id ?? '']} onConsent={consent} readOnly={readOnly} example={slot === 'opening'} pairable={slot !== 'opening'} onChange={(film) => setDoc((now) => now && setSlot(now, slot, film))} onRemove={() => setDoc((now) => now && setSlot(now, slot, null))} />)}
         <PairCard doc={doc} paired={paired} onChange={setDoc} />
       </section>
 
       <section className="grid gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-[19px] font-bold">Örnekler</h2><p className="text-[14px] text-subtle">Sitede bu sırayla görünür.</p></div>
+        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-[19px] font-bold">Örnekler</h2><p className="text-[14px] text-subtle">İlk ekranda bu sırayla seçilir; ilki açılışta oynar.</p></div>
         {doc.examples.map((film, at) => (
           <FilmCard key={film.id} title={film.name.tr || `Örnek ${at + 1}`} hint="Dikey, 9:16." film={film} consent={consents[film.id]} onConsent={consent} readOnly={readOnly} example onChange={(next) => example(at, next)} onRemove={() => example(at, null)} up={at > 0 ? () => move(at, -1) : undefined} down={at < doc.examples.length - 1 ? () => move(at, 1) : undefined} />
         ))}

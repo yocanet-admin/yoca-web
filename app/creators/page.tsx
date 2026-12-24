@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Hero from '@/components/creators/Hero';
-import { Academy, Closing, How, Selected, Services } from '@/components/creators/Sections';
+import { CreatorCall, How, Services } from '@/components/creators/Sections';
 import View from '@/components/creators/View';
+import { listed } from '@/lib/creators/academy';
 import { CREATORS_COPY } from '@/lib/creators/copy';
 import { getArticles, getSite } from '@/lib/creators/server';
 import { buildMetadata, getRequestContext } from '@/lib/seo';
@@ -18,13 +19,11 @@ export default async function CreatorsPage() {
   const t = CREATORS_COPY[locale];
   return (
     <>
-      <Hero t={t.hero} film={site.opening} words={t.film} concept={t.concept} base={base} locale={locale} />
-      {site.pair && <View t={t.view} film={t.film} concept={t.concept} locale={locale} pair={site.pair} />}
-      <Selected t={t.selected} film={t.film} concept={t.concept} locale={locale} examples={site.examples} />
-      <How t={t.how} film={t.film} concept={t.concept} />
+      <Hero t={t.hero} films={site.films} words={t.film} concept={t.concept} base={base} locale={locale} />
       <Services t={t.services} base={base} />
-      <Academy t={t.academy} base={base} articles={articles} locale={locale} />
-      <Closing t={t.closing} hero={t.hero} back={t.nav.back} base={base} site={site} />
+      <How t={t.how} film={t.film} concept={t.concept} />
+      {site.pair && <View t={t.view} film={t.film} concept={t.concept} locale={locale} pair={site.pair} />}
+      <CreatorCall t={t.creator} apply={t.nav.join} base={base} guides={listed(articles, locale).length > 0} />
     </>
   );
 }

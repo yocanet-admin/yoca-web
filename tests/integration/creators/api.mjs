@@ -74,7 +74,7 @@ assert.equal((await call('/api/admin/creators/check', editor, { file: video.name
 
 const { BUILT_IN } = await import('../../../lib/creators/site.ts');
 const next = structuredClone(BUILT_IN);
-Object.assign(next.films.opening, { id: `film-${randomUUID()}`, kind: 'real', src: `/media/creators/${video.name}`, poster: `/media/creators/${poster.name}`, small: '' });
+next.films.opening = Object.assign(structuredClone(next.examples[0]), { id: `film-${randomUUID()}`, kind: 'real', src: `/media/creators/${video.name}`, poster: `/media/creators/${poster.name}`, small: '' });
 next.films.room = null;
 let s = await call('/api/admin/creators/site', editor, { action: 'save', doc: next }); assert.equal(s.status, 200, JSON.stringify(s.body));
 assert.equal((await fetch(`${APP}/media/creators/${video.name}`, { redirect: 'manual' })).status, 404); assert.ok(!(await page()).includes(video.name)); ok('a draft changes nothing on the site and its files are closed');
@@ -86,12 +86,12 @@ p = await call('/api/admin/creators/site', editor, { action: 'publish', expected
 let html = await page(); assert.ok(html.includes(video.name)); assert.ok(!html.includes('id="cekim"') && !html.includes('#cekim')); assert.ok(!html.includes('Gizli Kişi')); ok('published: new film is on the site, no comparison, no link to it, no name from the permission');
 let m = await fetch(`${APP}/media/creators/${video.name}`, { redirect: 'manual' }); assert.equal(m.status, 302); m = await fetch(m.headers.get('location'), { headers: { Range: 'bytes=0-99' } }); assert.equal(m.status, 206); ok('its file is served in parts');
 await call('/api/admin/creators/site', editor, { action: 'consent', film: next.films.opening.id, status: 'withdrawn', holder: 'Gizli Kişi' }); await wait(300);
-html = await page(); assert.ok(!html.includes(video.name) && html.includes('/creators/film/story')); assert.equal((await fetch(`${APP}/media/creators/${video.name}`, { redirect: 'manual' })).status, 404); ok('permission withdrawn: the film leaves the site at once, the concept film is back');
+html = await page(); assert.ok(!html.includes(video.name) && html.includes('/creators/film/bag')); assert.equal((await fetch(`${APP}/media/creators/${video.name}`, { redirect: 'manual' })).status, 404); ok('permission withdrawn: the film leaves the site at once, the concept film is back');
 const two = structuredClone(BUILT_IN); ['phone', 'room'].forEach((slot, i) => { two.films[slot] = { ...two.examples[i], id: `two-${slot}`, shoot: 'test' }; });
 s = await call('/api/admin/creators/site', editor, { action: 'save', doc: two }); await call('/api/admin/creators/site', editor, { action: 'publish', expected: s.body.updated_at });
 html = await page(); assert.ok(html.includes('id="cekim"') && html.includes('#cekim')); ok('two angles of one shoot: the comparison and its link are on the site');
 s = await call('/api/admin/creators/site', editor, { action: 'save', doc: BUILT_IN }); p = await call('/api/admin/creators/site', editor, { action: 'publish', expected: s.body.updated_at }); assert.equal(p.status, 200);
-html = await page(); assert.ok(!html.includes('id="cekim"') && html.includes('/creators/film/story')); const v = (await site()).versions; assert.equal(v.filter((x) => x.status === 'published').length, 1); assert.ok(v.some((x) => x.status === 'archived')); ok('going back to an older version works; the old one is kept');
+html = await page(); assert.ok(!html.includes('id="cekim"') && html.includes('/creators/film/bag')); const v = (await site()).versions; assert.equal(v.filter((x) => x.status === 'published').length, 1); assert.ok(v.some((x) => x.status === 'archived')); ok('going back to an older version works; the old one is kept');
 
 // ── Academy
 const slug = `test-${tag}`; const T = (on) => ({ title: `Başlık ${tag}`, summary: 'Özet', body: '## Bir\n\nMetin', on });

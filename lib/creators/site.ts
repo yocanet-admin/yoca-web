@@ -1,5 +1,5 @@
 import type { Locale } from '@/types';
-import { BAG_CUES, BAG_FILM, COFFEE_CUES, COFFEE_FILM, HERO_CUES, HERO_FILM } from '@/lib/creators/films';
+import { BAG_CUES, BAG_FILM, COFFEE_CUES, COFFEE_FILM } from '@/lib/creators/films';
 
 /**
  * Yoca Creators — the media document (V4): which films the site shows and
@@ -31,9 +31,12 @@ export interface SiteFilm {
   height: number;
   sound: boolean;
   name: Loc;
-  /** Format in one or two words: "Ürün tanıtımı". */
+  /** Format in one or two words: "Ürün demosu". name: the question the film answers. */
   format: Loc;
   note: Loc;
+  /** What the idea shows and where the film could be used; a suggestion, never a result. */
+  idea: Loc;
+  use: Loc;
   alt: Loc;
   /** What must stay in the picture where it is cropped, in percent. */
   focus: { mobile: Point; desktop: Point };
@@ -68,20 +71,17 @@ export const blank = (): Loc => ({ tr: '', en: '', az: '', ar: '' });
 export const say = (text: Loc, locale: Locale) => text[locale] || text.tr || text.en || text.az || text.ar;
 
 // ── Built-in films ──────────────────────────────────────────────────
-const split = (cues: typeof HERO_CUES): Record<Locale, Line[]> =>
+const split = (cues: typeof BAG_CUES): Record<Locale, Line[]> =>
   Object.fromEntries(LOCALES.map((l) => [l, cues.map((c) => ({ from: c.from, to: c.to, text: c.text[l] }))])) as Record<Locale, Line[]>;
-const base = (id: string, film: typeof HERO_FILM, more: Partial<SiteFilm>): SiteFilm => ({
+const base = (id: string, film: typeof BAG_FILM, more: Partial<SiteFilm>): SiteFilm => ({
   id, kind: 'concept', visible: true, shoot: '', src: film.src, poster: film.poster, small: film.small ?? '', width: film.width, height: film.height, sound: true,
-  name: blank(), format: blank(), note: blank(), alt: blank(), focus: { mobile: [50, 30], desktop: [50, 30] }, captions: { tr: [], en: [], az: [], ar: [] }, ...more,
+  name: blank(), format: blank(), note: blank(), idea: blank(), use: blank(), alt: blank(), focus: { mobile: [50, 30], desktop: [50, 30] }, captions: { tr: [], en: [], az: [], ar: [] }, ...more,
 });
 
 export const BUILT_IN: SiteDoc = {
   films: {
-    opening: base('concept-story', HERO_FILM, {
-      focus: { mobile: [66, 50], desktop: [66, 50] }, captions: split(HERO_CUES),
-      name: { tr: 'Üründen yayına', en: 'From product to post', az: 'Məhsuldan yayıma', ar: 'من المنتج إلى النشر' },
-      alt: { tr: 'Güneş alan bir masada küçük ayaklı bir telefon duruyor. Ekranda bir içerik üreticisi, yanında tanıttığı ürün var. Sırayla kahve, çanta ve güneş kremi geliyor; sonunda ürünler ve telefonlar bir Yoca Creators kutusunun etrafında buluşuyor.', en: 'A phone on a small stand on a sunlit table. A creator is on the screen, the product stands next to it. Coffee, a bag and a sunscreen take turns; at the end products and phones meet around a Yoca Creators box.', az: 'Günəşli masada kiçik dayaqda telefon durur. Ekranda kreator, yanında tanıtdığı məhsul var. Növbə ilə qəhvə, çanta və günəş kremi gəlir; sonda məhsullar və telefonlar Yoca Creators qutusunun ətrafında görüşür.', ar: 'هاتف على حامل صغير فوق طاولة مشمسة. على الشاشة صانعة محتوى وبجانبها المنتج الذي تعرضه. تتوالى القهوة والحقيبة وواقي الشمس، وفي النهاية تجتمع المنتجات والهواتف حول صندوق Yoca Creators.' },
-    }),
+    // Empty until there is a film to put before the examples (the first real shoot).
+    opening: null,
     // Two angles need one real shoot; until there is one the comparison is not on the site.
     phone: null,
     room: null,
@@ -91,15 +91,20 @@ export const BUILT_IN: SiteDoc = {
   examples: [
     base('concept-bag', BAG_FILM, {
       captions: split(BAG_CUES), focus: { mobile: [50, 30], desktop: [50, 30] },
-      name: { tr: 'Bu çantaya neler sığıyor?', en: 'What fits in this bag?', az: 'Bu çantaya nələr sığır?', ar: 'ماذا تتّسع هذه الحقيبة؟' },
-      format: { tr: 'Ürün tanıtımı', en: 'Product demo', az: 'Məhsul nümayişi', ar: 'عرض منتج' },
-      alt: { tr: 'Mavi tişörtlü bir üretici sokakta küçük yeşil çantasını kameraya gösterip gözlüğünü içine koyuyor.', en: 'A creator in a blue shirt shows his small green bag to the camera on the street and puts his sunglasses in.', az: 'Mavi köynəkli kreator küçədə kiçik yaşıl çantasını kameraya göstərib eynəyini içinə qoyur.', ar: 'صانع محتوى بقميص أزرق يُري الكاميرا حقيبته الخضراء الصغيرة في الشارع ويضع نظارته فيها.' },
+      name: { tr: 'Bu çantaya neler sığar?', en: 'What fits in this bag?', az: 'Bu çantaya nələr sığır?', ar: 'ماذا تتّسع هذه الحقيبة؟' },
+      idea: { tr: 'Kapasiteyi günlük eşyaları tek tek yerleştirerek gösteriyoruz.', en: 'We show how much it holds by putting everyday things in, one by one.', az: 'Tutumunu gündəlik əşyaları bir-bir yerləşdirərək göstəririk.', ar: 'نُظهر سعتها بوضع أغراض يومية فيها واحدًا تلو الآخر.' },
+      use: { tr: 'Ürün sayfası ve kısa video reklamı', en: 'Product page and short video ad', az: 'Məhsul səhifəsi və qısa video reklamı', ar: 'صفحة المنتج وإعلان فيديو قصير' },
+      format: { tr: 'Ürün demosu', en: 'Product demo', az: 'Məhsul nümayişi', ar: 'عرض منتج' },
+      alt: { tr: 'Mavi tişörtlü bir üretici sokakta küçük yeşil çantasını kameraya gösterip gözlüğünü ve anahtarlarını içine koyuyor.', en: 'A creator in a blue shirt shows his small green bag to the camera on the street and puts his sunglasses and keys in.', az: 'Mavi köynəkli kreator küçədə kiçik yaşıl çantasını kameraya göstərib eynəyini və açarlarını içinə qoyur.', ar: 'صانع محتوى بقميص أزرق يُري الكاميرا حقيبته الخضراء الصغيرة في الشارع ويضع فيها نظارته ومفاتيحه.' },
     }),
     base('concept-coffee', COFFEE_FILM, {
       captions: split(COFFEE_CUES), focus: { mobile: [50, 30], desktop: [50, 30] },
-      name: { tr: 'Evde buzlu kahve', en: 'Iced coffee at home', az: 'Evdə buzlu qəhvə', ar: 'قهوة مثلّجة في المنزل' },
-      format: { tr: 'Tarif', en: 'Recipe', az: 'Resept', ar: 'وصفة' },
-      alt: { tr: 'Gözlüklü bir üretici mutfağında kahve paketini yüzünün yanında tutup kameraya konuşuyor.', en: 'A creator with glasses holds a coffee pack next to her face in her kitchen and talks to the camera.', az: 'Eynəkli kreator mətbəxində qəhvə paketini üzünün yanında tutub kameraya danışır.', ar: 'صانعة محتوى بنظارة تمسك عبوة القهوة بجانب وجهها في مطبخها وتتحدث إلى الكاميرا.' },
+      name: { tr: 'Bu kahveyi evde nasıl hazırlarım?', en: 'How do I make this coffee at home?', az: 'Bu qəhvəni evdə necə hazırlayım?', ar: 'كيف أحضّر هذه القهوة في المنزل؟' },
+      idea: { tr: 'Kahveyi, evde hazırlanan bir buzlu kahve tarifinin içinde gösteriyoruz.', en: 'We show the coffee inside a recipe for iced coffee made at home.', az: 'Qəhvəni evdə hazırlanan buzlu qəhvə reseptinin içində göstəririk.', ar: 'نعرض القهوة ضمن وصفة قهوة مثلّجة تُحضَّر في المنزل.' },
+      use: { tr: 'Reels ve TikTok', en: 'Reels and TikTok', az: 'Reels və TikTok', ar: 'Reels وTikTok' },
+      note: { tr: 'Kavra, Yoca’nın bu çalışma için tasarladığı konsept markadır.', en: 'Kavra is a concept brand that Yoca designed for this work.', az: 'Kavra Yoca-nın bu iş üçün hazırladığı konsept brenddir.', ar: 'Kavra علامة تصوّرية صمّمتها Yoca لهذا العمل.' },
+      format: { tr: 'Tarif videosu', en: 'Recipe video', az: 'Resept videosu', ar: 'فيديو وصفة' },
+      alt: { tr: 'Gözlüklü bir üretici mutfağında kahve paketini yüzünün yanında tutuyor, kameraya konuşup buzlu bardağa kahve döküyor.', en: 'A creator with glasses holds a coffee pack next to her face in her kitchen, talks to the camera and pours coffee over ice.', az: 'Eynəkli kreator mətbəxində qəhvə paketini üzünün yanında tutub kameraya danışır və buzlu stəkana qəhvə süzür.', ar: 'صانعة محتوى بنظارة تمسك عبوة القهوة بجانب وجهها في مطبخها وتتحدث إلى الكاميرا وتصبّ القهوة فوق الثلج.' },
     }),
   ],
 };
@@ -126,7 +131,7 @@ function film(v: unknown): SiteFilm | null {
     // Anything not marked as a concept is treated as real, so it needs a permission.
     id, src, kind: v.kind === 'concept' ? 'concept' : 'real', visible: v.visible === true, shoot: str(v.shoot, 80), poster: image('poster'), small: image('small'),
     width: Math.round(num(v.width, 1, 8000, 1080)), height: Math.round(num(v.height, 1, 8000, 1920)), sound: v.sound !== false,
-    name: loc(v.name, 120), format: loc(v.format, 60), note: loc(v.note, 200), alt: loc(v.alt, 400), focus: { mobile: point(focus.mobile), desktop: point(focus.desktop) }, captions,
+    name: loc(v.name, 120), format: loc(v.format, 60), note: loc(v.note, 200), idea: loc(v.idea, 300), use: loc(v.use, 120), alt: loc(v.alt, 400), focus: { mobile: point(focus.mobile), desktop: point(focus.desktop) }, captions,
   };
 }
 
@@ -148,7 +153,7 @@ export function readDoc(v: unknown): SiteDoc | null {
 export const allFilms = (doc: SiteDoc): SiteFilm[] => [...SLOTS.map((slot) => doc.films[slot]), ...doc.examples].filter((f): f is SiteFilm => f !== null);
 
 // ── What visitors get ───────────────────────────────────────────────
-export interface PublicSite { opening: SiteFilm; pair: (Pair & { room: SiteFilm; phone: SiteFilm }) | null; examples: SiteFilm[]; product: string }
+export interface PublicSite { /** What the first screen shows, in this order; never empty. */ films: SiteFilm[]; pair: (Pair & { room: SiteFilm; phone: SiteFilm }) | null; product: string }
 
 export const samePair = (room: SiteFilm | null, phone: SiteFilm | null) => Boolean(room && phone && room.visible && phone.visible && room.shoot && room.shoot === phone.shoot && room.kind === phone.kind);
 
@@ -157,23 +162,24 @@ export function publicSite(doc: SiteDoc, blocked: string[] = []): PublicSite {
   const show = (f: SiteFilm | null) => (f && f.visible && !blocked.includes(f.id) ? f : null);
   const room = show(doc.films.room);
   const phone = show(doc.films.phone);
+  // The featured film goes first: the place of the first real shoot.
+  const films = [doc.films.opening, ...doc.examples].filter((f): f is SiteFilm => show(f) !== null);
   return {
-    opening: show(doc.films.opening) ?? (BUILT_IN.films.opening as SiteFilm),
+    films: films.length ? films : BUILT_IN.examples,
     pair: samePair(room, phone) ? { ...doc.pair, room: room as SiteFilm, phone: phone as SiteFilm } : null,
-    examples: doc.examples.filter((f) => show(f)),
     product: doc.product,
   };
 }
 
-/** Texts written about the films that ship with the code hold only while exactly those are shown: a replaced video has a new id. */
-export const onlyBuiltIn = (examples: SiteFilm[]) => examples.length === BUILT_IN.examples.length && examples.every((f) => BUILT_IN.examples.some((one) => one.id === f.id));
-/** The coffee pack in this film is Yoca's own sample brand. */
-export const KAVRA_FILM = 'concept-coffee';
+/** First frame in every size there is: films that ship with the code have four, an uploaded one has its cover and the lighter one made with it. */
+const shipped = (film: SiteFilm) => /^\/creators\/film\/(bag|coffee)\.webp$/.test(film.poster);
+export const posterSet = (film: SiteFilm) => (film.small ? `${shipped(film) ? `${film.poster.replace('.webp', '-560.webp')} 560w, ` : ''}${film.small} 800w, ${film.poster} ${film.width}w` : undefined);
+export const thumbnail = (film: SiteFilm) => (shipped(film) ? film.poster.replace('.webp', '-240.webp') : film.small || film.poster);
 
 /** Does the public site show this file right now? */
 export function showsFile(site: PublicSite, name: string) {
   const path = MEDIA_ROUTE + name;
-  return site.product === path || [site.opening, site.pair?.room, site.pair?.phone, ...site.examples].some((f) => f && [f.src, f.poster, f.small].includes(path));
+  return site.product === path || [...site.films, site.pair?.room, site.pair?.phone].some((f) => f && [f.src, f.poster, f.small].includes(path));
 }
 
 /** The time in the other angle that shows the same moment. */
@@ -190,7 +196,7 @@ export function sameMoment(time: number, from: 'phone' | 'room', { offset, marks
 
 // ── Before publishing ───────────────────────────────────────────────
 export interface Problem { film: string; text: string; stop: boolean }
-const NAMES: Record<Slot, string> = { opening: 'Açılış filmi', phone: 'Yayına hazır (telefon)', room: 'Kamera arkası' };
+const NAMES: Record<Slot, string> = { opening: 'Öne çıkan film', phone: 'Yayına hazır (telefon)', room: 'Kamera arkası' };
 
 export function problems(doc: SiteDoc): Problem[] {
   const out: Problem[] = [];
@@ -212,7 +218,7 @@ export function problems(doc: SiteDoc): Problem[] {
     look(f, f.name.tr || `Örnek ${i + 1}`);
     if (f.visible && (!f.name.tr || !f.format.tr)) out.push({ film: f.id, text: `Örnek ${i + 1}: Türkçe ad ve format gerekli.`, stop: true });
   });
-  if (!doc.films.opening?.visible) out.push({ film: 'opening', text: 'Açılış filmi görünür olmalı.', stop: true });
+  if (!doc.films.opening?.visible && !doc.examples.some((f) => f.visible)) out.push({ film: 'opening', text: 'İlk ekran için en az bir film görünür olmalı.', stop: true });
   if (!samePair(doc.films.room, doc.films.phone)) out.push({ film: 'room', text: 'İki açı aynı çekime ait değil ya da biri gizli: karşılaştırma bölümü ve menü bağlantısı sitede görünmeyecek.', stop: false });
   const ids = allFilms(doc).map((f) => f.id);
   if (new Set(ids).size !== ids.length) out.push({ film: '', text: 'İki kayıt aynı kimliği taşıyor.', stop: true });
@@ -223,7 +229,7 @@ export function problems(doc: SiteDoc): Problem[] {
 export interface NewVideo { id: string; src: string; width: number; height: number }
 /** A new video starts as "real, hidden": its text is kept, what belonged to the old picture is not. */
 export function replaceVideo(old: SiteFilm | null, video: NewVideo): SiteFilm {
-  return { ...(old ?? base(video.id, HERO_FILM, {})), id: video.id, src: video.src, width: video.width, height: video.height, kind: 'real', visible: false, shoot: '', sound: true, poster: '', small: '', focus: { mobile: [50, 50], desktop: [50, 50] }, captions: { tr: [], en: [], az: [], ar: [] } };
+  return { ...(old ?? base(video.id, BAG_FILM, {})), id: video.id, src: video.src, width: video.width, height: video.height, kind: 'real', visible: false, shoot: '', sound: true, poster: '', small: '', focus: { mobile: [50, 50], desktop: [50, 50] }, captions: { tr: [], en: [], az: [], ar: [] } };
 }
 /** Marks and phone position describe one exact pair of videos. */
 export function setSlot(doc: SiteDoc, slot: Slot, next: SiteFilm | null): SiteDoc {

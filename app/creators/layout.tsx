@@ -17,16 +17,16 @@ export default async function CreatorsLayout({ children }: { children: ReactNode
   // A section that is not on the page has no link either.
   const sections: Array<[string, string]> = [
     ...(site.pair ? [[t.nav.view, `${home}#cekim`] as [string, string]] : []),
-    ...(site.examples.length ? [[t.nav.selected, `${home}#selected`] as [string, string]] : []),
-    [t.nav.how, `${home}#how`],
+    [t.nav.selected, `${home}#examples`],
     [t.nav.services, `${home}#services`],
+    [t.nav.how, `${home}#how`],
     ...(listed(articles, ctx.locale).length ? [[t.nav.academy, `${home}/academy`] as [string, string]] : []),
   ];
-  const links: Array<[string, string]> = [...sections, [t.nav.apply, `${home}/apply?from=footer`], [t.nav.brand, `${home}/request-proposal?from=footer`]];
+  const links: Array<[string, string]> = [...sections, [t.nav.join, `${home}/apply?from=footer`], [t.nav.brand, `${home}/request-proposal?from=footer`]];
   return (
     <div className="cr" data-creators="">
       <Arrival />
-      <CreatorsHeader t={t.nav} base={ctx.base} locale={ctx.locale} links={sections} />
+      <CreatorsHeader t={t.nav} base={ctx.base} locale={ctx.locale} links={sections} main={sections.filter(([, href]) => /#(?:examples|services)$|academy$/.test(href))} />
       <main id="main">{children}</main>
       <footer className="border-t border-white/15 bg-[#141210] px-5 pb-8 pt-16 text-white sm:px-8 lg:px-10">
         <div className="grid gap-12 lg:grid-cols-[2fr_1fr_1fr]">

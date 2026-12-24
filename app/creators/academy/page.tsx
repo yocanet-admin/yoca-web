@@ -15,5 +15,5 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Page() {
   const [{ locale, base }, articles] = await Promise.all([getRequestContext(), getArticles()]);
   if (!listed(articles, locale).length) notFound();
-  return <Academy page t={CREATORS_COPY[locale].academy} base={base} articles={articles} locale={locale} />;
+  return <Academy t={CREATORS_COPY[locale].academy} base={base} articles={articles} locale={locale} />;
 }

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { turns } from '@/components/creators/turns';
 import { useStill } from '@/components/creators/motion';
 import type { CreatorsCopy } from '@/lib/creators/copy';
-import type { Line, SiteFilm } from '@/lib/creators/site';
+import { posterSet, type Line, type SiteFilm } from '@/lib/creators/site';
 import type { Locale } from '@/types';
 
 type Words = CreatorsCopy['film'];
@@ -63,7 +63,13 @@ export function useRun(box: RefObject<HTMLElement | null>, share = 0.4, /** The 
     setWish(true);
     turns.take(id, setMine);
   }, [running, id]);
-  return { load, running, toggle, refused: useCallback(() => setWish(false), []), pass: useCallback(() => turns.pass(id), [id]) };
+  /** Asked for by the visitor, wherever the press was. */
+  const go = useCallback(() => {
+    setWish(true);
+    setSeen(true);
+    turns.take(id, setMine);
+  }, [id]);
+  return { load, running, toggle, go, refused: useCallback(() => setWish(false), []), pass: useCallback(() => turns.pass(id), [id]) };
 }
 
 /** play() that knows the difference between "not allowed" and "interrupted". */
@@ -78,7 +84,7 @@ export function Picture({ film, words, priority, sizes, className = '', video }:
   }, [film.poster]);
   return (
     <div className={`cr-picture ${className}`} style={{ '--fm': `${film.focus.mobile[0]}% ${film.focus.mobile[1]}%`, '--fd': `${film.focus.desktop[0]}% ${film.focus.desktop[1]}%` } as React.CSSProperties}>
-      {film.poster && !gone && <img ref={image} src={film.poster} srcSet={film.small ? `${film.small} 800w, ${film.poster} ${film.width}w` : undefined} sizes={film.small ? sizes : undefined} alt="" width={film.width} height={film.height} fetchPriority={priority ? 'high' : undefined} loading={priority ? undefined : 'lazy'} onError={() => setGone(true)} />}
+      {film.poster && !gone && <img ref={image} src={film.poster} srcSet={posterSet(film)} sizes={film.small ? sizes : undefined} alt="" width={film.width} height={film.height} fetchPriority={priority ? 'high' : undefined} loading={priority ? undefined : 'lazy'} onError={() => setGone(true)} />}
       {(gone || !film.poster) && <p aria-hidden="true" className="absolute inset-0 grid place-content-center p-8 text-center text-[17px] font-medium leading-snug text-black/75">{words}</p>}
       {video}
     </div>

@@ -171,8 +171,8 @@ function Texts({ film, example, onChange }: { film: SiteFilm; example?: boolean;
   const [error, setError] = useState('');
   const key = film.id + l;
   const text = raw?.key === key ? raw.text : linesToText(film.captions[l]);
-  const field = (name: 'name' | 'format' | 'note' | 'alt', label: string, long = false) => {
-    const props = { className: 'admin-input', dir: l === 'ar' ? 'rtl' : 'ltr', value: film[name][l], maxLength: { name: 120, format: 60, note: 200, alt: 400 }[name], onChange: (e: { target: { value: string } }) => onChange({ [name]: { ...film[name], [l]: e.target.value } as Loc }) };
+  const field = (name: 'name' | 'format' | 'note' | 'idea' | 'use' | 'alt', label: string, long = false) => {
+    const props = { className: 'admin-input', dir: l === 'ar' ? 'rtl' : 'ltr', value: film[name][l], maxLength: { name: 120, format: 60, note: 200, idea: 300, use: 120, alt: 400 }[name], onChange: (e: { target: { value: string } }) => onChange({ [name]: { ...film[name], [l]: e.target.value } as Loc }) };
     return <label className="admin-label">{label}{long ? <textarea rows={2} {...props} /> : <input {...props} />}</label>;
   };
   const captions = (value: string) => {
@@ -184,7 +184,7 @@ function Texts({ film, example, onChange }: { film: SiteFilm; example?: boolean;
   return (
     <div className="grid gap-4 border-t border-line pt-5">
       <div className="admin-tabs" role="group" aria-label="Dil">{LOCALES.map((one) => <button key={one} type="button" className="admin-tab" aria-pressed={l === one} onClick={() => { setL(one); setError(''); }}>{NAME[one]}{!film.alt[one] || (film.sound && !film.captions[one].length) ? ' ·' : ''}</button>)}</div>
-      {example && <div className="grid gap-4 sm:grid-cols-2">{field('format', 'Format (ör. Ürün tanıtımı)')}{field('name', 'Ne gösteriyor?')}{field('note', 'Ek not (isteğe bağlı)')}</div>}
+      {example && <div className="grid gap-4 sm:grid-cols-2">{field('format', 'Format (ör. Ürün demosu)')}{field('name', 'Filmin yanıtladığı soru')}{field('idea', 'Fikir: ürünü nasıl gösteriyoruz?')}{field('use', 'Önerilen kullanım (ör. Reels ve TikTok)')}{field('note', 'Ek not (isteğe bağlı)')}</div>}
       {field('alt', 'Alternatif açıklama (görmeyenler için filmde ne olduğu)', true)}
       <label className="admin-label">Altyazı<textarea className="admin-input font-mono !text-[14px]" rows={6} dir={l === 'ar' ? 'rtl' : 'ltr'} spellCheck={false} value={text} placeholder={'00:00.00 > 00:02.50  İlk cümle\n00:02.70 > 00:04.00  İkinci cümle'} aria-invalid={Boolean(error)} onChange={(e) => captions(e.target.value)} />
         <span className={`text-[13px] font-normal ${error ? 'text-red-300' : 'text-subtle'}`}>{error ? `${error} Düzelene kadar son geçerli altyazı saklanır.` : 'Her satıra başlangıç > bitiş ve metin. .srt dosyasının içeriğini de yapıştırabilirsiniz.'}</span></label>
