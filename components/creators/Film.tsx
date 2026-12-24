@@ -17,12 +17,15 @@ interface Props {
   priority?: boolean;
   sizes: string;
   className?: string;
-  /** Grows by one each time the page asks for the film from its start. */
+  /** Grows by one each time the page asks for the film to run. */
   play?: number;
+  onRunning?: (running: boolean) => void;
+  /** What the film is: stands right below the picture. */
+  about?: React.ReactNode;
 }
 
 /** One film: the whole picture in its own proportions, nothing on top of it. */
-export default function Film({ film, t, concept, locale, layout, priority, sizes, className = '', play = 0 }: Props) {
+export default function Film({ film, t, concept, locale, layout, priority, sizes, className = '', play = 0, onRunning, about }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
@@ -44,9 +47,9 @@ export default function Film({ film, t, concept, locale, layout, priority, sizes
   }
   useEffect(() => {
     if (!play) return;
-    if (video.current) video.current.currentTime = 0;
     go();
   }, [play, go]);
+  useEffect(() => onRunning?.(running), [running, onRunning]);
   // Full screen: the player itself grows over the page, so film, captions and keys stay the
   // same ones. The browser's own full screen is added where it exists (not on iPhones).
   const shell = useRef<HTMLDivElement>(null);
@@ -107,6 +110,7 @@ export default function Film({ film, t, concept, locale, layout, priority, sizes
           {open && !broken && <button type="button" tabIndex={-1} aria-hidden="true" className="absolute inset-0" onClick={full ? toggle : enter} />}
         </div>
         <div className="cr-side">
+          {about}
           {film.kind === 'concept' && <p className="cr-kind">{concept}</p>}
           {broken ? <Failed t={t} retry={retry} /> : <Spoken video={video} lines={lines} locale={locale} on={captions && (open || shown)} waiting={!shown} />}
           <Keys t={t} running={running} toggle={broken ? retry : toggle} muted={muted} setMuted={setMuted} captions={captions} setCaptions={setCaptions} sound={film.sound} lines={lines.length > 0}>

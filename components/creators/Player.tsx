@@ -84,7 +84,7 @@ export function Picture({ film, words, priority, sizes, className = '', video }:
   }, [film.poster]);
   return (
     <div className={`cr-picture ${className}`} style={{ '--fm': `${film.focus.mobile[0]}% ${film.focus.mobile[1]}%`, '--fd': `${film.focus.desktop[0]}% ${film.focus.desktop[1]}%` } as React.CSSProperties}>
-      {film.poster && !gone && <img ref={image} src={film.poster} srcSet={posterSet(film)} sizes={film.small ? sizes : undefined} alt="" width={film.width} height={film.height} fetchPriority={priority ? 'high' : undefined} loading={priority ? undefined : 'lazy'} onError={() => setGone(true)} />}
+      {film.poster && !gone && <img ref={image} src={film.poster} srcSet={posterSet(film)} sizes={film.small ? sizes : undefined} alt="" width={film.width} height={film.height} fetchPriority={priority ? 'high' : undefined} loading={priority ? undefined : 'lazy'} decoding={priority ? 'sync' : undefined} onError={() => setGone(true)} />}
       {(gone || !film.poster) && <p aria-hidden="true" className="absolute inset-0 grid place-content-center p-8 text-center text-[17px] font-medium leading-snug text-black/75">{words}</p>}
       {video}
     </div>

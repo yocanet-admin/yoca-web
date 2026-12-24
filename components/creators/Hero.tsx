@@ -9,29 +9,65 @@ import type { CreatorsCopy } from '@/lib/creators/copy';
 import { posterSet, say, thumbnail, type SiteFilm } from '@/lib/creators/site';
 import type { Locale } from '@/types';
 
-const SIZES = '(min-width: 1024px) 28vw, (min-width: 640px) 380px, 66vw';
+const SIZES = '(min-width: 1024px) 30vw, (min-width: 640px) 380px, 66vw';
 
-/** The offer, one film and the idea behind it. Choosing another example changes film, question and idea together. */
+/** The cover of the next film, fetched and decoded: until then the old picture and its title stay. A cover that cannot be loaded does not hold the change back. */
+const ready = (film: SiteFilm) => {
+  const cover = new Image();
+  cover.sizes = SIZES;
+  const set = posterSet(film);
+  if (set) cover.srcset = set;
+  cover.src = film.poster;
+  return cover.decode().catch(() => undefined);
+};
+
+/** One message and one large film. Choosing another example changes film, title and details together, in the same frame. */
 export default function Hero({ t, films, words, concept, base, locale }: { t: CreatorsCopy['hero']; films: SiteFilm[]; words: CreatorsCopy['film']; concept: string; base: string; locale: Locale }) {
   const [at, setAt] = useState(0);
+  const [coming, setComing] = useState<number | null>(null);
   const [play, setPlay] = useState(0);
+  const [running, setRunning] = useState(false);
+  const [called, setCalled] = useState(false);
   const still = useStill();
   const stage = useRef<HTMLDivElement>(null);
+  const picks = useRef<HTMLDivElement>(null);
+  const wanted = useRef(0);
   const film = films[at] ?? films[0];
   const first = films[0];
+  /** To the examples. A film that already runs goes on; the visitor is shown where the others are. */
   const watch = () => {
     stage.current?.scrollIntoView({ block: window.innerWidth < 1024 ? 'start' : 'nearest', behavior: still ? 'auto' : 'smooth' });
-    setPlay((n) => n + 1);
+    if (!running) setPlay((n) => n + 1);
+    picks.current?.querySelector<HTMLElement>('[aria-pressed="false"]')?.focus({ preventScroll: true });
+    setCalled(true);
   };
-  const choose = (index: number) => {
-    if (index === at) return;
+  const choose = async (index: number) => {
+    wanted.current = index;
+    if (index === at) return setComing(null);
+    setComing(index);
+    await ready(films[index]);
+    if (wanted.current !== index) return;
+    setComing(null);
     setAt(index);
     if (!still) setPlay((n) => n + 1);
   };
+  const title = [say(film.name, locale), say(film.format, locale)].filter(Boolean).join(' · ');
   const facts = [[t.idea, say(film.idea, locale)], [t.use, say(film.use, locale)]].filter(([, text]) => text);
-  const notes = [film.kind === 'concept' ? t.made : '', say(film.note, locale)].filter(Boolean);
+  const notes = [film.kind === 'concept' ? t.made : t.real, say(film.note, locale)].filter(Boolean);
+  const about = (
+    <div className="cr-about">
+      <p className="cr-about-title" aria-live="polite">{title}</p>
+      <details className="cr-more">
+        <summary>{t.about}<span aria-hidden="true" className="cr-plus" /></summary>
+        <div>
+          {facts.length > 0 && <dl>{facts.map(([name, text]) => <div key={name}><dt>{name}</dt><dd>{text}</dd></div>)}</dl>}
+          <p>{notes.join(' ')}</p>
+        </div>
+      </details>
+    </div>
+  );
   return (
-    <section id="top" className="cr-hero" style={{ '--hero-ar': film.width / film.height } as React.CSSProperties}>
+    <section id="top" className="cr-hero" style={{ '--hero-ar': first.width / first.height } as React.CSSProperties}>
       {/* React lifts this into the head: the first frame starts before the scripts. */}
       <link rel="preload" as="image" href={first.poster} imageSrcSet={posterSet(first)} imageSizes={first.small ? SIZES : undefined} fetchPriority="high" />
       {/* The title stands above the film on phones, so its font comes early. */}
@@ -42,26 +78,21 @@ export default function Hero({ t, films, words, concept, base, locale }: { t: Cr
         <p className="cr-lead">{t.text}</p>
         <div className="cr-ways">
           <Link href={`${base}/creators/request-proposal?from=hero`} className="cr-button bg-[#A2FF00] text-black hover:bg-black hover:text-white">{t.offer}</Link>
-          <button type="button" onClick={watch} className="cr-watch">{t.watch}</button>
+          {films.length > 1 && <button type="button" onClick={watch} className="cr-watch">{t.watch}</button>}
         </div>
       </div>
       <div ref={stage} id="examples" className="cr-stand">
-        <Film film={film} t={words} concept={concept} locale={locale} layout="open" priority sizes={SIZES} className="cr-hero-film" play={play} />
+        <Film film={film} t={words} concept={concept} locale={locale} layout="open" priority sizes={SIZES} className="cr-hero-film" play={play} onRunning={setRunning} about={about} />
         {films.length > 1 && (
-          <div role="group" aria-label={t.group} className="cr-picks">
+          <div ref={picks} role="group" aria-label={t.group} className="cr-picks" data-called={called || undefined} onAnimationEnd={() => setCalled(false)}>
             {films.map((one, index) => (
-              <button key={one.id} type="button" aria-pressed={index === at} onClick={() => choose(index)}>
+              <button key={one.id} type="button" aria-pressed={index === at} aria-busy={index === coming || undefined} onClick={() => void choose(index)}>
                 <img src={thumbnail(one)} alt="" width={one.width} height={one.height} fetchPriority="low" style={{ objectPosition: `${one.focus.mobile[0]}% ${one.focus.mobile[1]}%` }} />
-                <span>{say(one.format, locale) || say(one.name, locale)}</span>
+                <span>{say(one.name, locale) || say(one.format, locale)}</span>
               </button>
             ))}
           </div>
         )}
-        <div className="cr-idea" aria-live="polite">
-          {say(film.name, locale) && <h2>{say(film.name, locale)}</h2>}
-          {facts.length > 0 && <dl>{facts.map(([name, text]) => <div key={name}><dt>{name}</dt><dd>{text}</dd></div>)}</dl>}
-          {notes.length > 0 && <p>{notes.join(' ')}</p>}
-        </div>
       </div>
     </section>
   );

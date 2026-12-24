@@ -1,6 +1,6 @@
 # Yoca Creators — tasarım sistemi (V5)
 
-**Fikir: marka ne satın alacağını, Yoca'nın fikre ne kattığını ilk ekranda görsün.** Solda teklif, ortada tek film, yanında o filmin sorusu, fikri ve önerilen kullanımı. Başka örnek seçilince üçü birlikte değişir. Ana sayfa markaya, `/apply` üreticiye konuşur.
+**Fikir: solda tek mesaj, sağda dikkat dağıtmayan tek büyük film.** Örnekler filmin yanında dar bir şeritte durur. Ana sayfa markaya, `/apply` üreticiye konuşur.
 
 ## Renk
 
@@ -36,9 +36,10 @@ Lime zeminde yazı siyahtır. Açık zeminde lime yazı kullanılmaz.
 - Dikey film her zaman kendi oranında ve tam görünür. Üzerine yazı ya da düğme konmaz, kenarına siyah ya da bulanık dolgu eklenmez.
 - Açılış filmi (`layout="open"`): hemen altında tek satır (konsept bilgisi, oynat, ses, altyazı, tam ekran), onun altında altyazı için sabit iki satırlık yer. Altyazı değişince düğmeler ve sayfa kımıldamaz.
 - Filme dokunmak ya da son düğme tam ekran açar. Aynı oynatıcı büyür, an ve altyazı korunur; Esc ya da düğme kapatır.
-- Telefonda sıra: başlık, açıklama, teklif, film ve yanında örnek seçimi, söylenen satır, etiket, düğmeler, fikir. Ürün ilk ekranda görünür. Geniş ekranda teklif, film ve fikir yan yana.
-- “Örnekleri izle” açık filmi görünür alana getirir ve baştan oynatır; hareket istemeyen ziyaretçide film yalnız bu istekle oynar.
-- Örnek değişince ses ve altyazı tercihi korunur. Aynı anda tek film oynar.
+- Filmin altında tek satır: başlık ve format (“Mini çanta · Ürün demosu”). Fikir, önerilen kullanım ve üretim bilgisi “Film hakkında” içinde. Konsept etiketi her zaman görünür.
+- “Örnekleri izle” çalışan filmi baştan başlatmaz; ziyaretçiyi örnek seçimine götürür ve sıradaki örneği vurgular. Duran filmi kaldığı yerden oynatır. Tek film varsa bağlantı ve şerit çıkmaz.
+- Film değişirken yeni kapak hazır olana kadar eski film ve başlığı kalır; ikisi aynı karede değişir. Çerçeve ilk filmin oranındadır, sayfa kımıldamaz. Son seçim geçerlidir.
+- Ses ve altyazı tercihi film değişince korunur. Aynı anda tek film oynar.
 - Karşılaştırmada yalnız seçili açı görünür. Kaydırma geçişi bitince ikinci yüz arkada kalmaz.
 - Nasıl çalışıyoruz (`Flow.tsx`): film kenardan kenara. Geniş ekranda beş açıklama durakların altında; telefonda filmin hemen altında yalnız o adımın açıklaması ve beş numara, yükseklik sabit. Film soldan sağa aktığı için geniş ekranda sıra her dilde soldan sağa. Film çalışırken adım seçmek oradan sürdürür, dururken yalnız o anı gösterir. Hareket istemeyen ziyaretçi son durumu ve beş açıklamayı görür.
 - Başlık yazısı erken yüklenir, yedek yazı aynı genişliktedir; film yer değiştirmez.
@@ -48,6 +49,7 @@ Lime zeminde yazı siyahtır. Açık zeminde lime yazı kullanılmaz.
 - Ortak alanlar tarafsız, marka alanları “siz”, üretici başvurusu ve rehberler “sen”. Bir metinde ikisi karışmaz. Form metinleri `form`, markaya özel karşılıkları `form.brand` altında.
 - Adlar: Influencer Marketing, influencer kampanyası, marka elçiliği, UGC video üretimi. “İş birliği” kullanılmaz. Eski ifadeleri `tests/creators.test.ts` arar.
 - Önerilen kullanım öneridir; yayın, müşteri sonucu ya da performans gibi yazılmaz. Yapay zekâ notu yalnız konsept filmlerin yanında çıkar.
+- Filmde görünmeyen şey yazılmaz: bardak dolmuyorsa “tarif”, iki eşya varsa “bir iş günü” denmez.
 - Yayın hesabı ile reklam kullanımı ayrı kararlardır. Fiyat, süre, sınırsız revizyon ya da sonuç sözü verilmez.
 - Üst menü: Örnekler, Hizmetler, Akademi ve üretici girişi her genişlikte görünür. Üretici formunda onun yerine teklif bağlantısı durur.
 - Okuma süresi metnin kelime sayısından hesaplanır (dakikada 210 kelime, üç dakikanın altında saniyesiyle).

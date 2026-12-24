@@ -50,8 +50,10 @@ body:has([data-creators]) .page-enter, body:has([data-creators]) .page-enter mai
 }
 
 /* The opening film: free on the ground of the page, in its own proportions (--ar). One row below it, then a fixed place for what is said. */
-.cr-player-open { display: grid; width: var(--film-w); grid-template: 'film film' auto 'kind keys' auto 'spoken spoken' auto / minmax(0, 1fr) auto; background: transparent; color: #0a0a0a; }
+.cr-player-open { display: grid; width: var(--film-w); grid-template: 'film film' auto 'about about' auto 'kind keys' auto 'spoken spoken' auto / minmax(0, 1fr) auto; background: transparent; color: #0a0a0a; }
 .cr-player-open .cr-film { grid-area: film; width: var(--film-w); aspect-ratio: var(--ar); overflow: hidden; }
+/* On the page every film gets the frame of the first one, so a change of film moves nothing. */
+.cr-player-open:not([data-full]) .cr-film { aspect-ratio: var(--hero-ar, var(--ar)); }
 .cr-player-open .cr-kind { align-self: center; font-size: 13px; text-wrap: balance; color: rgba(10, 10, 10, 0.78); }
 .cr-player-open .cr-keys { padding-top: 8px; gap: 2px; }
 .cr-player-open .cr-key { width: 44px; height: 44px; }
@@ -63,64 +65,65 @@ body:has([data-creators]) .page-enter, body:has([data-creators]) .page-enter mai
 .cr-player-open .cr-spoken button { color: inherit; }
 @media (min-width: 1024px) { .cr-player-open .cr-kind { font-size: 14px; } }
 /* Full screen: the film as large as it fits, row and words keep their places below it. */
-.cr-player-open[data-full] { --film-w: min(100vw, calc((100dvh - 124px - env(safe-area-inset-bottom)) * var(--ar))); position: fixed; inset: 0; z-index: 200; width: 100%; height: 100%; align-content: center; padding-inline: calc((100vw - max(var(--film-w), 320px)) / 2); background: #0a0a0a; color: #fff; }
+.cr-player-open[data-full] { --film-w: min(100vw, calc((100dvh - 152px - env(safe-area-inset-bottom)) * var(--ar))); position: fixed; inset: 0; z-index: 200; width: 100%; height: 100%; align-content: center; padding-inline: calc((100vw - max(var(--film-w), 320px)) / 2); background: #0a0a0a; color: #fff; }
 .cr-player-open[data-full] .cr-film { justify-self: center; }
 .cr-player-open[data-full] .cr-kind { padding-inline-start: 12px; color: rgba(255, 255, 255, 0.82); }
 .cr-player-open[data-full] .cr-spoken { padding-inline: 12px; }
 body:has([data-full]) .cookie-box { display: none; }
 
-/* First screen. Phones: the offer, then the film with the choice beside it and its idea below. Wide: offer, film and idea next to each other. */
-.cr-hero { --film-w: min(calc(100vw - 142px), 340px, calc((100svh - 400px) * var(--hero-ar, 0.5625))); padding: 72px 0 40px; background: #f6f3ec; color: #0a0a0a; }
+/* First screen. Two parts: the message, and one large film with its examples in a narrow strip beside it. Below the film one line says what it is. */
+.cr-hero { --film-w: min(calc(100vw - 132px), 340px, calc((100svh - 390px) * var(--hero-ar, 0.5625))); padding: 72px 0 32px; background: #f6f3ec; color: #0a0a0a; }
 .cr-hero-copy { container-type: inline-size; padding: 14px 20px 18px; }
-.cr-eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; }
-.cr-hero h1 { margin-top: 6px; font-size: clamp(33px, 9.8vw, 64px); line-height: 1; }
+.cr-eyebrow { font-size: 15px; font-weight: 700; }
+.cr-hero h1 { margin-top: 6px; font-size: clamp(36px, 11.4vw, 72px); line-height: 1; }
 .cr-lead { margin-top: 10px; max-width: 46ch; font-size: 16px; font-weight: 500; line-height: 1.35; }
 .cr-ways { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 14px; }
 .cr-hero .cr-button { min-height: 50px; padding-inline: 20px; }
 .cr-watch { min-height: 48px; font-size: 17px; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .cr-watch:hover { text-decoration-thickness: 5px; }
-.cr-stand { display: grid; grid-template: 'film picks' auto 'idea idea' auto / var(--film-w) minmax(0, 1fr); gap: 0 14px; padding: 0 20px; scroll-margin-top: 84px; }
+.cr-stand { display: grid; grid-template: 'film picks' auto / var(--film-w) minmax(0, 1fr); gap: 0 14px; padding: 0 20px; scroll-margin-top: 84px; }
 .cr-hero-film { grid-area: film; }
 .cr-picks { grid-area: picks; display: grid; align-content: start; gap: 12px; }
-.cr-picks button { display: grid; align-content: start; gap: 5px; max-width: 120px; text-align: start; font-size: 14px; font-weight: 600; line-height: 1.2; }
+.cr-picks button { display: grid; align-content: start; gap: 5px; max-width: 112px; text-align: start; font-size: 14px; font-weight: 600; line-height: 1.2; }
 .cr-picks img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; outline: 0 solid #0a0a0a; opacity: 0.72; transition: opacity 0.2s; }
-.cr-picks button:hover img { opacity: 1; }
-.cr-picks button[aria-pressed='true'] img { opacity: 1; outline: 3px solid #0a0a0a; outline-offset: -3px; box-shadow: inset 0 0 0 6px #a2ff00; }
+.cr-picks button:hover img, .cr-picks button[aria-busy] img { opacity: 1; }
+.cr-picks button[aria-pressed='true'] img { opacity: 1; outline: 3px solid #0a0a0a; outline-offset: -3px; }
 .cr-picks button[aria-pressed='true'] span { font-weight: 800; text-decoration: underline; text-decoration-color: #a2ff00; text-decoration-thickness: 5px; text-underline-offset: 2px; text-decoration-skip-ink: none; }
-.cr-idea { grid-area: idea; padding-top: 14px; }
-.cr-idea h2 { max-width: 20ch; font-size: 27px; font-weight: 700; line-height: 1.12; letter-spacing: -0.035em; text-wrap: balance; }
-.cr-idea dl { display: grid; gap: 12px; margin-top: 14px; }
-.cr-idea dt { font-size: 14px; font-weight: 700; color: rgba(10, 10, 10, 0.7); }
-.cr-idea dd { font-size: 18px; font-weight: 500; line-height: 1.35; }
-.cr-idea > p { margin-top: 16px; max-width: 52ch; font-size: 14px; line-height: 1.4; color: rgba(10, 10, 10, 0.72); }
+.cr-picks[data-called] button:not([aria-pressed='true']) img { animation: cr-call 1.5s ease-out; }
+@keyframes cr-call { 0%, 70% { opacity: 1; box-shadow: 0 0 0 5px #a2ff00; } }
+.cr-about { grid-area: about; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 10px; }
+.cr-about-title { font-size: 17px; font-weight: 700; letter-spacing: -0.015em; }
+.cr-about summary { display: inline-flex; min-height: 48px; cursor: pointer; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.cr-player-open[data-full] .cr-about { padding-inline: 12px; }
+.cr-player-open[data-full] .cr-about details { display: none; }
+.cr-about details[open] { flex-basis: 100%; }
+.cr-about dl { display: grid; gap: 10px; }
+.cr-about dt { font-size: 14px; font-weight: 700; color: rgba(10, 10, 10, 0.7); }
+.cr-about dd { font-size: 17px; font-weight: 500; line-height: 1.35; }
+.cr-about details p { margin: 12px 0 8px; max-width: 52ch; font-size: 15px; line-height: 1.4; color: rgba(10, 10, 10, 0.75); }
 @media (max-width: 639px) {
-  .cr-player-open:not([data-full]) { grid-template: 'film' auto 'spoken' auto 'kind' auto 'keys' auto / minmax(0, 1fr); }
-  .cr-player-open:not([data-full]) .cr-spoken { min-height: 48px; padding: 8px 0 0; font-size: 15px; }
+  .cr-player-open:not([data-full]) { grid-template: 'film' auto 'kind' auto 'about' auto 'keys' auto 'spoken' auto / minmax(0, 1fr); }
+  .cr-player-open:not([data-full]) .cr-kind { padding-top: 8px; }
+  .cr-player-open:not([data-full]) .cr-spoken { min-height: 48px; font-size: 15px; }
 }
 @media (min-width: 640px) {
-  .cr-hero { --film-w: min(48vw, 400px); }
+  .cr-hero { --film-w: min(52vw, 420px); }
   .cr-hero-copy { padding: 28px 32px; }
-  .cr-stand { grid-template: 'film picks' auto 'film idea' 1fr / var(--film-w) minmax(0, 1fr); gap: 0 32px; padding: 0 32px; }
-  .cr-picks { grid-template-columns: repeat(auto-fill, 104px); gap: 12px; }
-  .cr-idea { padding-top: 32px; }
-  .cr-idea h2 { font-size: 34px; }
+  .cr-stand { gap: 0 20px; padding: 0 32px; }
 }
 @media (min-width: 1024px) and (orientation: landscape) {
-  .cr-hero { --film-h: max(300px, calc(100svh - 72px - 118px)); --film-w: calc(var(--film-h) * var(--hero-ar, 0.5625)); display: grid; grid-template-columns: minmax(0, 1fr) auto; min-height: max(560px, 100svh); padding-bottom: 0; }
-  .cr-hero-copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 24px 40px 72px; }
-  .cr-hero h1 { margin-top: 16px; font-size: clamp(44px, min(12.6cqw, 13.5svh), 150px); }
-  .cr-lead { margin-top: 26px; font-size: clamp(18px, 1.5vw, 25px); }
-  .cr-ways { gap: 8px 30px; margin-top: 34px; }
+  .cr-hero { --film-h: max(300px, calc(100svh - 72px - 146px)); --film-w: calc(var(--film-h) * var(--hero-ar, 0.5625)); display: grid; grid-template-columns: minmax(0, 1fr) auto; min-height: max(560px, 100svh); padding-bottom: 0; }
+  .cr-hero-copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; align-self: start; min-height: max(488px, calc(100svh - 72px)); padding: 24px 40px 90px; }
+  .cr-eyebrow { font-size: 17px; }
+  .cr-hero h1 { margin-top: 16px; font-size: clamp(44px, min(15cqw, 15svh), 190px); }
+  .cr-lead { margin-top: 28px; font-size: clamp(18px, 1.6vw, 27px); }
+  .cr-ways { gap: 8px 30px; margin-top: 36px; }
   .cr-hero .cr-button { min-height: 64px; padding-inline: 38px; font-size: 20px; }
   .cr-watch { font-size: 19px; }
-  .cr-stand { grid-template: 'film idea' 1fr 'film picks' auto / var(--film-w) clamp(210px, 20vw, 360px); gap: 0 clamp(20px, 2vw, 36px); padding: 0; padding-inline-end: 40px; }
-  .cr-idea { align-self: start; padding: 28px 0 20px; }
-  .cr-idea h2 { font-size: clamp(27px, 2.35vw, 44px); }
-  .cr-idea dl { gap: 16px; margin-top: 22px; }
-  .cr-idea dd { font-size: clamp(17px, 1.3vw, 22px); }
-  .cr-picks { grid-template-columns: repeat(auto-fill, clamp(88px, 7.2vw, 116px)); padding-bottom: 118px; }
+  .cr-stand { align-content: start; grid-template-columns: var(--film-w) clamp(84px, 7vw, 112px); gap: 0 16px; padding: 0; padding-inline-end: clamp(40px, 5vw, 120px); }
+  .cr-player-open:not([data-full]) .cr-spoken { min-height: 34px; }
 }
-@media (min-width: 1024px) and (orientation: landscape) and (max-height: 700px) { .cr-hero { --film-h: max(300px, calc(100svh - 72px - 134px)); } .cr-player-open:not([data-full]) { grid-template: 'film' auto 'kind' auto 'keys' auto 'spoken' auto / minmax(0, 1fr); } .cr-player-open:not([data-full]) .cr-kind { padding-top: 6px; } .cr-player-open:not([data-full]) .cr-keys { padding-top: 6px; } .cr-ways { margin-top: 20px; } .cr-lead { margin-top: 14px; } .cr-hero .cr-button { min-height: 54px; } .cr-idea { padding: 8px 0 12px; } .cr-idea dl { gap: 8px; margin-top: 12px; } .cr-picks img { aspect-ratio: 1; } }
+@media (min-width: 1024px) and (orientation: landscape) and (max-height: 700px) { .cr-ways { margin-top: 20px; } .cr-lead { margin-top: 14px; } .cr-hero .cr-button { min-height: 54px; } .cr-picks img { aspect-ratio: 1; } .cr-player-open:not([data-full]) .cr-kind { font-size: 12px; } }
 
 /* Two cameras, one moment. --x --y --s: the phone in the room picture (View.tsx); --p: how far the film has stepped back into it. */
 .cr-stage { --p: 1; position: relative; aspect-ratio: 9 / 10; width: 100%; overflow: hidden; background: #c9dde8; }

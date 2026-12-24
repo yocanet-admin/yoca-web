@@ -25,7 +25,7 @@ V4.1'in açılış, oda ve telefon filmleri (`opening`, `room`, `phone`) siteden
 
 1. Creators Admin → Medya → **Öne çıkan film** (ilk gerçek çekim örneklerden önce gelir) ya da ilgili örnek → **Videoyu değiştir**. Kapak kendiliğinden oluşur; istenirse videoyu durdurup "Bu kareyi kapak yap".
 2. "Gerçek çekim" seçili kalır. İzni veren kişi, kapsam ve bitiş tarihi yazılır, durum **Onaylandı** yapılır.
-3. Filmin yanıtladığı soru, fikir, önerilen kullanım, alternatif açıklama ve altyazı dil dil girilir (.srt yapıştırılabilir). Odak noktası seçilir.
+3. Kısa başlık, fikir, önerilen kullanım, alternatif açıklama ve altyazı dil dil girilir (.srt yapıştırılabilir). Odak noktası seçilir.
 4. Kamera arkası da geldiyse iki filme aynı **Çekim adı** yazılır, gerekirse zaman kayması girilir. Gelmediyse kamera arkası taslaktan çıkarılır.
 5. **Sitede göster** işaretlenir → **Önizle** (mobil ve masaüstü) → **Yayımla**. Geri dönmek için Sürümler → **Taslağa al**.
 
@@ -41,3 +41,14 @@ V4.1'in açılış, oda ve telefon filmleri (`opening`, `room`, `phone`) siteden
 | İzin | Kişi başına yazılı kullanım izni: kişi, mecra, süre. Ürün ve müzik hakkı ayrıca |
 
 iPhone kaydı MOV/HEVC gelirse MP4 (H.264) olarak dışa aktarılmalı; panel diğerini açıklayarak reddeder.
+
+## Cleova UGC serisi: filmler gelince
+
+Çekim dosyaları ve takip tablosu ekipte. Film 01 açılış için ilk adaydır, seçim çekim görülünce yapılır.
+
+1. Üç film taslağa yüklenir: biri **Öne çıkan film**, ikisi **Örnekler**. İlk iki saniyede yüz ve etiket, anlatım, ürünün görünürlüğü ve son plan karşılaştırılır.
+2. Ek not: “Cleova · UGC video serisi” ve Yoca'nın projedeki gerçek rolü. Sonuç verisi yazılmaz.
+3. İki konsept filmde **Sitede göster** kapatılır, silinmez. Geri dönüş: aynı kutu ya da Sürümler.
+4. Film 03'ün telefon ve kamera arkası kayıtları aynı **Çekim adı** ile “Aynı an, iki bakış”a girer. Biri eksikse bölüm gizli kalır.
+5. Konsept kişiler ilk ekrandan, iki formdan ve geçişten kendiliğinden kalkar (`api.mjs` 21. adım sınar). **Kalkmadığı tek yer:** “Nasıl çalışıyoruz?” animasyonunun telefon ekranları (`flow*.mp4`, `.webp`). O sahne yeni kişilerle yeniden render edilmeli.
+

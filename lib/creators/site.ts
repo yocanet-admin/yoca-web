@@ -31,7 +31,7 @@ export interface SiteFilm {
   height: number;
   sound: boolean;
   name: Loc;
-  /** Format in one or two words: "Ürün demosu". name: the question the film answers. */
+  /** Format in one or two words: "Ürün demosu". name: what it shows, "Mini çanta". Both stand on one line under the film. */
   format: Loc;
   note: Loc;
   /** What the idea shows and where the film could be used; a suggestion, never a result. */
@@ -91,19 +91,19 @@ export const BUILT_IN: SiteDoc = {
   examples: [
     base('concept-bag', BAG_FILM, {
       captions: split(BAG_CUES), focus: { mobile: [50, 30], desktop: [50, 30] },
-      name: { tr: 'Bu çantaya neler sığar?', en: 'What fits in this bag?', az: 'Bu çantaya nələr sığır?', ar: 'ماذا تتّسع هذه الحقيبة؟' },
-      idea: { tr: 'Kapasiteyi günlük eşyaları tek tek yerleştirerek gösteriyoruz.', en: 'We show how much it holds by putting everyday things in, one by one.', az: 'Tutumunu gündəlik əşyaları bir-bir yerləşdirərək göstəririk.', ar: 'نُظهر سعتها بوضع أغراض يومية فيها واحدًا تلو الآخر.' },
+      name: { tr: 'Mini çanta', en: 'Mini bag', az: 'Mini çanta', ar: 'حقيبة صغيرة' },
+      idea: { tr: 'Gözlük ve anahtarın çantada nasıl durduğunu gösteriyoruz.', en: 'We show how sunglasses and keys sit in the bag.', az: 'Eynək və açarların çantada necə durduğunu göstəririk.', ar: 'نُظهر كيف توضع النظارة والمفاتيح في الحقيبة.' },
       use: { tr: 'Ürün sayfası ve kısa video reklamı', en: 'Product page and short video ad', az: 'Məhsul səhifəsi və qısa video reklamı', ar: 'صفحة المنتج وإعلان فيديو قصير' },
       format: { tr: 'Ürün demosu', en: 'Product demo', az: 'Məhsul nümayişi', ar: 'عرض منتج' },
       alt: { tr: 'Mavi tişörtlü bir üretici sokakta küçük yeşil çantasını kameraya gösterip gözlüğünü ve anahtarlarını içine koyuyor.', en: 'A creator in a blue shirt shows his small green bag to the camera on the street and puts his sunglasses and keys in.', az: 'Mavi köynəkli kreator küçədə kiçik yaşıl çantasını kameraya göstərib eynəyini və açarlarını içinə qoyur.', ar: 'صانع محتوى بقميص أزرق يُري الكاميرا حقيبته الخضراء الصغيرة في الشارع ويضع فيها نظارته ومفاتيحه.' },
     }),
     base('concept-coffee', COFFEE_FILM, {
       captions: split(COFFEE_CUES), focus: { mobile: [50, 30], desktop: [50, 30] },
-      name: { tr: 'Bu kahveyi evde nasıl hazırlarım?', en: 'How do I make this coffee at home?', az: 'Bu qəhvəni evdə necə hazırlayım?', ar: 'كيف أحضّر هذه القهوة في المنزل؟' },
-      idea: { tr: 'Kahveyi, evde hazırlanan bir buzlu kahve tarifinin içinde gösteriyoruz.', en: 'We show the coffee inside a recipe for iced coffee made at home.', az: 'Qəhvəni evdə hazırlanan buzlu qəhvə reseptinin içində göstəririk.', ar: 'نعرض القهوة ضمن وصفة قهوة مثلّجة تُحضَّر في المنزل.' },
+      name: { tr: 'Kavra', en: 'Kavra', az: 'Kavra', ar: 'Kavra' },
+      idea: { tr: 'Kahveyi mutfakta, buzlu bardağa dökülürken gösteriyoruz.', en: 'We show the coffee in a kitchen, as it is poured over ice.', az: 'Qəhvəni mətbəxdə, buzlu stəkana süzülərkən göstəririk.', ar: 'نعرض القهوة في مطبخ وهي تُصبّ فوق الثلج.' },
       use: { tr: 'Reels ve TikTok', en: 'Reels and TikTok', az: 'Reels və TikTok', ar: 'Reels وTikTok' },
       note: { tr: 'Kavra, Yoca’nın bu çalışma için tasarladığı konsept markadır.', en: 'Kavra is a concept brand that Yoca designed for this work.', az: 'Kavra Yoca-nın bu iş üçün hazırladığı konsept brenddir.', ar: 'Kavra علامة تصوّرية صمّمتها Yoca لهذا العمل.' },
-      format: { tr: 'Tarif videosu', en: 'Recipe video', az: 'Resept videosu', ar: 'فيديو وصفة' },
+      format: { tr: 'Buzlu kahve', en: 'Iced coffee', az: 'Buzlu qəhvə', ar: 'قهوة مثلّجة' },
       alt: { tr: 'Gözlüklü bir üretici mutfağında kahve paketini yüzünün yanında tutuyor, kameraya konuşup buzlu bardağa kahve döküyor.', en: 'A creator with glasses holds a coffee pack next to her face in her kitchen, talks to the camera and pours coffee over ice.', az: 'Eynəkli kreator mətbəxində qəhvə paketini üzünün yanında tutub kameraya danışır və buzlu stəkana qəhvə süzür.', ar: 'صانعة محتوى بنظارة تمسك عبوة القهوة بجانب وجهها في مطبخها وتتحدث إلى الكاميرا وتصبّ القهوة فوق الثلج.' },
     }),
   ],

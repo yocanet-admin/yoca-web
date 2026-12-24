@@ -76,6 +76,8 @@ const { BUILT_IN } = await import('../../../lib/creators/site.ts');
 const next = structuredClone(BUILT_IN);
 next.films.opening = Object.assign(structuredClone(next.examples[0]), { id: `film-${randomUUID()}`, kind: 'real', src: `/media/creators/${video.name}`, poster: `/media/creators/${poster.name}`, small: '' });
 next.films.room = null;
+// The real shoot arrives: the concept films are put away (hidden, not deleted), so it is the only one on the first screen.
+next.examples = next.examples.map((one) => ({ ...one, visible: false }));
 let s = await call('/api/admin/creators/site', editor, { action: 'save', doc: next }); assert.equal(s.status, 200, JSON.stringify(s.body));
 assert.equal((await fetch(`${APP}/media/creators/${video.name}`, { redirect: 'manual' })).status, 404); assert.ok(!(await page()).includes(video.name)); ok('a draft changes nothing on the site and its files are closed');
 let p = await call('/api/admin/creators/site', editor, { action: 'publish', expected: s.body.updated_at }); assert.equal(p.status, 409); assert.equal(p.body.code, 'consent'); ok('a real film without permission is not published');
@@ -84,6 +86,7 @@ assert.equal((await call('/api/admin/creators/site', editor, { action: 'consent'
 assert.equal((await call('/api/admin/creators/site', editor, { action: 'consent', film: next.films.opening.id, status: 'approved', holder: 'Gizli Kişi', scope: 'Test' })).status, 200);
 p = await call('/api/admin/creators/site', editor, { action: 'publish', expected: s.body.updated_at }); assert.equal(p.status, 200, JSON.stringify(p.body));
 let html = await page(); assert.ok(html.includes(video.name)); assert.ok(!html.includes('id="cekim"') && !html.includes('#cekim')); assert.ok(!html.includes('Gizli Kişi')); ok('published: new film is on the site, no comparison, no link to it, no name from the permission');
+{ const words = (x) => x.replace(/<script[\s\S]*?<\/script>/g, ''); assert.ok(words(html).includes('Gerçek çekim.') && !words(html).includes('cr-watch') && !words(html).includes('cr-picks')); for (const l of ['tr', 'en', 'az', 'ar']) for (const x of ['', '/apply', '/request-proposal']) { const h = await (await fetch(`${APP}/${l}/creators${x}`)).text(); assert.ok(!/film\/(bag|coffee)/.test(h), l + x); if (x === '/apply') assert.ok(h.includes(poster.name)); } assert.ok((await (await fetch(`${APP}/api/creators/opening`)).text()).includes(poster.name)); ok('one real film: no choice and no link to it; the concept people are gone from the page, both forms and the passage, in four languages'); }
 let m = await fetch(`${APP}/media/creators/${video.name}`, { redirect: 'manual' }); assert.equal(m.status, 302); m = await fetch(m.headers.get('location'), { headers: { Range: 'bytes=0-99' } }); assert.equal(m.status, 206); ok('its file is served in parts');
 await call('/api/admin/creators/site', editor, { action: 'consent', film: next.films.opening.id, status: 'withdrawn', holder: 'Gizli Kişi' }); await wait(300);
 html = await page(); assert.ok(!html.includes(video.name) && html.includes('/creators/film/bag')); assert.equal((await fetch(`${APP}/media/creators/${video.name}`, { redirect: 'manual' })).status, 404); ok('permission withdrawn: the film leaves the site at once, the concept film is back');

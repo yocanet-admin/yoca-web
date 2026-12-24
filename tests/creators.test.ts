@@ -151,6 +151,8 @@ test('Turkish Creators texts: one voice per form, agreed names, honest reading t
   for (const key of ['briefTitle', 'briefText', 'need', 'needHint', 'summary', 'usage', 'many', 'send', 'doneText', 'errName', 'errEmail', 'errCompany', 'errSummary', 'errChoice', 'errSend', 'errMany', 'errSpam', 'errPreview'] as const) assert.doesNotMatch(w[key], /(?:sin|sın|sün|sun|rın|rin| yaz| dene| işaretle| ekle)[.?]/, key);
   assert.equal(new Set(BUILT_IN_ARTICLES.map((one) => readingTime(one.text.tr.body, t.academy.reading))).size, BUILT_IN_ARTICLES.length);
   assert.equal(readingTime('söz '.repeat(420), t.academy.reading), '2 dk okuma');
+  // What the films do not show is not promised: no finished recipe, no working day in a small bag.
+  assert.doesNotMatch(JSON.stringify(BUILT_IN.examples.map((one) => [one.name.tr, one.format.tr, one.idea.tr])), /tarif|hazırlarım|iş günü/i);
   // No promise of results, price or unlimited changes in what a brand reads before the form.
   assert.doesNotMatch(JSON.stringify([t.hero, t.services, t.how]).toLocaleLowerCase('tr'), /garanti|sınırsız|ücretsiz/);
   for (const one of BUILT_IN.examples) for (const l of Object.keys(CREATORS_COPY)) assert.ok(one.name[l as 'tr'] && one.idea[l as 'tr'] && one.use[l as 'tr'] && one.format[l as 'tr'], one.id + l);

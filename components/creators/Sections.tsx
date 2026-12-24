@@ -23,7 +23,7 @@ export function Services({ t, base }: { t: CreatorsCopy['services']; base: strin
         <h2 className="cr-display max-w-[17ch] text-[clamp(38px,4.8vw,84px)] leading-[0.98]">{t.title}</h2>
         <div className="mt-10 grid gap-x-[5vw] lg:mt-14 lg:grid-cols-2">
           {t.main.map((service) => (
-            <article key={service.key} className="flex flex-col items-start border-t-2 border-black py-7 lg:pb-12 lg:pt-8">
+            <article key={service.key} className="flex flex-col items-start border-t-2 border-black py-7 lg:pb-10 lg:pt-8">
               <h3 className="cr-display text-[clamp(30px,3.1vw,54px)] leading-[1]">{service.name}</h3>
               <p className="mb-6 mt-4 max-w-[46ch] text-[18px] font-medium leading-snug lg:text-[21px]">{service.text}</p>
               <Link href={brief + service.key} className="cr-button mt-auto bg-black text-center leading-tight text-white hover:bg-[#A2FF00] hover:text-black">{service.cta}</Link>
@@ -31,15 +31,18 @@ export function Services({ t, base }: { t: CreatorsCopy['services']; base: strin
           ))}
         </div>
         <p className="flex flex-wrap items-baseline justify-between gap-x-10 gap-y-2 border-t-2 border-black py-6">
-          <span className="max-w-[60ch] text-[18px] leading-snug lg:text-[21px]"><strong className="font-bold">{t.both.name}.</strong> {t.both.text}</span>
+          <span className="text-[18px] font-bold leading-snug lg:text-[21px]">{t.both.name}</span>
           <Link href={`${brief}ugc,influencer`} className="inline-flex min-h-12 items-center text-[19px] font-bold underline decoration-2 underline-offset-[6px] hover:decoration-[6px]">{t.both.cta}</Link>
         </p>
-        <div className="mt-6 bg-[#F6F3EC] p-5 sm:p-8 lg:mt-10">
-          <h3 className="text-[22px] font-bold tracking-[-0.03em] lg:text-[28px]">{t.offer}</h3>
-          <dl className="mt-5 grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-5">
+        <details className="cr-more bg-[#F6F3EC] px-5 py-3 sm:px-8">
+          <summary className="flex min-h-14 cursor-pointer flex-wrap items-center gap-x-8 gap-y-1 py-1">
+            <span className="flex items-center gap-3 text-[20px] font-bold tracking-[-0.02em] underline-offset-4 hover:underline lg:text-[24px]">{t.offer}<span aria-hidden="true" className="cr-plus" /></span>
+            <span className="text-[17px] text-black/75">{t.ads}</span>
+          </summary>
+          <dl className="grid gap-x-6 gap-y-4 pb-5 pt-4 sm:grid-cols-2 lg:grid-cols-5">
             {t.terms.map((term) => <div key={term.name} className="border-t border-black/30 pt-3"><dt className="text-[17px] font-bold leading-tight">{term.name}</dt><dd className="mt-1 text-[16px] leading-snug text-black/75">{term.text}</dd></div>)}
           </dl>
-        </div>
+        </details>
       </div>
     </section>
   );
