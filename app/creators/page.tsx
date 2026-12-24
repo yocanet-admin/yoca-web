@@ -21,7 +21,7 @@ export default async function CreatorsPage() {
       <Hero t={t.hero} film={site.opening} words={t.film} concept={t.concept} base={base} locale={locale} />
       {site.pair && <View t={t.view} film={t.film} concept={t.concept} locale={locale} pair={site.pair} />}
       <Selected t={t.selected} film={t.film} concept={t.concept} locale={locale} examples={site.examples} />
-      <How t={t.how} concept={t.concept} site={site} />
+      <How t={t.how} film={t.film} concept={t.concept} />
       <Services t={t.services} base={base} />
       <Academy t={t.academy} base={base} articles={articles} locale={locale} />
       <Closing t={t.closing} hero={t.hero} back={t.nav.back} base={base} site={site} />

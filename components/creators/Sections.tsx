@@ -1,10 +1,10 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from 'next/link';
 import Film from '@/components/creators/Film';
+import Flow from '@/components/creators/Flow';
 import { listed, type Article } from '@/lib/creators/academy';
 import type { CreatorsCopy } from '@/lib/creators/copy';
-import { HERO_STILLS } from '@/lib/creators/films';
-import { BUILT_IN, say, type PublicSite, type SiteFilm } from '@/lib/creators/site';
+import { say, type PublicSite, type SiteFilm } from '@/lib/creators/site';
 import { readingMinutes } from '@/lib/markdown';
 import type { Locale } from '@/types';
 
@@ -32,39 +32,12 @@ export function Selected({ t, film, concept, locale, examples }: { t: CreatorsCo
   );
 }
 
-/** One shoot told as five frames of a contact sheet. Every frame comes from the films on this page, so a new shoot replaces them all. */
-export function How({ t, concept, site }: { t: CreatorsCopy['how']; concept: string; site: PublicSite }) {
-  const { opening, pair } = site;
-  const at = (film: SiteFilm) => `${film.focus.desktop[0]}% ${film.focus.desktop[1]}%`;
-  const still = (film: SiteFilm) => film.small || film.poster;
-  const own = opening.id === BUILT_IN.films.opening?.id;
-  const frames = [
-    { src: site.product || still(opening), at: '50% 50%', zoom: 1 },
-    ...(own
-      ? [['70% 46%', 2.1], ['40% 48%', 1.15], ['50% 40%', 1], ['50% 45%', 1]].map(([place, zoom], i) => ({ src: HERO_STILLS[i], at: String(place), zoom: Number(zoom), mark: i === 3 }))
-      : [
-          { src: still(opening), at: at(opening), zoom: 1.25 },
-          pair ? { src: still(pair.room), at: '66% 50%', zoom: 1 } : { src: still(opening), at: '50% 60%', zoom: 1 },
-          { src: still(pair?.phone ?? opening), at: at(pair?.phone ?? opening), zoom: 1 },
-          { src: still(opening), at: '6% 38%', zoom: 1.9, mark: true },
-        ]),
-  ] as Array<{ src: string; at: string; zoom: number; mark?: boolean }>;
+/** How a brief becomes a video: one moving table, five stops. */
+export function How({ t, film, concept }: { t: CreatorsCopy['how']; film: CreatorsCopy['film']; concept: string }) {
   return (
-    <section id="how" className="scroll-mt-16 overflow-hidden bg-white py-20 text-black lg:py-32">
-      <h2 className="cr-display mx-auto max-w-[1720px] px-5 lg:px-10 text-[clamp(40px,5.4vw,96px)] leading-[0.96] sm:px-8">{t.title}</h2>
-      <ol className="cr-sheet mx-auto mt-10 flex max-w-[1720px] gap-3 overflow-x-auto px-5 pb-2 sm:px-8 lg:px-10 lg:mt-16 lg:grid lg:grid-cols-5 lg:gap-4 lg:overflow-visible" tabIndex={0} aria-label={t.title}>
-        {t.steps.map((step, index) => (
-          <li key={step.name} className="w-[68vw] max-w-[320px] flex-none lg:w-auto lg:max-w-none">
-            <div className="relative aspect-[4/5] overflow-hidden bg-[#e6e2da]">
-              <img src={frames[index].src} alt="" loading="lazy" className="h-full w-full object-cover" style={{ objectPosition: frames[index].at, transform: `scale(${frames[index].zoom})`, transformOrigin: frames[index].at }} />
-              {frames[index].mark && <span aria-hidden="true" className="cr-marks absolute inset-[14%]" />}
-            </div>
-            <h3 className="mt-5 text-[clamp(23px,1.9vw,30px)] font-bold tracking-[-0.03em]">{step.name}</h3>
-            <p className="mt-1.5 max-w-[26ch] text-[17px] leading-snug text-black/75">{step.text}</p>
-          </li>
-        ))}
-      </ol>
-      {opening.kind === 'concept' && <p className="mx-auto mt-6 max-w-[1720px] px-5 text-[15px] text-black/70 sm:px-8 lg:px-10">{concept}</p>}
+    <section id="how" className="scroll-mt-16 overflow-hidden bg-white py-20 text-black lg:py-28">
+      <h2 className="cr-display mx-auto mb-8 max-w-[1720px] px-5 text-[clamp(40px,5.4vw,96px)] leading-[0.96] sm:px-8 lg:mb-14 lg:px-10">{t.title}</h2>
+      <Flow t={t} film={film} concept={concept} />
     </section>
   );
 }

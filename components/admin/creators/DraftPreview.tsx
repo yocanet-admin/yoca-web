@@ -37,7 +37,7 @@ export default function DraftPreview() {
       <Hero t={t.hero} film={site.opening} words={t.film} concept={t.concept} base="" locale={locale} />
       {site.pair && <View t={t.view} film={t.film} concept={t.concept} locale={locale} pair={site.pair} />}
       <Selected t={t.selected} film={t.film} concept={t.concept} locale={locale} examples={site.examples} />
-      <How t={t.how} concept={t.concept} site={site} />
+      <How t={t.how} film={t.film} concept={t.concept} />
       <Closing t={t.closing} hero={t.hero} back={t.nav.back} base="" site={site} />
     </div>
   );
