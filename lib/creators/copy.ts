@@ -10,6 +10,8 @@ export interface CreatorsCopy {
   /** about: opens what there is to know about the film that is on (idea, use: its labels). made / real: how the film came about; a real one is on the site only with a recorded permission. */
   hero: { eyebrow: string; title: string; text: string; offer: string; watch: string; group: string; about: string; idea: string; use: string; made: string; real: string };
   film: { play: string; pause: string; full: string; leave: string; mute: string; unmute: string; captions: string; failed: string; retry: string; noSound: string; noCaptions: string };
+  /** The thinking behind the examples. title: when all of them tell one product; mixed: otherwise. */
+  ideas: { title: string; text: string; mixed: string; mixedText: string; watch: string };
   view: { title: string; text: string; group: string; behind: string; ready: string };
   how: { title: string; steps: Named[] };
   services: { title: string; main: Array<Named & { key: Service; cta: string }>; both: { name: string; cta: string }; offer: string; /** Said even while the details are closed. */ ads: string; terms: Named[] };
@@ -28,6 +30,7 @@ const tr: CreatorsCopy = {
   concept: 'Konsept film · Yapay zekâ',
   hero: { eyebrow: 'UGC & Influencer Marketing', title: 'Markanız için içerik üretiyoruz.', text: 'İçerik üreticilerini seçiyor, video fikrini geliştiriyor ve kampanyanızı çekimden yayına kadar yönetiyoruz.', offer: 'Teklif al', watch: 'Örnekleri izle', group: 'Örnek seç', about: 'Film hakkında', idea: 'Fikir', use: 'Önerilen kullanım', made: 'Bu film ve içindeki kişi yapay zekâyla oluşturuldu. Bir müşteri kampanyasına ait değildir.', real: 'Gerçek çekim. Filmdeki kişinin kullanım izni kayıtlı.' },
   film: { play: 'Oynat', pause: 'Duraklat', full: 'Tam ekran izle', leave: 'Tam ekrandan çık', mute: 'Sesi kapat', unmute: 'Sesi aç', captions: 'Altyazı', failed: 'Film yüklenemedi.', retry: 'Yeniden dene', noSound: 'Bu görüntüde ses yok', noCaptions: 'Bu görüntüde altyazı yok' },
+  ideas: { title: 'Bir ürün, üç fikir.', text: 'Aynı güneş kremi için üç farklı anlatım hazırladık. Kampanyanızda da her videonun neyi göstereceğini çekimden önce birlikte belirliyoruz.', mixed: 'Her videonun bir fikri var.', mixedText: 'Kampanyanızda da her videonun neyi göstereceğini çekimden önce birlikte belirliyoruz.', watch: 'Filmi izle' },
   view: {
     title: 'Aynı an, iki bakış.', text: 'Bir pencere, bir telefon ve ışığı tanıyan biri. İyi içerik küçük bir ev köşesinden çıkıyor.', group: 'Kamera açısı', behind: 'Kamera arkası', ready: 'Yayına hazır',
   },
@@ -72,6 +75,7 @@ const en: CreatorsCopy = {
   concept: 'Concept film · Made with AI',
   hero: { eyebrow: 'UGC & Influencer Marketing', title: 'We make content for your brand.', text: 'We choose the creators, develop the video idea and run your campaign from the shoot to publishing.', offer: 'Get a proposal', watch: 'Watch the examples', group: 'Choose an example', about: 'About this film', idea: 'The idea', use: 'Suggested use', made: 'This film and the person in it were made with AI. It does not belong to a client campaign.', real: 'A real shoot. The person in the film has given a recorded permission.' },
   film: { play: 'Play', pause: 'Pause', full: 'Watch full screen', leave: 'Leave full screen', mute: 'Mute', unmute: 'Turn sound on', captions: 'Captions', failed: 'The film could not be loaded.', retry: 'Try again', noSound: 'This picture has no sound', noCaptions: 'This picture has no captions' },
+  ideas: { title: 'One product, three ideas.', text: 'We told the same sunscreen in three different ways. For your campaign too, we settle together what each video shows before anyone films.', mixed: 'Every video has an idea.', mixedText: 'For your campaign too, we settle together what each video shows before anyone films.', watch: 'Watch the film' },
   view: {
     title: 'One moment, two views.', text: 'A window, a phone and someone who knows the light. Good content comes out of a small corner at home.', group: 'Camera angle', behind: 'Behind the camera', ready: 'Ready to publish',
   },
@@ -112,6 +116,7 @@ const az: CreatorsCopy = {
   concept: 'Konsept film · Süni intellekt',
   hero: { eyebrow: 'UGC & Influencer Marketing', title: 'Brendin üçün məzmun yaradırıq.', text: 'Kreatorları seçir, video ideyasını hazırlayır və kampaniyanı çəkilişdən yayıma qədər idarə edirik.', offer: 'Təklif al', watch: 'Nümunələrə bax', group: 'Nümunə seç', about: 'Film haqqında', idea: 'İdeya', use: 'Tövsiyə olunan istifadə', made: 'Bu film və içindəki insan süni intellektlə yaradılıb. Heç bir müştəri kampaniyasına aid deyil.', real: 'Real çəkiliş. Filmdəki insanın istifadə icazəsi qeydə alınıb.' },
   film: { play: 'Oynat', pause: 'Dayandır', full: 'Tam ekranda izlə', leave: 'Tam ekrandan çıx', mute: 'Səsi bağla', unmute: 'Səsi aç', captions: 'Altyazı', failed: 'Film yüklənmədi.', retry: 'Yenidən cəhd et', noSound: 'Bu görüntüdə səs yoxdur', noCaptions: 'Bu görüntüdə altyazı yoxdur' },
+  ideas: { title: 'Bir məhsul, üç ideya.', text: 'Eyni günəş kremini üç fərqli şəkildə danışdıq. Kampaniyanda da hər videonun nəyi göstərəcəyini çəkilişdən əvvəl birlikdə müəyyən edirik.', mixed: 'Hər videonun bir ideyası var.', mixedText: 'Kampaniyanda da hər videonun nəyi göstərəcəyini çəkilişdən əvvəl birlikdə müəyyən edirik.', watch: 'Filmə bax' },
   view: {
     title: 'Eyni an, iki baxış.', text: 'Bir pəncərə, bir telefon və işığı tanıyan biri. Yaxşı məzmun evin kiçik bir küncündən çıxır.', group: 'Kamera bucağı', behind: 'Kamera arxası', ready: 'Yayıma hazır',
   },
@@ -151,6 +156,7 @@ const ar: CreatorsCopy = {
   concept: 'فيلم تصوّري · ذكاء اصطناعي',
   hero: { eyebrow: 'UGC & Influencer Marketing', title: 'نصنع المحتوى لعلامتك.', text: 'نختار صنّاع المحتوى، ونطوّر فكرة الفيديو، وندير حملتك من التصوير إلى النشر.', offer: 'اطلب عرضًا', watch: 'شاهد الأمثلة', group: 'اختر مثالًا', about: 'عن هذا الفيلم', idea: 'الفكرة', use: 'الاستخدام المقترح', made: 'أُنشئ هذا الفيلم والشخص الظاهر فيه بالذكاء الاصطناعي، ولا يعود إلى حملة لأي عميل.', real: 'تصوير حقيقي. إذن استخدام الشخص الظاهر في الفيلم مسجّل لدينا.' },
   film: { play: 'تشغيل', pause: 'إيقاف مؤقت', full: 'شاهد بملء الشاشة', leave: 'الخروج من ملء الشاشة', mute: 'كتم الصوت', unmute: 'تشغيل الصوت', captions: 'الترجمة', failed: 'تعذّر تحميل الفيلم.', retry: 'حاول مجددًا', noSound: 'لا صوت في هذه اللقطة', noCaptions: 'لا ترجمة في هذه اللقطة' },
+  ideas: { title: 'منتج واحد، ثلاث أفكار.', text: 'قدّمنا واقي الشمس نفسه بثلاث طرق مختلفة. وفي حملتك أيضًا نحدّد معًا ما سيُظهره كل فيديو قبل التصوير.', mixed: 'لكل فيديو فكرة.', mixedText: 'في حملتك أيضًا نحدّد معًا ما سيُظهره كل فيديو قبل التصوير.', watch: 'شاهد الفيلم' },
   view: {
     title: 'لحظة واحدة، نظرتان.', text: 'نافذة وهاتف وشخص يعرف الضوء. المحتوى الجيد يخرج من ركن صغير في المنزل.', group: 'زاوية الكاميرا', behind: 'خلف الكاميرا', ready: 'جاهز للنشر',
   },

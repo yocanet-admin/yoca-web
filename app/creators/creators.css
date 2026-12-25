@@ -123,7 +123,45 @@ body:has([data-full]) .cookie-box { display: none; }
   .cr-stand { align-content: start; grid-template-columns: var(--film-w) clamp(84px, 7vw, 112px); gap: 0 16px; padding: 0; padding-inline-end: clamp(40px, 5vw, 120px); }
   .cr-player-open:not([data-full]) .cr-spoken { min-height: 34px; }
 }
-@media (min-width: 1024px) and (orientation: landscape) and (max-height: 700px) { .cr-ways { margin-top: 20px; } .cr-lead { margin-top: 14px; } .cr-hero .cr-button { min-height: 54px; } .cr-picks img { aspect-ratio: 1; } .cr-player-open:not([data-full]) .cr-kind { font-size: 12px; } }
+@media (min-width: 1024px) and (orientation: landscape) and (max-height: 700px) { .cr-hero { --film-h: max(280px, calc(100svh - 72px - 206px)); } .cr-player-open:not([data-full]) { grid-template: 'film' auto 'kind' auto 'about' auto 'keys' auto 'spoken' auto / minmax(0, 1fr); } .cr-player-open:not([data-full]) .cr-kind { padding-top: 6px; } .cr-player-open:not([data-full]) .cr-about summary { min-height: 40px; } .cr-player-open:not([data-full]) .cr-keys { padding-top: 0; } .cr-ways { margin-top: 20px; } .cr-lead { margin-top: 14px; } .cr-hero .cr-button { min-height: 54px; } .cr-picks img { aspect-ratio: 1; } .cr-player-open:not([data-full]) .cr-kind { font-size: 12px; } }
+
+/* The idea behind each film. Phones: picture beside the words; wide screens: three columns. */
+.cr-ideas { padding: 56px 20px 48px; background: #141210; color: #fff; scroll-margin-top: 72px; }
+.cr-ideas > * { max-width: 1640px; margin-inline: auto; }
+.cr-ideas-head h2 { font-size: clamp(40px, 6.4vw, 116px); line-height: 0.98; }
+.cr-ideas-head p { margin-top: 16px; max-width: 48ch; font-size: 18px; font-weight: 500; line-height: 1.4; color: rgba(255, 255, 255, 0.86); }
+.cr-ideas ul { display: grid; gap: 28px; margin-top: 36px; }
+.cr-ideas li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px; align-items: start; }
+.cr-idea-picture { display: block; width: 100%; overflow: hidden; background: #2a2724; }
+.cr-idea-picture img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@media (hover: hover) { .cr-ideas li:has(button:hover) img { transform: scale(1.035); } }
+.cr-ideas h3 { font-size: 21px; font-weight: 700; line-height: 1.16; letter-spacing: -0.03em; text-wrap: pretty; }
+[dir='rtl'] .cr-ideas h3 { letter-spacing: 0; line-height: 1.35; }
+.cr-ideas li p { margin-top: 8px; font-size: 16px; line-height: 1.4; color: rgba(255, 255, 255, 0.86); }
+.cr-ideas li .cr-idea-use { font-size: 15px; color: rgba(255, 255, 255, 0.72); }
+.cr-idea-use span { display: block; font-weight: 700; }
+.cr-idea-watch { display: inline-flex; min-height: 48px; align-items: center; gap: 10px; margin-top: 4px; font-size: 17px; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.cr-idea-watch svg { width: 15px; height: 15px; color: #a2ff00; }
+[dir='rtl'] .cr-idea-watch svg { transform: scaleX(-1); }
+.cr-idea-watch:hover { text-decoration-color: #a2ff00; text-decoration-thickness: 5px; }
+.cr-ideas-kind { margin-top: 28px; border-top: 1px solid rgba(255, 255, 255, 0.24); padding-top: 14px; font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.82); }
+.cr-ideas :focus-visible { box-shadow: 0 0 0 5px #141210; }
+@media (min-width: 640px) { .cr-ideas { padding-inline: 32px; } }
+@media (min-width: 768px) {
+  .cr-ideas { padding-block: 88px 56px; }
+  .cr-ideas ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 32px); margin-top: 48px; }
+  .cr-ideas li { display: flex; height: 100%; flex-direction: column; gap: 20px; }
+  .cr-ideas li > div { display: flex; flex: 1; flex-direction: column; align-items: flex-start; }
+  .cr-ideas h3 { font-size: clamp(22px, 2.3vw, 38px); }
+  .cr-ideas li p { font-size: clamp(16px, 1.25vw, 19px); }
+  .cr-ideas li .cr-idea-use { margin-top: 14px; font-size: 16px; }
+  .cr-idea-watch { margin-top: auto; padding-top: 12px; }
+}
+@media (min-width: 1024px) {
+  .cr-ideas { padding: 112px 40px 64px; }
+  .cr-ideas-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 5vw; align-items: end; }
+  .cr-ideas-head p { margin: 0 0 6px; font-size: 20px; }
+}
 
 /* Two cameras, one moment. --x --y --s: the phone in the room picture (View.tsx); --p: how far the film has stepped back into it. */
 .cr-stage { --p: 1; position: relative; aspect-ratio: 9 / 10; width: 100%; overflow: hidden; background: #c9dde8; }

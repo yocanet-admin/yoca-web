@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Hero from '@/components/creators/Hero';
+import Ideas from '@/components/creators/Ideas';
 import { CreatorCall, How, Services } from '@/components/creators/Sections';
 import View from '@/components/creators/View';
 import { listed } from '@/lib/creators/academy';
@@ -20,6 +21,7 @@ export default async function CreatorsPage() {
   return (
     <>
       <Hero t={t.hero} films={site.films} words={t.film} concept={t.concept} base={base} locale={locale} />
+      <Ideas t={t.ideas} use={t.hero.use} films={site.films} concept={t.concept} locale={locale} />
       <Services t={t.services} base={base} />
       <How t={t.how} film={t.film} concept={t.concept} />
       {site.pair && <View t={t.view} film={t.film} concept={t.concept} locale={locale} pair={site.pair} />}

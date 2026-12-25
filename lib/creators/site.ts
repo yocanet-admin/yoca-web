@@ -1,5 +1,5 @@
 import type { Locale } from '@/types';
-import { BAG_CUES, BAG_FILM, COFFEE_CUES, COFFEE_FILM } from '@/lib/creators/films';
+import { BAG_CUES, BAG_FILM, COFFEE_CUES, COFFEE_FILM, DOOR_CUES, DOOR_FILM, POUCH_CUES, POUCH_FILM, TABLE_CUES, TABLE_FILM } from '@/lib/creators/films';
 
 /**
  * Yoca Creators — the media document (V4): which films the site shows and
@@ -78,6 +78,7 @@ const base = (id: string, film: typeof BAG_FILM, more: Partial<SiteFilm>): SiteF
   name: blank(), format: blank(), note: blank(), idea: blank(), use: blank(), alt: blank(), focus: { mobile: [50, 30], desktop: [50, 30] }, captions: { tr: [], en: [], az: [], ar: [] }, ...more,
 });
 
+const CLEOVA: Loc = { tr: 'Üründe Cleova güneş kreminin ambalajı esas alındı.', en: 'The product follows the packaging of Cleova sunscreen.', az: 'Məhsulda Cleova günəş kreminin qablaşdırması əsas götürülüb.', ar: 'اعتمدنا في المنتج على عبوة واقي الشمس من Cleova.' };
 export const BUILT_IN: SiteDoc = {
   films: {
     // Empty until there is a film to put before the examples (the first real shoot).
@@ -89,7 +90,33 @@ export const BUILT_IN: SiteDoc = {
   pair: { offset: 0, marks: [], place: null },
   product: '/creators/film/product.webp',
   examples: [
+    base('concept-cleova-pouch', POUCH_FILM, {
+      captions: split(POUCH_CUES), focus: { mobile: [50, 34], desktop: [50, 34] }, note: CLEOVA,
+      name: { tr: 'Avuç içi kadar', en: 'Palm-sized', az: 'Ovuc içi boyda', ar: 'بحجم الكفّ' },
+      format: { tr: 'Ürün tanıtımı', en: 'Product introduction', az: 'Məhsul təqdimatı', ar: 'تعريف بالمنتج' },
+      idea: { tr: 'Ürünün boyutunu elde ve kesede göstererek anlatıyoruz.', en: 'We tell the size of the product by showing it in a hand and in a pouch.', az: 'Məhsulun ölçüsünü əldə və kisədə göstərərək danışırıq.', ar: 'نوضّح حجم المنتج بإظهاره في اليد وفي كيس صغير.' },
+      use: { tr: 'Ürün sayfası ve kısa video reklamı', en: 'Product page and short video ad', az: 'Məhsul səhifəsi və qısa video reklamı', ar: 'صفحة المنتج وإعلان فيديو قصير' },
+      alt: { tr: 'Gri tişörtlü bir kadın pencere önünde küçük turuncu güneş kremi tüpünü yüzünün yanında tutup kameraya konuşuyor, sonra tüpü bez bir keseye koyuyor.', en: 'A woman in a grey T-shirt by a window holds a small orange sunscreen tube next to her face, talks to the camera and then puts it in a cloth pouch.', az: 'Boz köynəkli qadın pəncərənin qarşısında kiçik narıncı günəş kremi tübünü üzünün yanında tutub kameraya danışır, sonra onu parça kisəyə qoyur.', ar: 'امرأة بقميص رمادي أمام النافذة تمسك أنبوب واقي شمس برتقاليًا صغيرًا بجانب وجهها وتتحدث إلى الكاميرا ثم تضعه في كيس قماشي.' },
+    }),
+    base('concept-cleova-door', DOOR_FILM, {
+      captions: split(DOOR_CUES), focus: { mobile: [50, 34], desktop: [50, 34] }, note: CLEOVA,
+      name: { tr: 'Evden çıkmadan', en: 'Before leaving', az: 'Evdən çıxmadan', ar: 'قبل الخروج' },
+      format: { tr: 'Günlük an', en: 'Everyday moment', az: 'Gündəlik an', ar: 'لحظة يومية' },
+      idea: { tr: 'Ürünü anahtar ve gözlüğün yanına koyup tanıdık bir anın içinde gösteriyoruz.', en: 'We put the product next to keys and sunglasses, inside a moment everyone knows.', az: 'Məhsulu açar və eynəyin yanına qoyub tanış bir anın içində göstəririk.', ar: 'نضع المنتج إلى جانب المفاتيح والنظارة داخل لحظة مألوفة.' },
+      use: { tr: 'Reels ve TikTok', en: 'Reels and TikTok', az: 'Reels və TikTok', ar: 'Reels وTikTok' },
+      alt: { tr: 'Lacivert kazaklı bir adam evin girişinde kameraya konuşuyor, anahtarını, gözlüğünü ve turuncu güneş kremi tüpünü gösteriyor.', en: 'A man in a navy jumper talks to the camera in a hallway and shows his keys, his sunglasses and an orange sunscreen tube.', az: 'Tünd göy sviterli kişi evin girişində kameraya danışır, açarını, eynəyini və narıncı günəş kremi tübünü göstərir.', ar: 'رجل بكنزة كحلية يتحدث إلى الكاميرا في مدخل البيت ويُظهر مفاتيحه ونظارته وأنبوب واقي الشمس البرتقالي.' },
+    }),
+    base('concept-cleova-table', TABLE_FILM, {
+      captions: split(TABLE_CUES), focus: { mobile: [56, 36], desktop: [56, 36] }, note: CLEOVA,
+      name: { tr: 'Masa başında', en: 'At the table', az: 'Masa arxasında', ar: 'على الطاولة' },
+      format: { tr: 'Çekim anı', en: 'While filming', az: 'Çəkiliş anı', ar: 'أثناء التصوير' },
+      idea: { tr: 'Çekim düzenini de kadraja alıyor, etiketi kameraya yaklaştırarak okutuyoruz.', en: 'We keep the filming set-up in the picture and bring the label close enough to read.', az: 'Çəkiliş düzənini də kadra alır, etiketi kameraya yaxınlaşdırıb oxuduruq.', ar: 'نُبقي معدّات التصوير داخل الصورة ونقرّب الملصق حتى يُقرأ.' },
+      use: { tr: 'Hikâye ve kamera arkası paylaşımı', en: 'Stories and behind-the-scenes posts', az: 'Hekayə və kamera arxası paylaşımı', ar: 'القصص ومنشورات خلف الكاميرا' },
+      alt: { tr: 'Yeşil kazaklı, kızıl saçlı bir kadın ahşap masada, üçayaktaki telefonun karşısında turuncu güneş kremi tüpünü kameraya doğru uzatıyor.', en: 'A woman with red hair and a green jumper sits at a wooden table in front of a phone on a tripod and holds an orange sunscreen tube out to the camera.', az: 'Yaşıl sviterli, kürən saçlı qadın taxta masada, üçayaqdakı telefonun qarşısında narıncı günəş kremi tübünü kameraya uzadır.', ar: 'امرأة بشعر أحمر وكنزة خضراء تجلس إلى طاولة خشبية أمام هاتف على حامل وتمدّ أنبوب واقي الشمس البرتقالي نحو الكاميرا.' },
+    }),
+    // The films before the Cleova series: off the site, kept for an editor who wants them back.
     base('concept-bag', BAG_FILM, {
+      visible: false,
       captions: split(BAG_CUES), focus: { mobile: [50, 30], desktop: [50, 30] },
       name: { tr: 'Mini çanta', en: 'Mini bag', az: 'Mini çanta', ar: 'حقيبة صغيرة' },
       idea: { tr: 'Gözlük ve anahtarın çantada nasıl durduğunu gösteriyoruz.', en: 'We show how sunglasses and keys sit in the bag.', az: 'Eynək və açarların çantada necə durduğunu göstəririk.', ar: 'نُظهر كيف توضع النظارة والمفاتيح في الحقيبة.' },
@@ -98,6 +125,7 @@ export const BUILT_IN: SiteDoc = {
       alt: { tr: 'Mavi tişörtlü bir üretici sokakta küçük yeşil çantasını kameraya gösterip gözlüğünü ve anahtarlarını içine koyuyor.', en: 'A creator in a blue shirt shows his small green bag to the camera on the street and puts his sunglasses and keys in.', az: 'Mavi köynəkli kreator küçədə kiçik yaşıl çantasını kameraya göstərib eynəyini və açarlarını içinə qoyur.', ar: 'صانع محتوى بقميص أزرق يُري الكاميرا حقيبته الخضراء الصغيرة في الشارع ويضع فيها نظارته ومفاتيحه.' },
     }),
     base('concept-coffee', COFFEE_FILM, {
+      visible: false,
       captions: split(COFFEE_CUES), focus: { mobile: [50, 30], desktop: [50, 30] },
       name: { tr: 'Kavra', en: 'Kavra', az: 'Kavra', ar: 'Kavra' },
       idea: { tr: 'Kahveyi mutfakta, buzlu bardağa dökülürken gösteriyoruz.', en: 'We show the coffee in a kitchen, as it is poured over ice.', az: 'Qəhvəni mətbəxdə, buzlu stəkana süzülərkən göstəririk.', ar: 'نعرض القهوة في مطبخ وهي تُصبّ فوق الثلج.' },
@@ -165,16 +193,26 @@ export function publicSite(doc: SiteDoc, blocked: string[] = []): PublicSite {
   // The featured film goes first: the place of the first real shoot.
   const films = [doc.films.opening, ...doc.examples].filter((f): f is SiteFilm => show(f) !== null);
   return {
-    films: films.length ? films : BUILT_IN.examples,
+    films: films.length ? films : BUILT_IN.examples.filter((f) => f.visible),
     pair: samePair(room, phone) ? { ...doc.pair, room: room as SiteFilm, phone: phone as SiteFilm } : null,
     product: doc.product,
   };
 }
 
-/** First frame in every size there is: films that ship with the code have four, an uploaded one has its cover and the lighter one made with it. */
-const shipped = (film: SiteFilm) => /^\/creators\/film\/(bag|coffee)\.webp$/.test(film.poster);
-export const posterSet = (film: SiteFilm) => (film.small ? `${shipped(film) ? `${film.poster.replace('.webp', '-560.webp')} 560w, ` : ''}${film.small} 800w, ${film.poster} ${film.width}w` : undefined);
-export const thumbnail = (film: SiteFilm) => (shipped(film) ? film.poster.replace('.webp', '-240.webp') : film.small || film.poster);
+/** First frame in every size there is: films that ship with the code have more, an uploaded one has its cover and the lighter one made with it. */
+const shipped = (film: SiteFilm) => /^\/creators\/film\/(bag|coffee|cleova-[a-z]+)\.webp$/.test(film.poster);
+const cut = (film: SiteFilm, name: string) => film.poster.replace('.webp', `-${name}.webp`);
+export const posterSet = (film: SiteFilm) => {
+  if (!film.small) return undefined;
+  const middle = shipped(film) ? `${cut(film, '560')} 560w, ` : '';
+  return `${middle}${film.small === cut(film, '560') ? '' : `${film.small} 800w, `}${film.poster} ${film.width}w`;
+};
+export const thumbnail = (film: SiteFilm) => (shipped(film) ? cut(film, '240') : film.small || film.poster);
+const SERIES = 'concept-cleova-';
+/** A telling moment of the film, 4:5; an uploaded film shows its cover. */
+export const stillOf = (film: SiteFilm) => (film.id.startsWith(SERIES) && shipped(film) ? cut(film, 'still') : film.small || film.poster);
+/** Do these films tell one and the same product? Only then does the page say so. */
+export const oneProduct = (films: SiteFilm[]) => films.length === 3 && films.every((film) => film.id.startsWith(SERIES));
 
 /** Does the public site show this file right now? */
 export function showsFile(site: PublicSite, name: string) {

@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createTurns } from '../components/creators/turns';
@@ -7,10 +8,12 @@ import { closedFor, LIVE_PROJECT, mayNotify, TEST_PROJECT } from '../lib/creator
 import { sniff } from '../lib/creators/files';
 import { BUDGETS, CATEGORIES, fingerprint, missing, PLATFORMS, readSubmission, SERVICES, TR, USAGE } from '../lib/creators/request';
 import { campaignOf, formName } from '../lib/creators/measure';
-import { BUILT_IN, linesToText, problems, publicSite, readDoc, replaceVideo, sameMoment, setSlot, showsFile, textToLines } from '../lib/creators/site';
+import { BUILT_IN, linesToText, oneProduct, posterSet, problems, publicSite, readDoc, replaceVideo, sameMoment, setSlot, showsFile, stillOf, textToLines, thumbnail } from '../lib/creators/site';
 import { canOpen, creatorsHome } from '../lib/admin/roles';
 
 const id = '11111111-2222-3333-4444-555555555555';
+/** The films visitors see; the two before them are kept, but hidden. */
+const SHOWN = ['concept-cleova-pouch', 'concept-cleova-door', 'concept-cleova-table'];
 /** Two angles of one shoot, made from films that ship with the code. */
 const angle = (from: number, name: string, change = {}) => ({ ...structuredClone(BUILT_IN.examples[from]), id: name, shoot: 'a', ...change });
 const TWO = { ...BUILT_IN, films: { ...BUILT_IN.films, phone: angle(0, 'two-phone'), room: angle(1, 'two-room') }, pair: { offset: 0, marks: [[0, 0], [0.5, 1.5], [1.25, 2.75], [3.25, 4.25], [4.25, 4.9], [6, 6]] as Array<[number, number]>, place: null } };
@@ -44,11 +47,11 @@ test('a new video is real, hidden and unpaired, so the old room is never shown w
 test('blocked and hidden films are left out; the examples stay; a featured film goes first; with nothing left the built-in films are back', () => {
   const doc = setSlot(BUILT_IN, 'opening', { ...replaceVideo(BUILT_IN.films.opening, clip), visible: true });
   assert.equal(showsFile(publicSite(doc), `${id}.mp4`), true);
-  assert.deepEqual(publicSite(doc).films.map((f) => f.id), ['film-new', 'concept-bag', 'concept-coffee']);
-  const site = publicSite(doc, ['film-new', 'concept-bag']);
+  assert.deepEqual(publicSite(doc).films.map((f) => f.id), ['film-new', ...SHOWN]);
+  const site = publicSite(doc, ['film-new', ...SHOWN.slice(0, 2)]);
   assert.equal(showsFile(site, `${id}.mp4`), false);
-  assert.deepEqual(site.films.map((f) => f.id), ['concept-coffee']);
-  assert.equal(publicSite(doc, ['film-new', 'concept-bag', 'concept-coffee']).films.length, 2);
+  assert.deepEqual(site.films.map((f) => f.id), SHOWN.slice(2));
+  assert.deepEqual(publicSite(doc, ['film-new', ...SHOWN]).films.map((f) => f.id), SHOWN);
 });
 
 test('the same moment in both angles, with marks and with a plain offset', () => {
@@ -156,4 +159,25 @@ test('Turkish Creators texts: one voice per form, agreed names, honest reading t
   // No promise of results, price or unlimited changes in what a brand reads before the form.
   assert.doesNotMatch(JSON.stringify([t.hero, t.services, t.how]).toLocaleLowerCase('tr'), /garanti|sınırsız|ücretsiz/);
   for (const one of BUILT_IN.examples) for (const l of Object.keys(CREATORS_COPY)) assert.ok(one.name[l as 'tr'] && one.idea[l as 'tr'] && one.use[l as 'tr'] && one.format[l as 'tr'], one.id + l);
+});
+
+test('the Cleova series: three labelled concept films, words within the film, every picture file there, the old films kept but hidden', () => {
+  const { films } = publicSite(BUILT_IN);
+  assert.deepEqual(films.map((f) => f.id), SHOWN);
+  assert.equal(oneProduct(films), true);
+  assert.equal(oneProduct([...films.slice(0, 2), { ...films[2], id: 'film-new' }]), false);
+  assert.deepEqual(BUILT_IN.examples.filter((f) => !f.visible).map((f) => f.id), ['concept-bag', 'concept-coffee']);
+  const length: Record<string, number> = { 'concept-cleova-table': 8 };
+  for (const film of BUILT_IN.examples) {
+    assert.equal(film.kind, 'concept');
+    const files = [film.src, film.poster, thumbnail(film), stillOf(film), ...posterSet(film)!.split(', ').map((one) => one.split(' ')[0])];
+    for (const file of files) assert.ok(existsSync(`public${file}`), file);
+  }
+  for (const film of films) {
+    const counts = Object.values(film.captions).map((lines) => lines.length);
+    assert.equal(new Set(counts).size, 1, film.id);
+    for (const lines of Object.values(film.captions)) assert.ok(lines.at(-1)!.to <= (length[film.id] ?? 10), film.id);
+    // Nothing about what the product does for the skin: only what the picture shows.
+    assert.doesNotMatch(JSON.stringify([film.idea, film.captions, film.name]).toLocaleLowerCase('tr'), /korur|koruyor|su geçirmez|nemlendir|leke|protects|water/);
+  }
 });

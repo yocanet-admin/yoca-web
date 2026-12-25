@@ -19,13 +19,15 @@ interface Props {
   className?: string;
   /** Grows by one each time the page asks for the film to run. */
   play?: number;
+  /** Grows by one each time the page asks for the film over the page. */
+  over?: number;
   onRunning?: (running: boolean) => void;
   /** What the film is: stands right below the picture. */
   about?: React.ReactNode;
 }
 
 /** One film: the whole picture in its own proportions, nothing on top of it. */
-export default function Film({ film, t, concept, locale, layout, priority, sizes, className = '', play = 0, onRunning, about }: Props) {
+export default function Film({ film, t, concept, locale, layout, priority, sizes, className = '', play = 0, over = 0, onRunning, about }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
@@ -55,17 +57,32 @@ export default function Film({ film, t, concept, locale, layout, priority, sizes
   const shell = useRef<HTMLDivElement>(null);
   const player = useRef<HTMLDivElement>(null);
   const [full, setFull] = useState(false);
+  const back = useRef<HTMLElement | null>(null);
   const leave = useCallback(() => {
     setFull(false);
-    if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
-    player.current?.querySelector<HTMLElement>('[data-full-key]')?.focus();
+    // Back to where it was opened from, without moving the page. While the browser's own full screen is on, nothing outside the player can take the focus.
+    const settle = () => (back.current?.isConnected ? back.current : player.current?.querySelector<HTMLElement>('[data-full-key]'))?.focus({ preventScroll: true });
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined).then(settle);
+    else settle();
   }, []);
-  const enter = () => {
+  const grow = useCallback(() => {
     if (shell.current) shell.current.style.minHeight = `${shell.current.offsetHeight}px`;
     setFull(true);
-    if (!running) toggle();
     void player.current?.requestFullscreen?.().catch(() => undefined);
+  }, []);
+  const enter = () => {
+    back.current = null;
+    grow();
+    if (!running) toggle();
   };
+  useEffect(() => {
+    if (!over) return;
+    back.current = document.activeElement as HTMLElement | null;
+    if (video.current) video.current.currentTime = 0;
+    grow();
+    go();
+    player.current?.querySelector<HTMLElement>('[data-full-key]')?.focus({ preventScroll: true });
+  }, [over, grow, go]);
   useEffect(() => {
     if (!full) {
       shell.current?.style.removeProperty('min-height');

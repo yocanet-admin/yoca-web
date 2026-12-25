@@ -2,9 +2,9 @@
 
 /* eslint-disable @next/next/no-img-element */
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Film from '@/components/creators/Film';
-import { useStill } from '@/components/creators/motion';
+import { OPEN_FILM, useStill } from '@/components/creators/motion';
 import type { CreatorsCopy } from '@/lib/creators/copy';
 import { posterSet, say, thumbnail, type SiteFilm } from '@/lib/creators/site';
 import type { Locale } from '@/types';
@@ -26,6 +26,7 @@ export default function Hero({ t, films, words, concept, base, locale }: { t: Cr
   const [at, setAt] = useState(0);
   const [coming, setComing] = useState<number | null>(null);
   const [play, setPlay] = useState(0);
+  const [over, setOver] = useState(0);
   const [running, setRunning] = useState(false);
   const [called, setCalled] = useState(false);
   const still = useStill();
@@ -51,6 +52,21 @@ export default function Hero({ t, films, words, concept, base, locale }: { t: Cr
     setAt(index);
     if (!still) setPlay((n) => n + 1);
   };
+  // Another part of the page asks for one film: it opens over the page.
+  useEffect(() => {
+    const open = async (event: Event) => {
+      const index = films.findIndex((one) => one.id === (event as CustomEvent<string>).detail);
+      if (index < 0) return;
+      wanted.current = index;
+      await ready(films[index]);
+      if (wanted.current !== index) return;
+      setComing(null);
+      setAt(index);
+      setOver((n) => n + 1);
+    };
+    window.addEventListener(OPEN_FILM, open);
+    return () => window.removeEventListener(OPEN_FILM, open);
+  }, [films]);
   const title = [say(film.name, locale), say(film.format, locale)].filter(Boolean).join(' · ');
   const facts = [[t.idea, say(film.idea, locale)], [t.use, say(film.use, locale)]].filter(([, text]) => text);
   const notes = [film.kind === 'concept' ? t.made : t.real, say(film.note, locale)].filter(Boolean);
@@ -82,7 +98,7 @@ export default function Hero({ t, films, words, concept, base, locale }: { t: Cr
         </div>
       </div>
       <div ref={stage} id="examples" className="cr-stand">
-        <Film film={film} t={words} concept={concept} locale={locale} layout="open" priority sizes={SIZES} className="cr-hero-film" play={play} onRunning={setRunning} about={about} />
+        <Film film={film} t={words} concept={concept} locale={locale} layout="open" priority sizes={SIZES} className="cr-hero-film" play={play} over={over} onRunning={setRunning} about={about} />
         {films.length > 1 && (
           <div ref={picks} role="group" aria-label={t.group} className="cr-picks" data-called={called || undefined} onAnimationEnd={() => setCalled(false)}>
             {films.map((one, index) => (

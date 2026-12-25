@@ -15,3 +15,6 @@ export function useStill() {
   }, []);
   return still;
 }
+
+/** Asks the player of the first screen for one film, over the page. detail: the film's id. */
+export const OPEN_FILM = 'creators:film';

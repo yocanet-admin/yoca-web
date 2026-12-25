@@ -1,12 +1,16 @@
-# Yoca Creators — filmler ve görseller (V5)
+# Yoca Creators — filmler ve görseller (V6)
 
-İki örnek video yapay zekâyla üretildi. Kişiler gerçek değildir. Her film sayfada "Konsept film · Yapay zekâ" etiketiyle durur; gerçek müşteri yorumu ya da yayınlanmış iş gibi sunulmaz.
+Sitedeki üç film (Cleova serisi) yapay zekâyla üretildi. Kişiler ve sesler gerçek değildir. Her film sayfada "Konsept film · Yapay zekâ" etiketiyle durur; gerçek müşteri yorumu ya da yayınlanmış iş gibi sunulmaz.
 
 | Dosya (`public/creators/film`) | Boyut | Süre | Kullanım | Söz |
 |---|---|---|---|---|
 | `flow.mp4`, `flow-tall.mp4` | 2784×864, 864×980 | 13,5 sn, sessiz, döngü | Nasıl çalışıyoruz: geniş ekran ve telefon. `.webp` ilk kare, `-still.webp` hareket istemeyenler için son durum | |
-| `bag.mp4` | 1080×1920 | 8 sn | Çanta örneği, ilk ekranda açılışta oynar | "Şu küçücük çantaya neler sığıyor, göstereyim." |
-| `coffee.mp4` | 1080×1920 | 5,2 sn | Kavra örneği, ilk ekranda seçilince oynar | "Buzlu kahvemi bugün böyle hazırlıyorum." |
+| `cleova-pouch.mp4` | 720×1280 | 10 sn | Avuç içi kadar, ilk ekranda açılışta oynar | "Şuna bak, ne kadar küçük! Elli mililitre. Avucuma sığıyor. Bunu çantama atıyorum." |
+| `cleova-door.mp4` | 720×1280 | 10 sn | Evden çıkmadan | "Evden çıkmadan önce üç şeye bakıyorum. Anahtarım tamam. Gözlüğüm tamam. Güneş kremim de tamam." |
+| `cleova-table.mp4` | 720×1280 | 8 sn | Masa başında | "Gün ışığı yeter, telefonum da karşımda. Etiketi kameraya doğru tutuyorum. Bak, rahatça okunuyor." |
+| `cleova-*-still.webp` | 720×900 | | “Bir ürün, üç fikir” bölümü, filmin başka bir anı | |
+| `bag.mp4` | 1080×1920 | 8 sn | Gizli (panelden geri açılabilir) | "Şu küçücük çantaya neler sığıyor, göstereyim." |
+| `coffee.mp4` | 1080×1920 | 5,2 sn | Gizli (panelden geri açılabilir) | "Buzlu kahvemi bugün böyle hazırlıyorum." |
 | `product.webp` | 960×1200 | | Marka formu (geniş ekran) | |
 
 V4.1'in açılış, oda ve telefon filmleri (`opening`, `room`, `phone`) siteden kaldırıldı. Geri dönüş: `79b5487` commit'i. V4.2'nin 3D açılış filmi (`story`) V5'te kaldırıldı: içinde ikinci bir telefon çerçevesi vardı. Geri dönüş: `871034e`.
@@ -19,7 +23,8 @@ V4.1'in açılış, oda ve telefon filmleri (`opening`, `room`, `phone`) siteden
 2. Ürünler masaya kare kare (saniyede 12 poz) gelir. Telefon ekranları sonradan tam çözünürlükte yerleştirildi. Ekrandaki arayüz bizim çizimimiz; sayı, kullanıcı adı ya da platform logosu yok.
 3. Kahve markası "kavra" bizim tasarımımız, gerçek bir marka değil. `coffee.mp4` içindeki paket kare kare izlenip yeni ambalajla değiştirildi; ışık ve kıvrımlar korunuyor.
 4. Çanta ve kahve videoları: Vercel AI Gateway, `google/veo-3.1-fast-generate-001` (V3'te üretildi). V4.2 için yapay zekâ harcaması yok.
-5. Nasıl çalışıyoruz: tek sahne, beş durak. Ürün gerçek Cleova tüpü (aynı stüdyo fotoğrafı, 11 cm). Masa 12 birimde bir kendini tekrar eder; telefon kamerası sağa devam ederek başa döner. Zamanlar render'dan gelir: `lib/creators/flow.json`, film değişirse birlikte değişir. Seçilen üreticinin elindeki kahve paketi kadraj dışında, kenarda kalan şeridi boyandı.
+5. Cleova serisi: Creatify. Kareler Nano Banana 3, video Seedance 2.0, referans gerçek tüp fotoğrafı. Türkçe ses ElevenLabs V4; video modelinin bozduğu ses yerine temiz kayıt cümle cümle dudak zamanına oturtuldu ve yazıya dökülerek doğrulandı. Telefondaki marka işareti silindi.
+6. Nasıl çalışıyoruz: tek sahne, beş durak. Ürün gerçek Cleova tüpü (aynı stüdyo fotoğrafı, 11 cm). Masa 12 birimde bir kendini tekrar eder; telefon kamerası sağa devam ederek başa döner. Zamanlar render'dan gelir: `lib/creators/flow.json`, film değişirse birlikte değişir. Telefonlardaki iki kişi Cleova filmlerinden.
 
 ## Gerçek çekim gelince: editörün yolu
 
@@ -48,7 +53,7 @@ iPhone kaydı MOV/HEVC gelirse MP4 (H.264) olarak dışa aktarılmalı; panel di
 
 1. Üç film taslağa yüklenir: biri **Öne çıkan film**, ikisi **Örnekler**. İlk iki saniyede yüz ve etiket, anlatım, ürünün görünürlüğü ve son plan karşılaştırılır.
 2. Ek not: “Cleova · UGC video serisi” ve Yoca'nın projedeki gerçek rolü. Sonuç verisi yazılmaz.
-3. İki konsept filmde **Sitede göster** kapatılır, silinmez. Geri dönüş: aynı kutu ya da Sürümler.
+3. Üç Cleova konsept filminde **Sitede göster** kapatılır, silinmez. Geri dönüş: aynı kutu ya da Sürümler.
 4. Film 03'ün telefon ve kamera arkası kayıtları aynı **Çekim adı** ile “Aynı an, iki bakış”a girer. Biri eksikse bölüm gizli kalır.
 5. Konsept kişiler ilk ekrandan, iki formdan ve geçişten kendiliğinden kalkar (`api.mjs` 21. adım sınar). **Kalkmadığı tek yer:** “Nasıl çalışıyoruz?” animasyonunun telefon ekranları (`flow*.mp4`, `.webp`). O sahne yeni kişilerle yeniden render edilmeli.
 
