@@ -35,6 +35,8 @@ export default function Intake({ kind, t: all, locale, base, services, source, l
   const [status, setStatus] = useState<'idle' | 'sending' | 'done' | 'already'>('idle');
   const opened = useRef(0);
   const key = useRef('');
+  // State arrives a render later; two presses in the same moment must still be one request and one conversion.
+  const sending = useRef(false);
   const done = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     opened.current = Date.now();
@@ -57,12 +59,13 @@ export default function Intake({ kind, t: all, locale, base, services, source, l
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (status === 'sending') return;
+    if (sending.current) return;
     const answers = { ...v, ...lists, adult };
     const fields = missing(kind, answers);
     setProblem('');
     point(fields);
     if (fields.length) return;
+    sending.current = true;
     setStatus('sending');
     try {
       const response = await fetch('/api/creators/request', {
@@ -81,6 +84,7 @@ export default function Intake({ kind, t: all, locale, base, services, source, l
     } catch {
       setProblem(t.errSend);
     }
+    sending.current = false;
     setStatus('idle');
   };
 
