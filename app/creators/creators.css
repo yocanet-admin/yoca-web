@@ -96,13 +96,14 @@ html:has([data-creators]):not(:focus-within) { scroll-behavior: auto; }
 .cr-edge { position: absolute; z-index: 1; inset: 0; height: 18px; border-top: 3px solid #a2ff00; border-inline-start: 3px solid #a2ff00; }
 .cr-rule { display: none; }
 /* The words leave through the upper edge of their own line: whole letters, never half transparent over a face. */
-.cr-open[data-live] .cr-cover-copy:not(:focus-within) > .cr-eyebrow, .cr-open[data-live] .cr-cover-copy:not(:focus-within) h1 span, .cr-open[data-live] .cr-cover-copy:not(:focus-within) > :is(.cr-lead, .cr-ways) { --out: clamp(0, (var(--p) - 0.015 - var(--i) * 0.022) / 0.185, 1); clip-path: inset(calc(var(--out) * var(--out) * 158% - 26%) -10% -26% -10%); transform: translateY(calc(var(--out) * var(--out) * -158%)); }
-.cr-open[data-live] .cr-shot-name { --in: var(--pair); clip-path: inset(-10% 0 calc((1 - var(--in)) * 110%) 0); transform: translateY(calc((1 - var(--in)) * 60%)); }
+.cr-open[data-live] :is(.cr-eyebrow, .cr-cover h1 span, .cr-lead, .cr-ways) { clip-path: inset(-26% -10% -30% -10%); transition: clip-path 0.3s cubic-bezier(0.5, 0, 0.2, 1), transform 0.3s cubic-bezier(0.5, 0, 0.2, 1), visibility 0.3s; }
+.cr-open[data-live] .cr-cover-copy:not(:focus-within) [data-gone] { clip-path: inset(132% -10% -30% -10%); transform: translateY(-158%); visibility: hidden; }
+.cr-open[data-live] .cr-shot-name { clip-path: inset(-10% 0 110% 0); transform: translateY(60%); transition: clip-path 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+.cr-open[data-live] :is([data-main] .cr-shot-main, [data-pair] .cr-shot-start, [data-pair] .cr-shot-end) .cr-shot-name { clip-path: inset(-10% 0 -10% 0); transform: none; }
 @media (max-width: 767px), (orientation: portrait) {
   .cr-open[data-live] .cr-edge { clip-path: inset(0 calc((1 - var(--line)) * (100% - 18px)) 0 0); }
   [dir='rtl'] .cr-open[data-live] .cr-edge { clip-path: inset(0 0 0 calc((1 - var(--line)) * (100% - 18px))); }
   .cr-open[data-live] .cr-shot-main picture img { clip-path: inset(0 0 calc((1 - var(--open)) * 100%) 0); }
-  .cr-open[data-live] .cr-shot-main .cr-shot-name { --in: var(--open); }
   .cr-open[data-live] .cr-shot-start .cr-shot-frame { clip-path: inset(0 0 0 calc((1 - var(--pair)) * 100%)); transform: translateX(calc((1 - var(--pair)) * 14px)); }
   .cr-open[data-live] .cr-shot-end .cr-shot-frame { clip-path: inset(0 calc((1 - var(--pair)) * 100%) 0 0); transform: translateX(calc((1 - var(--pair)) * -14px)); }
   [dir='rtl'] .cr-open[data-live] .cr-shot-start .cr-shot-frame { clip-path: inset(0 calc((1 - var(--pair)) * 100%) 0 0); transform: translateX(calc((1 - var(--pair)) * -14px)); }
@@ -146,7 +147,6 @@ html:has([data-creators]):not(:focus-within) { scroll-behavior: auto; }
   .cr-open[data-live] .cr-shot-main .cr-shot-frame img { visibility: hidden; }
   .cr-open[data-live] .cr-shot-main .cr-shot-frame { overflow: visible; }
   .cr-open[data-live] :is(.cr-shot-start, .cr-shot-end) .cr-shot-frame { transform-origin: 0 0; will-change: transform, clip-path; }
-  .cr-open[data-live] .cr-shot-name { --in: var(--line); }
   .cr-edge { display: none; }
   /* From both lower corners of the middle frame outwards and towards each other. */
   .cr-rule { --side: calc((100vw - 2 * var(--pad) - 40px) / 3.5 + 20px); display: block; position: absolute; inset-inline: var(--pad); top: calc(var(--above) + var(--tall) - 3px); height: 3px; pointer-events: none; }
@@ -323,7 +323,7 @@ details[open] > summary .cr-plus { background-size: 16px 2.5px, 0 0; }
 html[data-cr-carry] .cr-intake-body > * { animation: cr-in 0.34s cubic-bezier(0.3, 0.75, 0.15, 1); }
 html[data-cr-carry] [dir='rtl'] .cr-intake-body > *, html[dir='rtl'][data-cr-carry] .cr-intake-body > * { animation-name: cr-in-rtl; }
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-cr-seen]) .cr-cover h1 span { animation: cr-rise 0.5s calc((var(--i) - 1) * 70ms) cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  html:not([data-cr-seen]) .cr-cover h1 span { animation: cr-rise 0.5s calc(var(--i) * 70ms) cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
   html:not([data-cr-seen]) .cr-marks i::before, html:not([data-cr-seen]) .cr-marks i::after { animation: cr-mark 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
   .cr-marks i:first-child { --from: -14px; }
   .cr-marks i:last-child { --from: 14px; }

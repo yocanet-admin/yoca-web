@@ -14,7 +14,7 @@ const LOOK = '(min-width: 768px) and (orientation: landscape)';
 
 /**
  * The cover and what it turns into. Wide screens, one number from 0 to 1:
- *   0–0.3    the words ride up out of their lines, the photograph begins to close around the faces
+ *   0–0.3    the words leave line by line, the photograph begins to close around the faces
  *   0.3–0.8  the two side frames fill the opening beside it, from the inner edge outwards, on one axis
  *   0.8–1    the lime line runs along the foot of all three frames, the names settle
  * Phones: the cover leaves as it is. Its lime corner comes back on the street frame,
@@ -46,6 +46,8 @@ export default function Opening({ t, nav, sheet, concept, photos, base, locale }
     // Written only when it changes: a new value makes the browser look at everything inside again.
     const told: Record<string, string> = {};
     const [cover, sheetNode] = [picture.parentElement!, cell.closest<HTMLElement>('.cr-sheet')!];
+    // Words change place at a mark and finish by themselves: wherever the reader stops, no letter is cut in half.
+    const words = Array.from(cover.querySelectorAll<HTMLElement>('.cr-eyebrow, h1 span, .cr-lead, .cr-ways'));
     const tell = (name: string, value: number) => {
       const text = value.toFixed(3);
       if (told[name] === text) return;
@@ -78,6 +80,9 @@ export default function Opening({ t, nav, sheet, concept, photos, base, locale }
         tell('--open', range(seen, line + 45, line + 235));
         tell('--pair', range(seen, row - view * 0.92, row - view * 0.62));
         tell('--p', 0);
+        words.forEach((one) => one.removeAttribute('data-gone'));
+        sheetNode.toggleAttribute('data-main', seen > line + 215);
+        sheetNode.toggleAttribute('data-pair', seen > row - view * 0.7);
         picture.removeAttribute('style');
         corners.removeAttribute('style');
         return;
@@ -88,6 +93,9 @@ export default function Opening({ t, nav, sheet, concept, photos, base, locale }
       tell('--p', Math.min(p, 0.64));
       tell('--line', range(p, LANDED, 1));
       box.toggleAttribute('data-foot', p > LANDED);
+      words.forEach((one, i) => one.toggleAttribute('data-gone', p > 0.07 + i * 0.035));
+      sheetNode.toggleAttribute('data-main', p > 0.84);
+      sheetNode.toggleAttribute('data-pair', p > 0.84);
       const s = windowAt(p, { w, h, view, seen: Math.max(0, seen), landed: way * LANDED }, goal);
       sides.forEach((one, i) => {
         const to = sideAt(s, goal, own[i]);
@@ -127,6 +135,8 @@ export default function Opening({ t, nav, sheet, concept, photos, base, locale }
       look.removeEventListener('change', again);
       delete box.dataset.live;
       box.removeAttribute('data-foot');
+      words.forEach((one) => one.removeAttribute('data-gone'));
+      ['data-main', 'data-pair'].forEach((name) => sheetNode.removeAttribute(name));
       [cover, sheetNode, picture, corners, ...sides].forEach((one) => one.removeAttribute('style'));
     };
   }, [still, fx, fy]);
@@ -148,10 +158,10 @@ export default function Opening({ t, nav, sheet, concept, photos, base, locale }
         <div ref={photo} className="cr-cover-photo"><Pic photo={photos.opening} tall={photos.openingTall} locale={locale} sizes="100vw" first /></div>
         <div ref={marks} className="cr-marks" aria-hidden="true"><i /><i /></div>
         <div className="cr-cover-copy">
-          <p className="cr-eyebrow" style={{ '--i': 0 } as React.CSSProperties}>{t.eyebrow}</p>
-          <h1 className="cr-display">{t.title.map((line, i) => <span key={line} style={{ '--i': i + 1 } as React.CSSProperties}>{line}{i < t.title.length - 1 ? ' ' : ''}</span>)}</h1>
-          <p className="cr-lead" style={{ '--i': 3 } as React.CSSProperties}>{t.text}</p>
-          <div className="cr-ways" style={{ '--i': 4 } as React.CSSProperties}>
+          <p className="cr-eyebrow">{t.eyebrow}</p>
+          <h1 className="cr-display">{t.title.map((line, i) => <span key={line} style={{ '--i': i } as React.CSSProperties}>{line}{i < t.title.length - 1 ? ' ' : ''}</span>)}</h1>
+          <p className="cr-lead">{t.text}</p>
+          <div className="cr-ways">
             <Way href={`${home}/request-proposal?from=hero`} className="cr-button cr-lime">{nav.brand}<Arrow /></Way>
             <Way href={`${home}/apply?from=hero`} className="cr-button cr-paper">{nav.apply}<Arrow /></Way>
           </div>
