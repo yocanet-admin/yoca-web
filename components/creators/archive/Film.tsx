@@ -1,8 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Failed, Keys, Picture, Spoken, start, useRun } from '@/components/creators/Player';
-import type { CreatorsCopy } from '@/lib/creators/copy';
+import { Failed, Keys, Picture, Spoken, start, useRun } from '@/components/creators/archive/Player';
+import type { CreatorsCopy } from '@/components/creators/archive/copy';
 import { say, type SiteFilm } from '@/lib/creators/site';
 import type { Locale } from '@/types';
 

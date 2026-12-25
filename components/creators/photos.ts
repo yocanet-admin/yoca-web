@@ -1,8 +1,8 @@
 /**
- * Yoca Creators — the first frame the passage from the main site shows
- * (gate.ts). The current one is asked from /api/creators/opening, because an
- * editor may have changed the first film; these values are the built-in one.
+ * Yoca Creators — the photograph the passage from the main site shows (gate.ts):
+ * the cover, in the crop this window will get. The current one is asked from
+ * /api/creators/opening, because an editor may have changed it; these values
+ * are the built-in one.
  */
-export const OPENING = '/creators/film/cleova-door.webp';
-export const POSITION: [number, number] = [0.5, 0.34];
-export const GROUND = '#F6F3EC';
+export const OPENING = { wide: { poster: '/creators/photo/opening-1200.webp', position: [1, 0.3] as [number, number] }, tall: { poster: '/creators/photo/opening-tall-800.webp', position: [0.5, 0.18] as [number, number] } };
+export const GROUND = '#0A0A0A';

@@ -1,4 +1,5 @@
-import { GROUND, OPENING, POSITION } from '@/components/creators/photos';
+import { TALL } from '@/components/creators/Pic';
+import { GROUND, OPENING } from '@/components/creators/photos';
 
 /**
  * The passage between Yoca and Creators (V3), 1.3 seconds on one canvas.
@@ -9,7 +10,7 @@ import { GROUND, OPENING, POSITION } from '@/components/creators/photos';
  *   700–1020    the Y opens until the photograph fills the window
  *   then 280 ms, once the page is there, the photograph settles into its place
  *
- * The page changes under the full photograph; its film is measured, so the last
+ * The page changes under the full photograph; the cover is measured, so the last
  * frame lies exactly on it. Way back: a 400 ms fade with the Y.
  * Whatever happens, the layer is gone after five seconds.
  */
@@ -36,12 +37,14 @@ export function cover(image: HTMLImageElement, w: number, h: number, [px, py]: [
 }
 
 let picture: HTMLImageElement | null = null;
-let position = POSITION;
+let position: [number, number] = OPENING.wide.position;
 /** Called on hover or touch, so the photograph is usually there before the click. */
 export function warm() {
   if (picture) return picture;
   const image = new Image();
+  const crop = window.matchMedia(TALL).matches ? 'tall' : 'wide';
   picture = image;
+  position = OPENING[crop].position;
   image.decoding = 'async';
   const show = (src: string) => {
     image.src = src;
@@ -49,11 +52,11 @@ export function warm() {
   };
   fetch('/api/creators/opening', { signal: AbortSignal.timeout(900) })
     .then((response) => response.json())
-    .then((now: { poster?: string; position?: [number, number] }) => {
-      if (now.position) position = now.position;
-      show(now.poster || OPENING);
+    .then((now: Partial<typeof OPENING>) => {
+      if (now[crop]?.position) position = now[crop].position;
+      show(now[crop]?.poster || OPENING[crop].poster);
     })
-    .catch(() => show(OPENING));
+    .catch(() => show(OPENING[crop].poster));
   return image;
 }
 
@@ -178,7 +181,7 @@ export async function pass(toCreators: boolean, go: () => void, hard: () => void
       go();
       if (!(await arrived(true, 3200))) hard();
       window.scrollTo({ top: 0, behavior: 'instant' });
-      const film = document.querySelector('.cr-hero .cr-film')?.getBoundingClientRect();
+      const film = document.querySelector('.cr-cover-photo')?.getBoundingClientRect();
       if (film?.width) {
         place = { x: film.left, y: film.top, w: film.width, h: film.height };
         await play(280, (ms) => {

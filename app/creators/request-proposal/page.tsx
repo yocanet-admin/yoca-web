@@ -5,8 +5,8 @@ import { buildMetadata, getRequestContext } from '@/lib/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
   const ctx = await getRequestContext();
-  const { form } = CREATORS_COPY[ctx.locale];
-  return { ...buildMetadata({ ctx, path: '/creators/request-proposal', title: tabTitle(form.briefTitle), description: form.briefText }), robots: { index: false, follow: false } };
+  const { form, nav } = CREATORS_COPY[ctx.locale];
+  return { ...buildMetadata({ ctx, path: '/creators/request-proposal', title: tabTitle(nav.brand), description: form.brand.text }), robots: { index: false, follow: false } };
 }
 
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

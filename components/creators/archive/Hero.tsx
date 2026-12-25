@@ -3,9 +3,9 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import Film from '@/components/creators/Film';
+import Film from '@/components/creators/archive/Film';
 import { OPEN_FILM, useStill } from '@/components/creators/motion';
-import type { CreatorsCopy } from '@/lib/creators/copy';
+import type { CreatorsCopy } from '@/components/creators/archive/copy';
 import { posterSet, say, thumbnail, type SiteFilm } from '@/lib/creators/site';
 import type { Locale } from '@/types';
 

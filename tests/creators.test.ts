@@ -1,19 +1,18 @@
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createTurns } from '../components/creators/turns';
+import { createTurns } from '../components/creators/archive/turns';
 import { BUILT_IN_ARTICLES, listed, readingTime } from '../lib/creators/academy';
 import { CREATORS_COPY } from '../lib/creators/copy';
 import { closedFor, LIVE_PROJECT, mayNotify, TEST_PROJECT } from '../lib/creators/environment';
 import { sniff } from '../lib/creators/files';
-import { BUDGETS, CATEGORIES, fingerprint, missing, PLATFORMS, readSubmission, SERVICES, TR, USAGE } from '../lib/creators/request';
+import { BUDGETS, CATEGORIES, fingerprint, INTERESTS, missing, readSubmission, SERVICES, TR, wishes } from '../lib/creators/request';
 import { campaignOf, formName } from '../lib/creators/measure';
-import { BUILT_IN, linesToText, oneProduct, posterSet, problems, publicSite, readDoc, replaceVideo, sameMoment, setSlot, showsFile, stillOf, textToLines, thumbnail } from '../lib/creators/site';
+import { BUILT_IN_PHOTOS, PHOTO_SLOTS, sourcesOf } from '../lib/creators/photos';
+import { BUILT_IN, linesToText, posterSet, problems, publicSite, readDoc, replaceVideo, samePair, sameMoment, setSlot, showsFile, stillOf, textToLines, thumbnail } from '../lib/creators/site';
 import { canOpen, creatorsHome } from '../lib/admin/roles';
 
 const id = '11111111-2222-3333-4444-555555555555';
-/** The films visitors see; the others are kept, but hidden. */
-const SHOWN = ['concept-cleova-door', 'concept-cleova-pouch'];
 /** Two angles of one shoot, made from films that ship with the code. */
 const angle = (from: number, name: string, change = {}) => ({ ...structuredClone(BUILT_IN.examples[from]), id: name, shoot: 'a', ...change });
 const TWO = { ...BUILT_IN, films: { ...BUILT_IN.films, phone: angle(0, 'two-phone'), room: angle(1, 'two-room') }, pair: { offset: 0, marks: [[0, 0], [0.5, 1.5], [1.25, 2.75], [3.25, 4.25], [4.25, 4.9], [6, 6]] as Array<[number, number]>, place: null } };
@@ -37,21 +36,53 @@ test('unknown fields and foreign addresses do not get through; an unmarked film 
 test('a new video is real, hidden and unpaired, so the old room is never shown with it', () => {
   const doc = setSlot(TWO, 'phone', { ...replaceVideo(TWO.films.phone, clip), poster: '/creators/film/bag.webp', visible: true, kind: 'concept' });
   assert.deepEqual(doc.pair, { offset: 0, marks: [], place: null });
-  assert.equal(publicSite(doc).pair, null);
+  assert.equal(samePair(doc.films.room, doc.films.phone), false);
   const room = doc.films.room!;
-  assert.ok(publicSite({ ...doc, films: { ...doc.films, room, phone: { ...doc.films.phone!, shoot: 'a' } } }).pair);
+  assert.ok(samePair(room, { ...doc.films.phone!, shoot: 'a' }));
   assert.equal(replaceVideo(BUILT_IN.films.opening, clip).kind, 'real');
   assert.equal(replaceVideo(BUILT_IN.films.opening, clip).visible, false);
 });
 
-test('blocked and hidden films are left out; the examples stay; a featured film goes first; with nothing left the built-in films are back', () => {
+test('visitors get photographs and real, permitted films: concept films stay in the panel and are never asked for', () => {
+  const plain = publicSite(BUILT_IN);
+  assert.deepEqual(plain.works, []);
+  assert.doesNotMatch(JSON.stringify(plain), /\.mp4|cleova|creators\/film/i);
+  // An old featured film, even a visible one, is a project at most and never the cover.
   const doc = setSlot(BUILT_IN, 'opening', { ...replaceVideo(BUILT_IN.films.opening, clip), visible: true });
-  assert.equal(showsFile(publicSite(doc), `${id}.mp4`), true);
-  assert.deepEqual(publicSite(doc).films.map((f) => f.id), ['film-new', ...SHOWN]);
-  const site = publicSite(doc, ['film-new', SHOWN[0]]);
-  assert.equal(showsFile(site, `${id}.mp4`), false);
-  assert.deepEqual(site.films.map((f) => f.id), SHOWN.slice(1));
-  assert.deepEqual(publicSite(doc, ['film-new', ...SHOWN]).films.map((f) => f.id), SHOWN);
+  const site = publicSite(doc);
+  assert.deepEqual(site.photos, plain.photos);
+  assert.deepEqual(site.works.map((f) => f.id), ['film-new']);
+  assert.equal(showsFile(site, `${id}.mp4`), true);
+  assert.equal(showsFile(publicSite(doc, ['film-new']), `${id}.mp4`), false);
+  assert.equal(showsFile(publicSite({ ...doc, films: { ...doc.films, opening: { ...doc.films.opening!, kind: 'concept' } } }), `${id}.mp4`), false);
+});
+
+test('photographs: older documents get the built-in ones, a blocked one falls back, the origin never leaves the panel', () => {
+  const { photos: _photos, ...old } = JSON.parse(JSON.stringify(BUILT_IN));
+  assert.deepEqual(readDoc(old)!.photos, BUILT_IN_PHOTOS);
+  const mine = { ...BUILT_IN_PHOTOS.pr, id: 'photo-new', kind: 'real', src: `/media/creators/${id}.webp`, small: '', origin: 'Gizli Kişi' };
+  const doc = readDoc({ ...old, photos: { pr: mine, launch: { ...mine, src: 'https://example.com/a.webp' }, ugc: { ...mine, src: clip.src }, creator: { ...mine, kind: undefined, id: 'photo-two' } } })!;
+  assert.equal(doc.photos.pr.src, mine.src);
+  assert.equal(doc.photos.creator.kind, 'real');
+  assert.deepEqual([doc.photos.launch, doc.photos.ugc], [BUILT_IN_PHOTOS.launch, BUILT_IN_PHOTOS.ugc]);
+  const site = publicSite(doc);
+  assert.doesNotMatch(JSON.stringify(site), /Gizli|ChatGPT/);
+  assert.equal(showsFile(site, `${id}.webp`), true);
+  const without = publicSite(doc, ['photo-new', 'photo-two']);
+  assert.equal(without.photos.pr.src, BUILT_IN_PHOTOS.pr.src);
+  assert.equal(showsFile(without, `${id}.webp`), false);
+  assert.ok(problems({ ...doc, photos: { ...doc.photos, pr: { ...doc.photos.pr, origin: '', alt: { tr: '', en: '', az: '', ar: '' } } } }).filter((p) => p.stop).length >= 2);
+});
+
+test('every built-in photograph is there in every size and format, labelled as made with AI and described in four languages', () => {
+  for (const slot of PHOTO_SLOTS) {
+    const photo = BUILT_IN_PHOTOS[slot];
+    assert.equal(photo.kind, 'concept');
+    assert.match(photo.origin, /Yapay zekâ/);
+    assert.equal(new Set(Object.values(photo.alt).filter(Boolean)).size, 4, slot);
+    const { avif, set, src } = sourcesOf(photo);
+    for (const file of [src, ...`${avif}, ${set}`.split(', ').map((one) => one.split(' ')[0])]) assert.ok(existsSync(`public${file}`), file);
+  }
 });
 
 test('the same moment in both angles, with marks and with a plain offset', () => {
@@ -93,18 +124,27 @@ test('turns: one film at a time, a press goes first, an ended film lets the next
 });
 
 test('forms: what is required, codes only, UGC without any follower count', () => {
-  const creator = { kind: 'creator', key: id, name: 'A', email: 'a@b.co', services: ['ugc', 'x'], portfolio: 'https://a.b', categories: ['food'], languages: ['tr'], bio: 'Kısa tarif videoları çekiyorum.', adult: true, locale: 'az', source: 'evil', followers: 5 };
+  const creator = { kind: 'creator', key: id, name: 'A', email: 'a@b.co', services: ['ugc', 'x'], portfolio: 'https://a.b', categories: ['food'], languages: ['tr'], bio: 'Kısa tarif videoları çekiyorum.', mediakit: 'drive.google.com/kit', adult: true, locale: 'az', source: 'evil', followers: 5 };
   const read = readSubmission(creator);
   assert.ok(read.ok);
   assert.deepEqual([read.value.services, read.value.source, read.value.locale, 'followers' in read.value.data], [['ugc'], 'direct', 'az', false]);
   assert.deepEqual(missing('brand', { email: 'x' }), ['company', 'name', 'email', 'services', 'summary']);
+  assert.equal(read.value.data.mediakit, 'drive.google.com/kit');
+  // Name, e-mail, one link and a topic are enough; whoever is not of age cannot apply.
+  const least = readSubmission({ kind: 'creator', key: id, name: 'A', email: 'a@b.co', instagram: '@a', categories: ['food'], adult: true });
+  assert.ok(least.ok && least.value.services.length === 0);
+  assert.deepEqual(missing('creator', { name: 'A', email: 'a@b.co', instagram: '@a', categories: ['food'] }), ['adult']);
+  assert.deepEqual(missing('creator', { ...creator, mediakit: 'var' }), ['mediakit']);
+  assert.deepEqual((readSubmission({ ...creator, services: ['event', 'launch', 'pr'] }) as { value: { services: string[] } }).value.services, ['pr', 'event']);
   assert.equal(readSubmission({ ...creator, key: '1' }).ok, false);
   assert.equal(fingerprint(read.value), fingerprint({ ...read.value, name: 'a', data: Object.fromEntries(Object.entries(read.value.data).reverse()) }));
 });
 
 test('every language has the same lists as the codes, and three complete guides', () => {
   for (const [locale, { form, services }] of Object.entries(CREATORS_COPY)) {
-    assert.deepEqual([form.kinds.length, form.needs.length, form.categories.length, form.platformNames.length, form.usages.length, form.budgets.length], [SERVICES.length, SERVICES.length, CATEGORIES.length, PLATFORMS.length, USAGE.length, BUDGETS.length], locale);
+    assert.deepEqual([form.interests.length, form.categories.length, form.budgets.length], [INTERESTS.length, CATEGORIES.length, BUDGETS.length], locale);
+    for (const kind of ['brand', 'creator'] as const) assert.deepEqual([form[kind].faq.length, form[kind].steps.length], [4, 3], locale + kind);
+    for (const code of SERVICES) assert.ok(TR.service[code]); for (const code of INTERESTS) assert.ok(TR.interest[code]);
     assert.deepEqual(services.main.map((s) => s.key), [...SERVICES]);
     const guides = listed(BUILT_IN_ARTICLES, locale as 'tr');
     assert.equal(guides.length, 3);
@@ -150,22 +190,21 @@ test('Turkish Creators texts: one voice per form, agreed names, honest reading t
   const t = CREATORS_COPY.tr;
   const site = JSON.stringify([t, TR, BUILT_IN, BUILT_IN_ARTICLES.map((one) => one.text.tr)]);
   for (const old of ['iş birli', 'işbirli', 'Üretimler', 'Çekmeden önce oku', 'marka işi', 'Kuşluk', 'sıra sende']) assert.equal(site.toLocaleLowerCase('tr').includes(old.toLocaleLowerCase('tr')), false, old);
-  const w = { ...t.form, ...t.form.brand };
-  for (const key of ['briefTitle', 'briefText', 'need', 'needHint', 'summary', 'usage', 'many', 'send', 'doneText', 'errName', 'errEmail', 'errCompany', 'errSummary', 'errChoice', 'errSend', 'errMany', 'errSpam', 'errPreview'] as const) assert.doesNotMatch(w[key], /(?:sin|sın|sün|sun|rın|rin| yaz| dene| işaretle| ekle)[.?]/, key);
+  const { faq, steps, ...lines } = t.form.brand;
+  const company = [...Object.values(lines), ...steps, ...faq.flatMap((one) => [one.q, one.a]), t.form.summary, t.form.errCompany, t.form.errSummary, t.services.title, t.services.cta, t.services.unsure, t.services.unsureCta, ...t.services.main.map((one) => `${one.text} ${one.note ?? ''}`), t.closing.brand, t.closing.brandText];
+  for (const text of company) assert.doesNotMatch(text, /(?:(?<!ulaş)sın|[^ş]sin|sün|sun| yaz| dene| işaretle| ekle)[.?]/, text);
+  const { faq: asked, steps: next, ...mine } = t.form.creator;
+  for (const text of [...Object.values(mine), ...next, ...asked.flatMap((one) => [one.q, one.a]), t.creator.title, t.creator.text, t.closing.creator, t.closing.creatorText]) assert.doesNotMatch(text, /(?:iniz|ınız|unuz|ünüz|siniz|sınız)\b/, text);
   assert.equal(new Set(BUILT_IN_ARTICLES.map((one) => readingTime(one.text.tr.body, t.academy.reading))).size, BUILT_IN_ARTICLES.length);
   assert.equal(readingTime('söz '.repeat(420), t.academy.reading), '2 dk okuma');
-  // What the films do not show is not promised: no finished recipe, no working day in a small bag.
-  assert.doesNotMatch(JSON.stringify(BUILT_IN.examples.map((one) => [one.name.tr, one.format.tr, one.idea.tr])), /tarif|hazırlarım|iş günü/i);
-  // No promise of results, price or unlimited changes in what a brand reads before the form.
-  assert.doesNotMatch(JSON.stringify([t.hero, t.services, t.how]).toLocaleLowerCase('tr'), /garanti|sınırsız|ücretsiz/);
+  // No promise of results, coverage, price or unlimited changes, in no language.
+  assert.doesNotMatch(JSON.stringify([t.hero, t.services, t.closing, t.creator, t.form.brand, t.form.creator]).toLocaleLowerCase('tr'), /garanti|sınırsız|ücretsiz/);
+  assert.doesNotMatch(JSON.stringify(CREATORS_COPY.en).toLowerCase(), /guarantee|unlimited|for free/);
   for (const one of BUILT_IN.examples) for (const l of Object.keys(CREATORS_COPY)) assert.ok(one.name[l as 'tr'] && one.idea[l as 'tr'] && one.use[l as 'tr'] && one.format[l as 'tr'], one.id + l);
 });
 
-test('the Cleova series: two labelled concept films, words within the film, every picture file there, the old films kept but hidden', () => {
-  const { films } = publicSite(BUILT_IN);
-  assert.deepEqual(films.map((f) => f.id), SHOWN);
-  assert.equal(oneProduct(films), true);
-  assert.equal(oneProduct([films[0], { ...films[1], id: 'film-new' }]), false);
+test('the earlier films are kept: labelled as concepts, words within the film, every file there', () => {
+  const films = BUILT_IN.examples.filter((f) => f.visible);
   assert.deepEqual(BUILT_IN.examples.filter((f) => !f.visible).map((f) => f.id), ['concept-cleova-table', 'concept-bag', 'concept-coffee']);
   const length: Record<string, number> = { 'concept-cleova-door': 8.4, 'concept-cleova-pouch': 9.4 };
   for (const film of BUILT_IN.examples) {
@@ -182,14 +221,16 @@ test('the Cleova series: two labelled concept films, words within the film, ever
   }
 });
 
-test('a brand that has not decided can ask too: stored as both services with a mark; a creator cannot', () => {
+test('a brand that has not decided can ask too; every service travels as its own code; older rows still read well', () => {
   const brand = { kind: 'brand', key: id, name: 'A B', company: 'C', email: 'a@b.co', summary: 'Yeni ürünümüz için video.', services: ['unsure'], locale: 'tr' };
   const read = readSubmission(brand);
   assert.ok(read.ok);
-  assert.deepEqual(read.value.services, ['ugc', 'influencer']);
-  assert.equal(read.value.data.unsure, true);
-  const clear = readSubmission({ ...brand, services: ['ugc'] });
-  assert.ok(clear.ok && !('unsure' in clear.value.data));
+  assert.deepEqual(read.value.services, ['unsure']);
+  const all = readSubmission({ ...brand, services: [...SERVICES, 'event', 'x'] });
+  assert.ok(all.ok);
+  assert.deepEqual(all.value.services, [...SERVICES]);
   assert.deepEqual(missing('brand', { ...brand, services: [] }), ['services']);
-  assert.ok(missing('creator', { ...brand, kind: 'creator' }).includes('services'));
+  assert.deepEqual(missing('brand', { ...brand, services: ['event'] }), ['services']);
+  assert.deepEqual([wishes({ kind: 'brand', services: ['ugc', 'influencer'], data: { unsure: true } }), wishes({ kind: 'brand', services: ['pr', 'digitalpr'], data: {} }), wishes({ kind: 'creator', services: ['influencer', 'event'], data: {} }), wishes({ kind: 'creator', services: [], data: {} })], ['Henüz karar vermedi', 'PR ve ürün gönderimi, Dijital PR', 'Kampanya, Etkinlik daveti', '']);
+  assert.deepEqual([formName('brand', ['unsure']), formName('brand', ['pr', 'launch'])], ['brand-open', 'brand-pr-launch']);
 });

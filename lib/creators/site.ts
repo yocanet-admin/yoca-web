@@ -1,9 +1,15 @@
 import type { Locale } from '@/types';
+import { BUILT_IN_PHOTOS, isShippedPhoto, PHOTO_SLOTS, PHOTO_TEXT, type Photo, type Photos, type PhotoSlot } from '@/lib/creators/photos';
 import { BAG_CUES, BAG_FILM, COFFEE_CUES, COFFEE_FILM, DOOR_CUES, DOOR_FILM, POUCH_CUES, POUCH_FILM, TABLE_CUES, TABLE_FILM } from '@/lib/creators/films';
 
 /**
- * Yoca Creators — the media document (V4): which films the site shows and
- * everything an editor may change about them. Stored as versions in
+ * Yoca Creators — the media document. photos: the pictures of the agency pages
+ * (V8, lib/creators/photos.ts). films and examples: the records of the earlier,
+ * film-led page. They stay in the document and in the panel; visitors see only
+ * real films with a permission, as projects. The first screen never takes its
+ * picture from a film.
+ *
+ * V4: which films there are and everything an editor may change about them. Stored as versions in
  * creators_site (v33); BUILT_IN is what the site shows while nothing has been
  * published. Pure code: used by the pages, the admin editor and the API.
  *
@@ -52,7 +58,7 @@ export interface Pair {
 }
 export const SLOTS = ['opening', 'phone', 'room'] as const;
 export type Slot = (typeof SLOTS)[number];
-export interface SiteDoc { films: Record<Slot, SiteFilm | null>; pair: Pair; product: string; examples: SiteFilm[] }
+export interface SiteDoc { films: Record<Slot, SiteFilm | null>; pair: Pair; product: string; examples: SiteFilm[]; photos: Photos }
 
 export const LOCALES: Locale[] = ['tr', 'en', 'az', 'ar'];
 export const MEDIA_ROUTE = '/media/creators/';
@@ -89,6 +95,7 @@ export const BUILT_IN: SiteDoc = {
   },
   pair: { offset: 0, marks: [], place: null },
   product: '/creators/film/product.webp',
+  photos: BUILT_IN_PHOTOS,
   examples: [
     base('concept-cleova-door', DOOR_FILM, {
       captions: split(DOOR_CUES), focus: { mobile: [50, 34], desktop: [50, 34] }, note: CLEOVA,
@@ -165,6 +172,18 @@ function film(v: unknown): SiteFilm | null {
   };
 }
 
+/** One picture of the agency pages; anything that cannot be read becomes the built-in one. */
+function photo(v: unknown, slot: PhotoSlot): Photo {
+  const own = BUILT_IN_PHOTOS[slot];
+  if (!isObj(v)) return own;
+  const id = str(v.id, 80);
+  const src = str(v.src, 200);
+  const known = (one: string) => isShippedPhoto(one) || (mediaFile(one) !== null && !/\.(mp4|webm)$/.test(one));
+  if (!/^[a-z0-9-]{1,80}$/.test(id) || !known(src)) return own;
+  const focus = isObj(v.focus) ? v.focus : {};
+  return { id, kind: v.kind === 'concept' ? 'concept' : 'real', src, small: known(str(v.small, 200)) ? str(v.small, 200) : '', width: Math.round(num(v.width, 1, 8000, 1600)), height: Math.round(num(v.height, 1, 8000, 1200)), alt: loc(v.alt, 400), focus: { mobile: point(focus.mobile), desktop: point(focus.desktop) }, origin: str(v.origin, 300) };
+}
+
 /** Only the known fields, in range. Null when it is not a document at all. */
 export function readDoc(v: unknown): SiteDoc | null {
   if (!isObj(v) || !isObj(v.films)) return null;
@@ -176,6 +195,7 @@ export function readDoc(v: unknown): SiteDoc | null {
     films: { opening: film(films.opening), phone: film(films.phone), room: film(films.room) },
     pair: { offset: num(pair.offset, -60, 60, 0), marks: Array.isArray(pair.marks) ? pair.marks.slice(0, 40).filter(Array.isArray).map((m) => [num(m[0], 0, 600, 0), num(m[1], 0, 600, 0)] as Point) : [], place },
     product: okSrc(product, false) ? product : '',
+    photos: Object.fromEntries(PHOTO_SLOTS.map((slot) => [slot, photo(isObj(v.photos) ? v.photos[slot] : null, slot)])) as Photos,
     examples: Array.isArray(v.examples) ? v.examples.slice(0, MAX_EXAMPLES).map(film).filter((f): f is SiteFilm => f !== null) : [],
   };
 }
@@ -183,21 +203,21 @@ export function readDoc(v: unknown): SiteDoc | null {
 export const allFilms = (doc: SiteDoc): SiteFilm[] => [...SLOTS.map((slot) => doc.films[slot]), ...doc.examples].filter((f): f is SiteFilm => f !== null);
 
 // ── What visitors get ───────────────────────────────────────────────
-export interface PublicSite { /** What the first screen shows, in this order; never empty. */ films: SiteFilm[]; pair: (Pair & { room: SiteFilm; phone: SiteFilm }) | null; product: string }
+/** A picture as visitors get it: without the note about its origin. */
+export type PublicPhoto = Omit<Photo, 'origin'>;
+export interface PublicSite { photos: Record<PhotoSlot, PublicPhoto>; /** Real, permitted films: the projects. Usually none. */ works: SiteFilm[] }
 
 export const samePair = (room: SiteFilm | null, phone: SiteFilm | null) => Boolean(room && phone && room.visible && phone.visible && room.shoot && room.shoot === phone.shoot && room.kind === phone.kind);
 
-/** Hidden films and films without a valid permission never leave the server. */
+/** Hidden films, concept films and anything without a valid permission never leave the server. */
 export function publicSite(doc: SiteDoc, blocked: string[] = []): PublicSite {
-  const show = (f: SiteFilm | null) => (f && f.visible && !blocked.includes(f.id) ? f : null);
-  const room = show(doc.films.room);
-  const phone = show(doc.films.phone);
-  // The featured film goes first: the place of the first real shoot.
-  const films = [doc.films.opening, ...doc.examples].filter((f): f is SiteFilm => show(f) !== null);
+  const seen = new Set<string>();
   return {
-    films: films.length ? films : BUILT_IN.examples.filter((f) => f.visible),
-    pair: samePair(room, phone) ? { ...doc.pair, room: room as SiteFilm, phone: phone as SiteFilm } : null,
-    product: doc.product,
+    photos: Object.fromEntries(PHOTO_SLOTS.map((slot) => {
+      const { origin: _origin, ...one } = blocked.includes(doc.photos[slot].id) ? BUILT_IN_PHOTOS[slot] : doc.photos[slot];
+      return [slot, one];
+    })) as PublicSite['photos'],
+    works: allFilms(doc).filter((f) => f.kind === 'real' && f.visible && !blocked.includes(f.id) && !seen.has(f.id) && Boolean(seen.add(f.id))),
   };
 }
 
@@ -219,7 +239,7 @@ export const oneProduct = (films: SiteFilm[]) => films.length > 1 && films.every
 /** Does the public site show this file right now? */
 export function showsFile(site: PublicSite, name: string) {
   const path = MEDIA_ROUTE + name;
-  return site.product === path || [...site.films, site.pair?.room, site.pair?.phone].some((f) => f && [f.src, f.poster, f.small].includes(path));
+  return Object.values(site.photos).some((p) => [p.src, p.small].includes(path)) || site.works.some((f) => [f.src, f.poster, f.small].includes(path));
 }
 
 /** The time in the other angle that shows the same moment. */
@@ -258,9 +278,14 @@ export function problems(doc: SiteDoc): Problem[] {
     look(f, f.name.tr || `Örnek ${i + 1}`);
     if (f.visible && (!f.name.tr || !f.format.tr)) out.push({ film: f.id, text: `Örnek ${i + 1}: Türkçe ad ve format gerekli.`, stop: true });
   });
-  if (!doc.films.opening?.visible && !doc.examples.some((f) => f.visible)) out.push({ film: 'opening', text: 'İlk ekran için en az bir film görünür olmalı.', stop: true });
-  if (!samePair(doc.films.room, doc.films.phone)) out.push({ film: 'room', text: 'İki açı aynı çekime ait değil ya da biri gizli: karşılaştırma bölümü ve menü bağlantısı sitede görünmeyecek.', stop: false });
-  const ids = allFilms(doc).map((f) => f.id);
+  for (const slot of PHOTO_SLOTS) {
+    const p = doc.photos[slot];
+    const empty = LOCALES.filter((l) => !p.alt[l]);
+    if (empty.includes('tr')) out.push({ film: p.id, text: `${PHOTO_TEXT[slot][0]}: fotoğrafın Türkçe alternatif açıklaması yok.`, stop: true });
+    else if (empty.length) out.push({ film: p.id, text: `${PHOTO_TEXT[slot][0]}: alternatif açıklama ${empty.join(', ').toUpperCase()} dilinde yok, Türkçesi görünecek.`, stop: false });
+    if (!p.origin) out.push({ film: p.id, text: `${PHOTO_TEXT[slot][0]}: fotoğrafın kaynağı yazılmadı.`, stop: true });
+  }
+  const ids = [...allFilms(doc).map((f) => f.id), ...PHOTO_SLOTS.map((slot) => doc.photos[slot].id)];
   if (new Set(ids).size !== ids.length) out.push({ film: '', text: 'İki kayıt aynı kimliği taşıyor.', stop: true });
   return out;
 }

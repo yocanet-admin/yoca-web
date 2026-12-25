@@ -30,7 +30,7 @@ Durum: 23 Aralık 2026. Dayanak: depo incelemesi (`feature/yoca-creators`, `ec3a
 
 `components/creators/WorldGate.tsx` kök düzende durur ve yalnız iki dünya arasındaki bağlantıları yakalar. Animasyon `gate.ts` içinde, yönlendirici sayfayı değiştirirken üst katmanda oynar.
 
-Süre 1,3 saniye: kararma ve Y'nin ayrılması, büyüme, ilk karenin parçaların içinde görünmesi (460–720 ms), açılma (600–1020) ve karenin sayfadaki yerine oturması (1020–1300). Yer hesabı `photos.ts` içindeki `filmBox`; `creators.css` aynı sayıları kullanır. Dönüş 370 ms.
+Süre 1,3 saniye: kararma ve Y'nin ayrılması, büyüme, ilk karenin parçaların içinde görünmesi (460–720 ms), açılma (600–1020) ve karenin sayfadaki yerine oturması (1020–1300). Kapak karesi `/api/creators/opening` adresinden gelir (yatay ve dikey) ve açılış fotoğrafının yerine oturur. Dönüş 370 ms.
 
 - Yeni sekme, geri/ileri, yenileme, doğrudan giriş ve "hareketi azalt": normal gezinme.
 - Hedef sayfa 3,2 saniyede gelmezse tarayıcı normal şekilde yönlendirilir.
@@ -52,6 +52,14 @@ Ana sitenin yeşil sayfa geçişi (`app/template.tsx`) bu geçişte ve Creators 
 - "Aynı an, iki bakış" yalnız iki film de görünür, aynı türde ve aynı `shoot` adını taşıyorsa çıkar. Yoksa bölüm ve menü bağlantısı kalkar.
 - Dosyalar `creators-media` özel deposunda. Ziyaretçi `/media/creators/<dosya>` adresinden alır; adres yalnız yayındaki sürümde görünen dosyalar için çalışır.
 - Bir anda tek film oynar: `components/creators/turns.ts`.
+
+## V8: influencer ve PR ajansı
+
+- **Fotoğraflar** medya belgesinin parçası (`photos`, `lib/creators/photos.ts`): dokuz yer, her birinde tür, köken, masaüstü ve mobil odak, dört dilde açıklama. Taslak, önizleme, yayın ve geri alma filmlerle aynı. Köken ziyaretçiye gönderilmez. Eski belgelerde `photos` yoktur, yerleşik fotoğraflar kullanılır. Öne çıkan film açılışı etkilemez.
+- **Gerçek fotoğraf** da `creators_consents` onayı ister (`creators_visible_films` v34'te fotoğrafları da sayar). İzin kalkınca yerleşik fotoğraf döner.
+- **Hizmet kodları**: marka `influencer, pr, launch, ambassador, ugc, digitalpr, unsure`; influencer ilgisi `influencer, pr, event, ambassador, ugc`. İstemci, sunucu, panel ve veritabanı kısıtı aynı listeyi kullanır. Eski kayıtlar ve eski `?service=` adresleri geçerlidir.
+- **Şema**: `supabase/upgrade-v34-creators-agency.sql` (yalnız kısıt ve işlev; veri değişmez, tekrar çalıştırılabilir), geri dönüş `rollback-v34-creators-agency.sql`.
+- Filmlerle ilgili aşağıdaki ve yukarıdaki kurallar panelde ve Projeler bölümünde geçerlidir; açılışta oynatıcı yoktur.
 
 ## Creators Admin (V4)
 

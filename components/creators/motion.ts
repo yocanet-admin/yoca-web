@@ -16,5 +16,8 @@ export function useStill() {
   return still;
 }
 
-/** Asks the player of the first screen for one film, over the page. detail: the film's id. */
+/** Asks for one service in the list of the page. detail: its code. */
+export const PICK_SERVICE = 'creators:service';
+
+/** Archive only (components/creators/archive). */
 export const OPEN_FILM = 'creators:film';

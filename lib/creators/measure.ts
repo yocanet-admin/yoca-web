@@ -1,8 +1,11 @@
 import { track } from '@vercel/analytics';
-import type { Service } from '@/lib/creators/request';
+import { UNSURE } from '@/lib/creators/request';
 
 /**
  * Yoca Creators — where a visitor came from and one event per stored form.
+ *
+ * form says which of the two it was (creator, or brand- and the services), so
+ * brand requests and creator applications are counted apart.
  *
  * creators_submit { form, campaign } is sent only after the server says the row
  * exists, once per form. Never a name, phone, e-mail or anything typed in.
@@ -24,7 +27,7 @@ export function campaignOf(search: string): string {
   return parts[0] ? parts.map((part) => part || '-').join('/') : '';
 }
 
-export const formName = (kind: 'creator' | 'brand', services: Service[]) => (kind === 'creator' ? 'creator' : `brand-${services.join('-') || 'open'}`);
+export const formName = (kind: 'creator' | 'brand', services: string[]) => (kind === 'creator' ? 'creator' : `brand-${services.filter((one) => one !== UNSURE).join('-') || 'open'}`);
 
 const allowed = () => {
   try {
@@ -44,7 +47,7 @@ export function arrive(search: string) {
   }
 }
 
-export function submitted(kind: 'creator' | 'brand', services: Service[]) {
+export function submitted(kind: 'creator' | 'brand', services: string[]) {
   let campaign = now;
   try {
     if (!campaign && allowed()) campaign = sessionStorage.getItem(KEY) ?? '';

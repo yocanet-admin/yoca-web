@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { OPEN_FILM } from '@/components/creators/motion';
-import type { CreatorsCopy } from '@/lib/creators/copy';
+import type { CreatorsCopy } from '@/components/creators/archive/copy';
 import { oneProduct, say, stillOf, type SiteFilm } from '@/lib/creators/site';
 import type { Locale } from '@/types';
 

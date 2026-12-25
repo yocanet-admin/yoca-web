@@ -24,5 +24,5 @@ try {
   assert.equal((await (await call('/api/creators/request', { ...form, website: 'x' })).json()).code, 'preview');
   assert.equal((await call(`/media/creators/${id}.mp4`)).status, 404); assert.equal((await call('/api/creators/opening')).status, 200);
   assert.deepEqual(seen, []); console.log('ok: 15 Creators addresses, 0 connections');
-  const html = await (await call('/tr/creators')).text(); assert.ok(!html.includes('id="cekim"') && html.includes('/creators/film/cleova-pouch')); assert.equal(seen.filter((s) => /creators/.test(s)).length, 0); console.log('ok: the page is complete from the built-in films, no Creators query');
+  const html = await (await call('/tr/creators')).text(); assert.ok(html.includes('/creators/photo/opening-') && !html.includes('/creators/film/')); assert.equal(seen.filter((s) => /creators/.test(s)).length, 0); console.log('ok: the page is complete from the built-in photographs, no Creators query');
 } finally { process.kill(-app.pid); process.exit(); }

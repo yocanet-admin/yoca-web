@@ -25,10 +25,10 @@ export default function Overview() {
   if (!data.ok) return <p role="alert" className="admin-notice admin-notice-bad">{data.error}</p>;
   const count = (kind: string, only?: (o: Open) => boolean) => data.open.filter((o) => o.kind === kind && (!only || only(o))).length;
   const tiles = [
-    { href: listOf('creator'), label: 'Bekleyen üretici başvurusu', value: count('creator'), more: `${count('creator', (o) => o.status === 'new')} yeni` },
+    { href: listOf('creator'), label: 'Bekleyen influencer başvurusu', value: count('creator'), more: `${count('creator', (o) => o.status === 'new')} yeni` },
     { href: listOf('brand'), label: 'Açık marka talebi', value: count('brand'), more: `${count('brand', (o) => o.status === 'new')} yeni` },
-    { href: '/admin/creators/media', label: 'Yayımlanmamış medya taslağı', value: data.draft ? 1 : 0, more: data.published ? `Yayındaki sürüm: ${fmtDate(data.published.published_at)}` : 'Sitede yerleşik filmler var' },
-    { href: '/admin/creators/academy', label: 'Yayımlanmamış Akademi değişikliği', value: data.articlesWaiting, more: data.consentsWaiting ? `${data.consentsWaiting} film izni bekliyor` : 'Bekleyen film izni yok' },
+    { href: '/admin/creators/media', label: 'Yayımlanmamış medya taslağı', value: data.draft ? 1 : 0, more: data.published ? `Yayındaki sürüm: ${fmtDate(data.published.published_at)}` : 'Sitede siteyle gelen fotoğraflar var' },
+    { href: '/admin/creators/academy', label: 'Yayımlanmamış Akademi değişikliği', value: data.articlesWaiting, more: data.consentsWaiting ? `${data.consentsWaiting} kullanım izni bekliyor` : 'Bekleyen kullanım izni yok' },
   ];
   const failed = data.open.filter((o) => o.notify_status === 'error').length;
   return (
@@ -46,7 +46,7 @@ export default function Overview() {
           <ul className="mt-2 divide-y divide-line">
             {data.open.slice(0, 8).map((o) => (
               <li key={o.id}><Link href={`${listOf(o.kind)}?id=${o.id}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 text-[15px] hover:underline">
-                <span><strong>{o.company || o.name}</strong> <span className="text-subtle">{o.kind === 'brand' ? 'Marka talebi' : 'Üretici başvurusu'}</span></span>
+                <span><strong>{o.company || o.name}</strong> <span className="text-subtle">{o.kind === 'brand' ? 'Marka talebi' : 'Influencer başvurusu'}</span></span>
                 <span className="text-[13px] text-muted">{TR[o.kind][o.status]} · {timeAgo(o.created_at)} · {o.owner_email ?? 'Sorumlu yok'}</span>
               </Link></li>
             ))}

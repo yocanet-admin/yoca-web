@@ -1,55 +1,46 @@
-# Yoca Creators — tasarım sistemi (V5)
+# Yoca Creators — tasarım sistemi (V8)
 
-**Fikir: solda tek mesaj, sağda dikkat dağıtmayan tek büyük film.** Örnekler filmin yanında dar bir şeritte durur. Ana sayfa markaya, `/apply` üreticiye konuşur.
+**Fikir: İstanbul'da bir lansman gecesi.** Ana sayfa bir kültür dergisinin kapağı gibi açılır, ilk kaydırmada kontak baskıya dönüşür. Ürün tutan tek yüz, oynatıcı, telefon maketi, yuvarlak kart ızgarası ve kayan yazı yok. V7'nin sayfa parçaları `components/creators/archive/` içinde durur, hiçbir sayfa onları çağırmaz.
 
 ## Renk
 
 | Ad | Değer | Kullanım |
 |---|---|---|
-| Lime | `#A2FF00` | İlk ekrandaki tek yeşil düğme (teklif), odak, üretici alanı |
-| Siyah | `#0A0A0A`, `#141210` | Yazı, altyazı, kapanış |
-| Kırık beyaz | `#F6F3EC` | Ana zemin |
-| Havlu mavisi | `#C9DDE8` | İki bakış |
-| Kum | `#E4DCCB` | Hizmetler |
+| Lime | `#A2FF00` | Marka başvurusu, kadraj işaretleri, seçili hizmetin işareti, kapanışın marka yarısı |
+| Siyah | `#0A0A0A` | Açılış, kontak baskı, alt alan, yazı |
+| Kırık beyaz | `#F6F3EC` | Hizmetler, formlar, influencer düğmesi |
+| Kum | `#E4DCCB` | Influencer daveti |
 
 Lime zeminde yazı siyahtır. Açık zeminde lime yazı kullanılmaz.
 
 ## Yazı
 
-- Başlık: **Archivo**, ağırlık 610, genişlik 90 (SIL OFL 1.1). Yalnız bu kesim gönderilir (iki dosya, 28 KB).
-- Arapça başlık: **Noto Kufi Arabic**, ağırlık 650 (SIL OFL 1.1).
+- Başlık: **Archivo**, ağırlık 780, genişlik 66 (SIL OFL 1.1), kesilmiş iki dosya (`archivo-narrow-latin*.woff2`). Türkçe ve Azerbaycanca başlıklarda satır aralığı daha geniştir (Ğ, İ, Ə üst üste binmez).
+- Arapça başlık: **Noto Kufi Arabic**, ağırlık 700, daha küçük ve daha geniş satır aralığı.
 - Metin: Manrope (Yoca ile ortak).
 
-## Logo
+## Üç ölçek
 
-`public/creators/brand/`: yatay, dikey, kompakt ve "Powered by" imzası; koyu ve açık zemin için.
+1. Açılış: kenardan kenara etkinlik sahnesi. Yüzler sağda, başlık solda. Arapçada da fotoğraf dönmez, yazı koyu tarafta kalır.
+2. Hizmetler: yakın detay. Büyük adlar listesi ve tek değişen fotoğraf.
+3. Influencer: çevresel portre, kâğıt blok fotoğrafın köşesine biner.
 
-## Hareket
+## Hareket (kütüphanesiz)
 
-- Filmler sessiz başlar; duraklat, ses ve altyazı düğmesi var. Ekrandan çıkınca durur.
-- "Hareketi azalt" ya da "veri tasarrufu" açıksa ilk kare ve oynat düğmesi kalır, film indirilmez.
-- İki bakış: dikey film tezgâhtaki telefonun içinden büyür (0,55 sn) ve aynı andan devam eder. Ses ve duraklatma tercihi korunur.
-- Uzun kaydırma kilidi yok.
+- **Açılış** (`creators.css`, `cr-rise`): başlık satırları 500 ms içinde yükselir, kadraj işaretleri yerine oturur. Ziyaret başına bir kez, her şey ilk çizimde görünürdür.
+- **Kontak baskı** (`Opening.tsx`): kaydırma payı `--p`. Fotoğraf yalnız `transform` ve `clip-path` ile küçülür, oranı değişmez. Kaydırma kilitlenmez. Telefonda fotoğraf yerinde kalır; altındaki ana kare daralır, iki küçük kare kenarlardan açılır.
+- **Hizmetler** (`Services.tsx`): işaret satırdan satıra kayar, fotoğraf maskeyle değişir. Her ad bir düğmedir. Seçim tarayıcı geçmişinde durur, geri dönünce aynı hizmet açıktır.
+- **Başvuru geçişi** (`Way.tsx`): tarayıcının View Transitions özelliği. Yoksa, sayfa 600 ms içinde gelmezse ya da hareket azaltılmışsa normal gezinme olur.
+- "Hareketi azalt": üç kare hazır durur, hiçbir içerik kaybolmaz. JavaScript kapalıyken de aynı.
 
-## Oynatıcı (V4.1)
+## Fotoğraf
 
-- Dikey film her zaman kendi oranında ve tam görünür. Üzerine yazı ya da düğme konmaz, kenarına siyah ya da bulanık dolgu eklenmez.
-- Açılış filmi (`layout="open"`): hemen altında tek satır (konsept bilgisi, oynat, ses, altyazı, tam ekran), onun altında altyazı için sabit iki satırlık yer. Altyazı değişince düğmeler ve sayfa kımıldamaz.
-- Filme dokunmak ya da son düğme tam ekran açar. Aynı oynatıcı büyür, an ve altyazı korunur; Esc ya da düğme kapatır.
-- Filmin altında tek satır: başlık ve format (“Mini çanta · Ürün demosu”). Fikir, önerilen kullanım ve üretim bilgisi “Film hakkında” içinde. Konsept etiketi her zaman görünür.
-- “Örnekleri izle” çalışan filmi baştan başlatmaz; ziyaretçiyi örnek seçimine götürür ve sıradaki örneği vurgular. Duran filmi kaldığı yerden oynatır. Tek film varsa bağlantı ve şerit çıkmaz.
-- Film değişirken yeni kapak hazır olana kadar eski film ve başlığı kalır; ikisi aynı karede değişir. Çerçeve ilk filmin oranındadır, sayfa kımıldamaz. Son seçim geçerlidir.
-- Ses ve altyazı tercihi film değişince korunur. Aynı anda tek film oynar.
-- Karşılaştırmada yalnız seçili açı görünür. Kaydırma geçişi bitince ikinci yüz arkada kalmaz.
-- Nasıl çalışıyoruz (`Flow.tsx`): film kenardan kenara. Geniş ekranda beş açıklama durakların altında; telefonda filmin hemen altında yalnız o adımın açıklaması ve beş numara, yükseklik sabit. Film soldan sağa aktığı için geniş ekranda sıra her dilde soldan sağa. Film çalışırken adım seçmek oradan sürdürür, dururken yalnız o anı gösterir. Hareket istemeyen ziyaretçi son durumu ve beş açıklamayı görür.
-- Başlık yazısı erken yüklenir, yedek yazı aynı genişliktedir; film yer değiştirmez.
+- `Pic.tsx`: AVIF ve WebP, dört genişlik; açılışta telefon için ayrı dikey kadraj. İlk fotoğraf hemen, kalanı görünmeye yaklaşınca yüklenir.
+- Yapay zekâ görseli her yerde "Konsept görsel · Yapay zekâ" yazısını taşır. Kişilere ad, takipçi sayısı ya da Yoca temsili yazılmaz.
 
 ## Metin kuralları (Türkçe)
 
-- Ortak alanlar tarafsız, marka alanları “siz”, üretici başvurusu ve rehberler “sen”. Bir metinde ikisi karışmaz. Form metinleri `form`, markaya özel karşılıkları `form.brand` altında.
-- Adlar: Influencer Marketing, influencer kampanyası, marka elçiliği, UGC video üretimi. “İş birliği” kullanılmaz. Eski ifadeleri `tests/creators.test.ts` arar.
-- Önerilen kullanım öneridir; yayın, müşteri sonucu ya da performans gibi yazılmaz. Yapay zekâ notu yalnız konsept filmlerin yanında çıkar.
-- Filmde görünmeyen şey yazılmaz: bardak dolmuyorsa “tarif”, iki eşya varsa “bir iş günü” denmez.
-- Yayın hesabı ile reklam kullanımı ayrı kararlardır. Fiyat, süre, sınırsız revizyon ya da sonuç sözü verilmez.
-- Üst menü: Örnekler, Hizmetler, Akademi ve üretici girişi her genişlikte görünür. Üretici formunda onun yerine teklif bağlantısı durur.
-- Okuma süresi metnin kelime sayısından hesaplanır (dakikada 210 kelime, üç dakikanın altında saniyesiyle).
+- Marka alanları “siz”, influencer alanları ve rehberler “sen”. Bir metinde ikisi karışmaz.
+- “İş birliği” kullanılmaz; eski ifadeleri `tests/creators.test.ts` arar.
+- Gönderim için paylaşım, dijital PR için haber çıkışı garantisi verilmez. Başvuru temsil, ürün ya da ücretli proje sözü değildir.
+- Fiyat, süre, sınırsız revizyon, sonuç ya da rakam yazılmaz.

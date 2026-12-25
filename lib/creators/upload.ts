@@ -91,6 +91,39 @@ export async function posterFrom(video: HTMLVideoElement) {
   return { poster, small };
 }
 
+/** A photograph from the editor's disk: scaled for the web in this browser, in two sizes. The original never leaves the computer. */
+export async function sendPhoto(file: File, progress: (share: number) => void = () => undefined) {
+  if (!/^image\/(webp|jpeg|png)$/.test(file.type)) throw new UploadError('Fotoğraf için WebP, JPG ya da PNG yükleyin.');
+  if (file.size > 40 * 1024 * 1024) throw new UploadError(`Dosya ${mb(file.size)} MB. En çok 40 MB seçilebilir.`);
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  } catch {
+    throw new UploadError('Fotoğraf açılamadı. Dosya bozuk olabilir.');
+  }
+  if (Math.max(bitmap.width, bitmap.height) < 900) {
+    bitmap.close();
+    throw new UploadError('Fotoğraf çok küçük. Uzun kenarı en az 900 piksel olmalı.');
+  }
+  const cut = async (longest: number) => {
+    const share = Math.min(1, longest / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * share);
+    canvas.height = Math.round(bitmap.height * share);
+    canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const write = (type: string) => new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.82));
+    let blob = await write('image/webp');
+    // Safari writes PNG when it cannot write WebP.
+    if (blob?.type !== 'image/webp') blob = await write('image/jpeg');
+    if (!blob) throw new UploadError('Fotoğraf hazırlanamadı.');
+    return { blob, width: canvas.width, height: canvas.height };
+  };
+  const [large, light] = [await cut(2200), await cut(900)];
+  bitmap.close();
+  const [src, small] = [await sendFile(large.blob, progress), await sendFile(light.blob)];
+  return { src, small, width: large.width, height: large.height };
+}
+
 const known = new Map<string, { url: string; until: number }>();
 /** Private files of a draft, as addresses this signed-in editor may open for an hour. */
 export async function signed(src: string): Promise<string> {
@@ -105,6 +138,7 @@ export async function signed(src: string): Promise<string> {
 }
 export async function signedDoc(doc: SiteDoc): Promise<SiteDoc> {
   const film = async (f: SiteFilm | null) => f && { ...f, src: await signed(f.src), poster: f.poster && (await signed(f.poster)), small: f.small && (await signed(f.small)) };
+  const photos = Object.fromEntries(await Promise.all(Object.entries(doc.photos).map(async ([slot, p]) => [slot, { ...p, src: await signed(p.src), small: p.small && (await signed(p.small)) }]))) as SiteDoc['photos'];
   const [opening, phone, room, product, examples] = await Promise.all([film(doc.films.opening), film(doc.films.phone), film(doc.films.room), doc.product ? signed(doc.product) : '', Promise.all(doc.examples.map(film))]);
-  return { ...doc, films: { opening, phone, room }, product, examples: examples.filter((f): f is SiteFilm => f !== null) };
+  return { ...doc, photos, films: { opening, phone, room }, product, examples: examples.filter((f): f is SiteFilm => f !== null) };
 }

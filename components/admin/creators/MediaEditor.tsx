@@ -3,17 +3,18 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ReadOnly } from '@/components/admin/creators/Overview';
 import FilmCard, { type Consent } from '@/components/admin/creators/FilmCard';
+import PhotoCard from '@/components/admin/creators/PhotoCard';
 import { adminApi, adminPost, fmtDate } from '@/lib/cockpit/client';
 import { creatorsClosed } from '@/lib/creators/environment';
-import { sendFile, signed, UploadError } from '@/lib/creators/upload';
-import { allFilms, BUILT_IN, MAX_EXAMPLES, problems, readDoc, samePair, setSlot, type SiteDoc, type SiteFilm, type Slot } from '@/lib/creators/site';
+import { PHOTO_SLOTS, PHOTO_TEXT } from '@/lib/creators/photos';
+import { allFilms, BUILT_IN, MAX_EXAMPLES, problems, readDoc, setSlot, type SiteDoc, type SiteFilm, type Slot } from '@/lib/creators/site';
 
 interface Version { id: number; status: 'draft' | 'published' | 'archived'; doc: unknown; note: string; created_by: string; updated_at: string; published_by: string | null; published_at: string | null }
 type Reply = { ok: boolean; error?: string; code?: string; updated_at?: string };
 const SLOT_TEXT: Record<Slot, [string, string]> = {
-  opening: ['Öne çıkan film (isteğe bağlı)', 'İlk ekranda örneklerden önce gelir. İlk gerçek çekiminizi buraya koyun. Dikey, 9:16.'],
-  phone: ['Yayına hazır (telefonun kaydı)', '“Aynı an, iki bakış” bölümünün dikey videosu.'],
-  room: ['Kamera arkası', 'Aynı çekimin yatay görüntüsü, 16:9. Yoksa boş bırakın: bölüm ve menü bağlantısı kendiliğinden gizlenir.'],
+  opening: ['Öne çıkan proje filmi', 'Dikey, 9:16. Projeler bölümünde ilk sırada durur. Açılış fotoğrafını değiştirmez.'],
+  phone: ['Telefon kaydı', 'Eski “Aynı an, iki bakış” bölümünün dikey videosu.'],
+  room: ['Kamera arkası', 'Eski “Aynı an, iki bakış” bölümünün yatay videosu.'],
 };
 
 /**
@@ -60,10 +61,12 @@ export default function MediaEditor() {
 
   const live = versions.find((v) => v.status === 'published');
   const list = problems(doc);
-  const allowed = (film: SiteFilm) => film.kind === 'concept' || (consents[film.id]?.status === 'approved' && (!consents[film.id].valid_until || (consents[film.id].valid_until as string) >= new Date().toISOString().slice(0, 10)));
+  const permitted = (id: string) => consents[id]?.status === 'approved' && (!consents[id].valid_until || (consents[id].valid_until as string) >= new Date().toISOString().slice(0, 10));
+  const allowed = (film: SiteFilm) => film.kind === 'concept' || permitted(film.id);
+  const works = allFilms(doc).filter((f) => f.kind === 'real' && f.visible).length;
   const blocked = allFilms(doc).filter((f) => f.visible && !allowed(f));
-  const stops = [...list.filter((p) => p.stop).map((p) => p.text), ...blocked.map((f) => `${f.name.tr || 'Gerçek çekim'}: kullanım izni onaylanmadı.`)];
-  const paired = samePair(doc.films.room, doc.films.phone);
+  const locked = PHOTO_SLOTS.filter((slot) => doc.photos[slot].kind === 'real' && !permitted(doc.photos[slot].id));
+  const stops = [...list.filter((p) => p.stop).map((p) => p.text), ...locked.map((slot) => `${PHOTO_TEXT[slot][0]}: fotoğrafın kullanım izni onaylanmadı.`), ...blocked.map((f) => `${f.name.tr || 'Gerçek çekim'}: kullanım izni onaylanmadı.`)];
   const post = (body: object) => adminPost<Reply>('/api/admin/creators/site', body);
 
   const save = async (next = doc): Promise<string | null> => {
@@ -126,7 +129,7 @@ export default function MediaEditor() {
   return (
     <div className="grid gap-6">
       <header className="admin-head">
-        <div className="admin-head-text"><p className="admin-kicker">Yoca Creators</p><h1 className="admin-h1">Medya</h1><p className="admin-lede">{live ? `Yayında: sürüm ${live.id}, ${fmtDate(live.published_at ?? live.updated_at)}, ${live.published_by}` : 'Yayında: siteyle gelen konsept filmler'}. {expected ? 'Açık bir taslak var.' : 'Taslak yok.'}</p></div>
+        <div className="admin-head-text"><p className="admin-kicker">Yoca Creators</p><h1 className="admin-h1">Medya</h1><p className="admin-lede">{live ? `Yayında: sürüm ${live.id}, ${fmtDate(live.published_at ?? live.updated_at)}, ${live.published_by}` : 'Yayında: siteyle gelen fotoğraflar'}. {expected ? 'Açık bir taslak var.' : 'Taslak yok.'}</p></div>
         <div className="admin-head-actions">
           <button type="button" className="admin-btn" disabled={Boolean(busy)} onClick={() => void show()}>Önizle</button>
           <button type="button" className="admin-btn" disabled={Boolean(busy) || readOnly || !dirty} onClick={() => void save()}>{busy === 'save' ? 'Kaydediliyor…' : 'Taslağı kaydet'}</button>
@@ -151,20 +154,21 @@ export default function MediaEditor() {
       )}
 
       <section className="grid gap-3">
-        <h2 className="text-[19px] font-bold">Öne çıkan film ve kamera arkası</h2>
-        {(['opening', 'phone', 'room'] as Slot[]).map((slot) => <FilmCard key={slot} title={SLOT_TEXT[slot][0]} hint={SLOT_TEXT[slot][1]} film={doc.films[slot]} consent={consents[doc.films[slot]?.id ?? '']} onConsent={consent} readOnly={readOnly} example={slot === 'opening'} pairable={slot !== 'opening'} onChange={(film) => setDoc((now) => now && setSlot(now, slot, film))} onRemove={() => setDoc((now) => now && setSlot(now, slot, null))} />)}
-        <PairCard doc={doc} paired={paired} onChange={setDoc} />
+        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-[19px] font-bold">Fotoğraflar</h2><p className="text-[14px] text-subtle">Açılış, hizmetler ve influencer bölümü bu fotoğrafları kullanır.</p></div>
+        {PHOTO_SLOTS.map((slot) => <PhotoCard key={slot} slot={slot} photo={doc.photos[slot]} consent={consents[doc.photos[slot].id]} readOnly={readOnly} onConsent={consent} onChange={(photo) => setDoc((now) => now && { ...now, photos: { ...now.photos, [slot]: photo } })} />)}
       </section>
 
-      <section className="grid gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-[19px] font-bold">Örnekler</h2><p className="text-[14px] text-subtle">İlk ekranda bu sırayla seçilir; ilki açılışta oynar.</p></div>
-        {doc.examples.map((film, at) => (
-          <FilmCard key={film.id} title={film.name.tr || `Örnek ${at + 1}`} hint="Dikey, 9:16." film={film} consent={consents[film.id]} onConsent={consent} readOnly={readOnly} example onChange={(next) => example(at, next)} onRemove={() => example(at, null)} up={at > 0 ? () => move(at, -1) : undefined} down={at < doc.examples.length - 1 ? () => move(at, 1) : undefined} />
-        ))}
-        {doc.examples.length < MAX_EXAMPLES && <FilmCard key={`new${doc.examples.length}`} title="Yeni örnek" hint="Dikey video yükleyin, kapağı kendiliğinden oluşur." film={null} onConsent={consent} readOnly={readOnly} example onChange={(film) => example(doc.examples.length, film)} />}
-      </section>
-
-      <ProductCard src={doc.product} readOnly={readOnly} onChange={(product) => setDoc({ ...doc, product })} />
+      <details className="admin-details">
+        <summary><span className="py-1.5 text-[17px]">Projeler ve eski filmler <span className={`admin-tag ${works ? 'admin-tag-good' : ''}`}>{works ? `Projeler bölümünde ${works} film` : 'Projeler bölümü sitede yok'}</span></span></summary>
+        <div className="admin-details-body !gap-3">
+          <p className="max-w-[80ch] text-[14px] text-muted">Sitedeki Projeler bölümü yalnız izni onaylı ve görünür <strong>gerçek çekimleri</strong> gösterir. Yapay zekâ konsepti olan eski filmler ve karşılaştırma kayıtları burada saklanır, ziyaretçiye gösterilmez.</p>
+          {(['opening', 'phone', 'room'] as Slot[]).map((slot) => <FilmCard key={slot} title={SLOT_TEXT[slot][0]} hint={SLOT_TEXT[slot][1]} film={doc.films[slot]} consent={consents[doc.films[slot]?.id ?? '']} onConsent={consent} readOnly={readOnly} example onChange={(film) => setDoc((now) => now && setSlot(now, slot, film))} onRemove={() => setDoc((now) => now && setSlot(now, slot, null))} />)}
+          {doc.examples.map((film, at) => (
+            <FilmCard key={film.id} title={film.name.tr || `Film ${at + 1}`} hint="Dikey, 9:16." film={film} consent={consents[film.id]} onConsent={consent} readOnly={readOnly} example onChange={(next) => example(at, next)} onRemove={() => example(at, null)} up={at > 0 ? () => move(at, -1) : undefined} down={at < doc.examples.length - 1 ? () => move(at, 1) : undefined} />
+          ))}
+          {doc.examples.length < MAX_EXAMPLES && <FilmCard key={`new${doc.examples.length}`} title="Yeni proje filmi" hint="Dikey video yükleyin, kapağı kendiliğinden oluşur." film={null} onConsent={consent} readOnly={readOnly} example onChange={(film) => example(doc.examples.length, film)} />}
+        </div>
+      </details>
 
       <section className="admin-card grid gap-3">
         <h2 className="text-[17px] font-bold">Sürümler</h2>
@@ -176,53 +180,10 @@ export default function MediaEditor() {
               {v.status === 'draft' ? <button type="button" className="admin-btn admin-btn-sm" disabled={readOnly} onClick={() => void discard()}>Taslağı sil</button> : <button type="button" className="admin-btn admin-btn-sm" disabled={readOnly || Boolean(busy)} onClick={() => { const old = readDoc(v.doc); if (old) void takeBack(old, `Sürüm ${v.id}`); }}>Taslağa al</button>}
             </li>
           ))}
-          <li className="flex flex-wrap items-center justify-between gap-3 py-2.5"><span>Başlangıç sürümü <span className="text-subtle">siteyle gelen konsept filmler</span></span><button type="button" className="admin-btn admin-btn-sm" disabled={readOnly || Boolean(busy)} onClick={() => void takeBack(BUILT_IN, 'Başlangıç sürümü')}>Taslağa al</button></li>
+          <li className="flex flex-wrap items-center justify-between gap-3 py-2.5"><span>Başlangıç sürümü <span className="text-subtle">siteyle gelen fotoğraflar</span></span><button type="button" className="admin-btn admin-btn-sm" disabled={readOnly || Boolean(busy)} onClick={() => void takeBack(BUILT_IN, 'Başlangıç sürümü')}>Taslağa al</button></li>
         </ul>
       </section>
     </div>
-  );
-}
-
-function PairCard({ doc, paired, onChange }: { doc: SiteDoc; paired: boolean; onChange: (doc: SiteDoc) => void }) {
-  const { pair } = doc;
-  const set = (change: Partial<SiteDoc['pair']>) => onChange({ ...doc, pair: { ...pair, ...change } });
-  const place = pair.place ?? [50, 50, 25];
-  return (
-    <div className="admin-card grid gap-3">
-      <h3 className="text-[16px] font-bold">Aynı an, iki bakış: eşleşme <span className={`admin-tag ${paired ? 'admin-tag-good' : 'admin-tag-warn'}`}>{paired ? 'Sitede görünür' : 'Sitede gizli'}</span></h3>
-      <p className="max-w-[80ch] text-[14px] text-muted">Bölüm yalnız iki video da görünürse, aynı türdeyse ve “Çekim adı” aynıysa çıkar. Bir video değişince eşleşme ayarları sıfırlanır.</p>
-      <label className="admin-label max-w-[340px]">Zaman kayması (saniye)
-        <input type="number" step={0.1} min={-60} max={60} className="admin-input" value={pair.offset} onChange={(e) => set({ offset: Number(e.target.value) || 0 })} />
-        <span className="text-[13px] font-normal text-subtle">Telefon kaydındaki bir an kamera arkasında 2 saniye sonra geliyorsa 2 yazın; önce geliyorsa -2.</span>
-      </label>
-      <label className="flex min-h-10 items-center gap-3 text-[14px]"><input type="checkbox" className="admin-check" checked={pair.place !== null} onChange={(e) => set({ place: e.target.checked ? [50, 50, 25] : null })} />Kamera arkasında telefon görünüyor, geçiş telefonun yerine doğru olsun</label>
-      {pair.place && <div className="grid gap-3 sm:grid-cols-3">{['Telefonun yatay yeri (%)', 'Telefonun dikey yeri (%)', 'Telefonun boyu (%)'].map((name, i) => <label key={name} className="admin-label">{name}<input type="number" min={i === 2 ? 2 : 0} max={100} step={0.5} className="admin-input" value={place[i]} onChange={(e) => set({ place: place.map((v, j) => (j === i ? Number(e.target.value) || 0 : v)) as [number, number, number] })} /></label>)}</div>}
-    </div>
-  );
-}
-
-function ProductCard({ src, onChange, readOnly }: { src: string; onChange: (src: string) => void; readOnly: boolean }) {
-  const [url, setUrl] = useState('');
-  const [state, setState] = useState('');
-  useEffect(() => { void signed(src).then(setUrl); }, [src]);
-  const pick = async (file?: File) => {
-    if (!file) return;
-    setState('Yükleniyor…');
-    try {
-      onChange(await sendFile(file));
-      setState('Yüklendi. Taslağı kaydedin.');
-    } catch (error) {
-      setState(error instanceof UploadError ? error.message : 'Yüklenemedi.');
-    }
-  };
-  return (
-    <section className="admin-card flex flex-wrap items-center gap-5">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {url && <img src={url} alt="" className="h-24 w-20 rounded object-cover" />}
-      <div className="grid gap-2"><h2 className="text-[17px] font-bold">Ürün fotoğrafı</h2><p className="text-[14px] text-muted">“Nasıl çalışıyoruz?” ve marka talep formunda kullanılır.</p>
-        <label className="admin-btn w-fit cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-yoca-lime">Fotoğraf seç<input type="file" accept="image/webp,image/jpeg,image/png" className="sr-only" disabled={readOnly} onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ''; }} /></label>
-        <p role="status" className="text-[14px]">{state}</p></div>
-    </section>
   );
 }
 

@@ -33,7 +33,7 @@ export default async function Page(props: Props) {
         <div className="border-t-2 border-black pt-6">
           <h2 className="text-[26px] font-bold tracking-[-0.03em]">{academy.apply}</h2>
           <p className="mt-2 text-[18px]">{academy.applyText}</p>
-          <Link href={`${ctx.base}/creators/apply?from=academy`} className="cr-button mt-6 bg-[#A2FF00] hover:bg-black hover:text-white">{nav.join}</Link>
+          <Link href={`${ctx.base}/creators/apply?from=academy`} className="cr-button mt-6 cr-lime">{nav.apply}</Link>
         </div>
         {others.length > 0 && (
           <ul className="border-t-2 border-black">

@@ -2,9 +2,9 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
-import { turns } from '@/components/creators/turns';
+import { turns } from '@/components/creators/archive/turns';
 import { useStill } from '@/components/creators/motion';
-import type { CreatorsCopy } from '@/lib/creators/copy';
+import type { CreatorsCopy } from '@/components/creators/archive/copy';
 import { posterSet, type Line, type SiteFilm } from '@/lib/creators/site';
 import type { Locale } from '@/types';
 

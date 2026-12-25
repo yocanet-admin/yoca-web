@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
-import Hero from '@/components/creators/Hero';
-import Ideas from '@/components/creators/Ideas';
-import { CreatorCall, How, Services } from '@/components/creators/Sections';
-import View from '@/components/creators/View';
+import Opening from '@/components/creators/Opening';
+import Services from '@/components/creators/Services';
+import { Closing, CreatorCall, Works } from '@/components/creators/Sections';
 import { listed } from '@/lib/creators/academy';
 import { CREATORS_COPY } from '@/lib/creators/copy';
 import { getArticles, getSite } from '@/lib/creators/server';
@@ -16,16 +15,15 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function CreatorsPage() {
-  const [{ locale, base }, site, articles] = await Promise.all([getRequestContext(), getSite(), getArticles()]);
+  const [{ locale, base }, { photos, works }, articles] = await Promise.all([getRequestContext(), getSite(), getArticles()]);
   const t = CREATORS_COPY[locale];
   return (
     <>
-      <Hero t={t.hero} films={site.films} words={t.film} concept={t.concept} base={base} locale={locale} />
-      <Ideas t={t.ideas} use={t.hero.use} films={site.films} concept={t.concept} locale={locale} />
-      <Services t={t.services} base={base} />
-      <How t={t.how} film={t.film} concept={t.concept} />
-      {site.pair && <View t={t.view} film={t.film} concept={t.concept} locale={locale} pair={site.pair} />}
-      <CreatorCall t={t.creator} apply={t.nav.join} base={base} guides={listed(articles, locale).length > 0} />
+      <Opening t={t.hero} nav={t.nav} sheet={t.sheet} concept={t.concept} photos={photos} base={base} locale={locale} />
+      <Services t={t.services} concept={t.concept} photos={photos} base={base} locale={locale} />
+      <Works t={t.works} works={works} locale={locale} />
+      <CreatorCall t={t.creator} apply={t.nav.apply} concept={t.concept} photo={photos.creator} base={base} guides={listed(articles, locale).length > 0} locale={locale} />
+      <Closing t={t.closing} nav={t.nav} base={base} />
     </>
   );
 }

@@ -1,8 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { start, useRun } from '@/components/creators/Player';
-import type { CreatorsCopy } from '@/lib/creators/copy';
+import { start, useRun } from '@/components/creators/archive/Player';
+import type { CreatorsCopy } from '@/components/creators/archive/copy';
 import { FLOW } from '@/lib/creators/films';
 
 const stepAt = (time: number) => Math.max(0, FLOW.from.filter((from) => time >= from).length - 1);

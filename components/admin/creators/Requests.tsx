@@ -5,14 +5,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ReadOnly } from '@/components/admin/creators/Overview';
 import { adminApi, adminPost, fmtDate } from '@/lib/cockpit/client';
 import { creatorsClosed } from '@/lib/creators/environment';
-import { BRAND_STATUS, CREATOR_STATUS, OPEN, SERVICES, TR } from '@/lib/creators/request';
+import { BRAND_STATUS, CREATOR_STATUS, INTERESTS, OPEN, SERVICES, TR, UNSURE, wishes } from '@/lib/creators/request';
 
 interface Row { id: string; kind: 'creator' | 'brand'; status: string; name: string; email: string; company: string; services: string[]; data: Record<string, string | string[] | boolean>; locale: string; source: string; owner_email: string | null; created_at: string; notify_status?: string }
 interface Detail { ok: boolean; error?: string; row: Row; notes: Array<{ id: number; body: string; author: string; created_at: string }>; events: Array<{ id: number; actor: string; field: string; old_value: string | null; new_value: string | null; created_at: string }> }
 
 const TONE: Record<string, string> = { new: 'admin-tag-lime', review: 'admin-tag-info', contact: 'admin-tag-info', proposal: 'admin-tag-warn', waitlist: 'admin-tag-warn', approved: 'admin-tag-good', won: 'admin-tag-good', rejected: '', lost: '' };
 const NOTIFY: Record<string, string> = { pending: 'Bekliyor', sent: 'Gönderildi', skipped: 'Gönderilmedi (kapalı ya da ayarlı değil)', error: 'Gönderilemedi' };
-const LABEL: Record<string, string> = { instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube', other: 'Diğer hesap', portfolio: 'Portfolyo', categories: 'Konular', languages: 'Çekim dilleri', bio: 'Biyografi', city: 'Şehir', phone: 'Telefon', adult: '18 yaş üstü', summary: 'Proje özeti', market: 'Hedef pazar', platforms: 'Platform', amount: 'Adet', budget: 'Bütçe aralığı', usage: 'Kullanım alanı', date: 'Yayın zamanı', site: 'Site / hesap' };
+const LABEL: Record<string, string> = { instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube', other: 'Diğer hesap', portfolio: 'Portfolyo', mediakit: 'Medya kiti', categories: 'Konular', languages: 'Çekim dilleri', bio: 'Biyografi', city: 'Şehir', phone: 'Telefon', adult: '18 yaş üstü', summary: 'Proje özeti', market: 'Hedef pazar', platforms: 'Platform', amount: 'Adet', budget: 'Bütçe aralığı', usage: 'Kullanım alanı', date: 'Yayın zamanı', site: 'Site / hesap' };
 const ORDER = Object.keys(LABEL);
 const NAMES: Record<string, Record<string, string>> = { categories: TR.category, languages: TR.language, platforms: TR.platform, usage: TR.usage, budget: TR.budget };
 function show(key: string, value: string | string[] | boolean) {
@@ -50,19 +50,19 @@ export default function Requests({ kind }: { kind: 'creator' | 'brand' }) {
     const words = q.toLocaleLowerCase('tr').split(/\s+/).filter(Boolean);
     return (rows ?? []).filter((row) => {
       const text = [row.name, row.email, row.company, ...Object.entries(row.data).map(([k, v]) => show(k, v))].join(' ').toLocaleLowerCase('tr');
-      return words.every((w) => text.includes(w)) && (!status || (status === 'open' ? OPEN[kind].includes(row.status) : row.status === status)) && (!service || row.services.includes(service)) && (!owner || (owner === 'none' ? !row.owner_email : row.owner_email === owner));
+      return words.every((w) => text.includes(w)) && (!status || (status === 'open' ? OPEN[kind].includes(row.status) : row.status === status)) && (!service || (service === UNSURE ? row.services.includes(UNSURE) || row.data.unsure === true : row.services.includes(service))) && (!owner || (owner === 'none' ? !row.owner_email : row.owner_email === owner));
     });
   }, [rows, q, status, service, owner, kind]);
 
   return (
     <div className="grid gap-5">
-      <header className="admin-head"><div className="admin-head-text"><p className="admin-kicker">Yoca Creators</p><h1 className="admin-h1">{kind === 'brand' ? 'Marka talepleri' : 'Üretici başvuruları'}</h1></div></header>
+      <header className="admin-head"><div className="admin-head-text"><p className="admin-kicker">Yoca Creators</p><h1 className="admin-h1">{kind === 'brand' ? 'Marka talepleri' : 'Influencer başvuruları'}</h1></div></header>
       <ReadOnly />
       {error && <p role="alert" className="admin-notice admin-notice-bad">{error}</p>}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
         <label className="admin-label">Ara<input type="search" className="admin-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ad, e-posta, hesap, konu" /></label>
         <label className="admin-label">Durum<select className="admin-input" value={status} onChange={(e) => setStatus(e.target.value)}><option value="">Tümü</option><option value="open">Bekleyenler</option>{statuses.map((s) => <option key={s} value={s}>{TR[kind][s]}</option>)}</select></label>
-        <label className="admin-label">Hizmet<select className="admin-input" value={service} onChange={(e) => setService(e.target.value)}><option value="">Tümü</option>{SERVICES.map((s) => <option key={s} value={s}>{TR.service[s]}</option>)}</select></label>
+        <label className="admin-label">{kind === 'brand' ? 'Hizmet' : 'İlgi alanı'}<select className="admin-input" value={service} onChange={(e) => setService(e.target.value)}><option value="">Tümü</option>{(kind === 'brand' ? [...SERVICES, UNSURE] : INTERESTS).map((s) => <option key={s} value={s}>{(kind === 'brand' ? TR.service : TR.interest)[s]}</option>)}</select></label>
         <label className="admin-label">Sorumlu<select className="admin-input" value={owner} onChange={(e) => setOwner(e.target.value)}><option value="">Tümü</option><option value="none">Atanmamış</option>{owners.map((o) => <option key={o} value={o}>{o}</option>)}</select></label>
       </div>
       {rows && <p className="text-[13px] text-subtle" role="status">{found.length} kayıt{rows.length === 1000 ? ' (en yeni 1000 kayıt içinde)' : ''}</p>}
@@ -76,7 +76,7 @@ export default function Requests({ kind }: { kind: 'creator' | 'brand' }) {
               <li key={row.id}>
                 <button type="button" onClick={() => router.replace(`${path}?id=${row.id}`, { scroll: false })} aria-current={row.id === id ? 'true' : undefined} className={`admin-card grid w-full gap-1.5 text-start !p-4 hover:border-[var(--ink-3)] ${row.id === id ? '!border-yoca-lime' : ''}`}>
                   <span className="flex flex-wrap items-center justify-between gap-2"><strong className="text-[16px]">{row.company || row.name}</strong><span className={`admin-tag ${TONE[row.status]}`}>{TR[kind][row.status]}</span></span>
-                  <span className="text-[14px] text-muted">{row.company ? `${row.name} · ` : ''}{row.data.unsure ? 'Henüz karar vermedi' : row.services.map((s) => TR.service[s]).join(', ')}</span>
+                  <span className="text-[14px] text-muted">{row.company ? `${row.name} · ` : ''}{wishes(row) || 'İlgi alanı belirtilmedi'}</span>
                   <span className="text-[13px] text-subtle">{fmtDate(row.created_at)} · {TR.language[row.locale]} · {row.owner_email ?? 'Sorumlu yok'}</span>
                 </button>
               </li>
@@ -128,7 +128,7 @@ function Card({ id, kind, owners, onChange, onClose }: { id: string; kind: 'crea
       </div>
       <p role="status" className={`text-[14px] font-semibold empty:hidden ${message?.bad ? 'text-red-300' : 'text-yoca-lime'}`}>{message?.text}</p>
       <dl className="grid gap-x-5 gap-y-3 text-[15px] sm:grid-cols-[150px_minmax(0,1fr)]">
-        {[['Tercih', row.data.unsure ? 'Henüz karar vermedi' : row.services.map((s) => TR.service[s]).join(', ')], ...ORDER.filter((k) => k in row.data).map((k) => [LABEL[k], show(k, row.data[k])]), ['Form dili', TR.language[row.locale]], ['Geldiği yer', TR.source[row.source] ?? row.source], ['Gönderim', fmtDate(row.created_at)], ['Ekip bildirimi', NOTIFY[row.notify_status ?? 'pending']]].map(([k, v]) => (
+        {[[kind === 'brand' ? 'Hizmet' : 'İlgi alanları', wishes(row) || 'Belirtilmedi'], ...ORDER.filter((k) => k in row.data).map((k) => [LABEL[k], show(k, row.data[k])]), ['Form dili', TR.language[row.locale]], ['Geldiği yer', TR.source[row.source] ?? row.source], ['Gönderim', fmtDate(row.created_at)], ['Ekip bildirimi', NOTIFY[row.notify_status ?? 'pending']]].map(([k, v]) => (
           <div key={k} className="contents"><dt className="text-[13px] text-subtle sm:pt-0.5">{k}</dt><dd><Value text={v} /></dd></div>
         ))}
       </dl>

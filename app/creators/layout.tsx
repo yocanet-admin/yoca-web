@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { preload } from 'react-dom';
 import Arrival from '@/components/creators/Arrival';
 import CreatorsHeader from '@/components/creators/CreatorsHeader';
 import { CREATORS_COPY } from '@/lib/creators/copy';
@@ -14,21 +15,22 @@ export default async function CreatorsLayout({ children }: { children: ReactNode
   const [ctx, site, articles] = await Promise.all([getRequestContext(), getSite(), getArticles()]);
   const t = CREATORS_COPY[ctx.locale];
   const home = `${ctx.base}/creators`;
-  // A section that is not on the page has no link either.
-  const sections: Array<[string, string]> = [
-    ...(site.pair ? [[t.nav.view, `${home}#cekim`] as [string, string]] : []),
-    [t.nav.selected, `${home}#${site.films.length > 1 ? 'ideas' : 'examples'}`],
+  preload(`/creators/fonts/${ctx.locale === 'ar' ? 'kufi-title-arabic' : 'archivo-narrow-latin'}.woff2`, { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
+  // What does not exist has no link: projects need real, permitted work, the Academy a guide in this language.
+  const links: Array<[string, string]> = [
+    [t.nav.brands, `${home}/request-proposal?from=menu`],
+    [t.nav.creators, `${home}/apply?from=menu`],
     [t.nav.services, `${home}#services`],
-    [t.nav.how, `${home}#how`],
+    ...(site.works.length ? [[t.nav.projects, `${home}#projects`] as [string, string]] : []),
     ...(listed(articles, ctx.locale).length ? [[t.nav.academy, `${home}/academy`] as [string, string]] : []),
   ];
-  const links: Array<[string, string]> = [...sections, [t.nav.join, `${home}/apply?from=footer`], [t.nav.brand, `${home}/request-proposal?from=footer`]];
+  const foot = links.map(([name, href]) => [name, href.replace('from=menu', 'from=footer')]);
   return (
     <div className="cr" data-creators="">
       <Arrival />
-      <CreatorsHeader t={t.nav} base={ctx.base} locale={ctx.locale} links={sections} main={sections.filter(([, href]) => /#(?:ideas|examples|services)$|academy$/.test(href))} />
+      <CreatorsHeader t={t.nav} base={ctx.base} locale={ctx.locale} links={links} />
       <main id="main">{children}</main>
-      <footer className="border-t border-white/15 bg-[#141210] px-5 pb-8 pt-16 text-white sm:px-8 lg:px-10">
+      <footer className="border-t border-white/15 bg-[#0A0A0A] px-5 pb-8 pt-16 text-white sm:px-8 lg:px-10">
         <div className="grid gap-12 lg:grid-cols-[2fr_1fr_1fr]">
           <div>
             <img src="/creators/brand/creators-stacked-dark-ground.svg" alt="Yoca Creators" width={384} height={142} className="h-28 w-auto" />
@@ -37,7 +39,7 @@ export default async function CreatorsLayout({ children }: { children: ReactNode
           </div>
           <nav aria-label={t.footer.explore}>
             <h2 className="text-[16px] font-bold text-white/70">{t.footer.explore}</h2>
-            <ul className="mt-3">{links.map(([name, href]) => <li key={href}><Link href={href} className="block py-2 text-[18px] font-bold hover:text-[#A2FF00]">{name}</Link></li>)}</ul>
+            <ul className="mt-3">{foot.map(([name, href]) => <li key={href}><Link href={href} className="block py-2 text-[18px] font-bold hover:text-[#A2FF00]">{name}</Link></li>)}</ul>
           </nav>
           <nav aria-label={t.footer.yoca}>
             <h2 className="text-[16px] font-bold text-white/70">{t.footer.yoca}</h2>

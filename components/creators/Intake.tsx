@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import Honeypot from '@/components/ui/Honeypot';
 import type { CreatorsCopy } from '@/lib/creators/copy';
-import { ACCOUNTS, BUDGETS, CATEGORIES, LANGUAGE_NAMES, LANGUAGES, missing, PLATFORMS, SERVICES, UNSURE, USAGE, type FieldKey } from '@/lib/creators/request';
+import { ACCOUNTS, BUDGETS, CATEGORIES, INTERESTS, LANGUAGE_NAMES, LANGUAGES, missing, SERVICES, UNSURE, type FieldKey } from '@/lib/creators/request';
 import { submitted } from '@/lib/creators/measure';
 import type { Locale } from '@/types';
 
@@ -14,17 +14,18 @@ import type { Locale } from '@/types';
  * (lib/creators/request.ts); "we have it" appears only after the server says
  * the row is stored. No file is uploaded: work is shared as links.
  */
-interface Props { kind: 'creator' | 'brand'; t: CreatorsCopy['form']; locale: Locale; base: string; services: string[]; source: string; legal: { before: string; link: string; after: string } }
+interface Props { kind: 'creator' | 'brand'; t: CreatorsCopy['form']; /** The services in words, in the order of the codes. */ names: string[]; locale: Locale; base: string; services: string[]; source: string; legal: { before: string; link: string; after: string } }
 type Values = Record<string, string>;
 type Lists = Record<string, string[]>;
 const LINKS = ['instagram', 'tiktok', 'youtube', 'portfolio'] as const;
 type Way = (typeof LINKS)[number];
 const BRANDS: Record<string, string> = { instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube' };
-const ORDER: FieldKey[] = ['services', 'company', 'name', 'email', 'instagram', 'categories', 'languages', 'bio', 'summary', 'adult'];
+const ORDER: FieldKey[] = ['services', 'company', 'name', 'email', 'instagram', 'categories', 'summary', 'mediakit', 'adult'];
 
-export default function Intake({ kind, t: all, locale, base, services, source, legal }: Props) {
+export default function Intake({ kind, t: all, names, locale, base, services, source, legal }: Props) {
   const creator = kind === 'creator';
-  const t = creator ? all : { ...all, ...all.brand };
+  const t = { ...all, ...all[kind] };
+  const [more, setMore] = useState(false);
   const [v, setV] = useState<Values>({});
   const [lists, setLists] = useState<Lists>({ services });
   const [main, setMain] = useState<Way>('instagram');
@@ -50,10 +51,11 @@ export default function Intake({ kind, t: all, locale, base, services, source, l
     done.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
   }, [finished]);
 
-  const text: Partial<Record<FieldKey, string>> = { name: t.errName, email: t.errEmail, company: t.errCompany, services: t.errChoice, categories: t.errChoice, languages: t.errChoice, instagram: t.errLink, bio: t.errBio, summary: t.errSummary, adult: t.errAdult };
+  const text: Partial<Record<FieldKey, string>> = { name: t.errName, email: t.errEmail, company: t.errCompany, services: t.errChoice, categories: t.errChoice, instagram: t.errLink, mediakit: t.errKit, summary: t.errSummary, adult: t.errAdult };
   const point = (fields: FieldKey[]) => {
     setWrong(fields);
     const first = ORDER.find((one) => fields.includes(one));
+    if (fields.includes('mediakit')) setMore(true);
     if (first) requestAnimationFrame(() => document.getElementById(`in-${first}`)?.focus());
   };
 
@@ -90,10 +92,15 @@ export default function Intake({ kind, t: all, locale, base, services, source, l
 
   if (finished) {
     return (
-      <div className="grid justify-items-start gap-5 py-10" data-stored={status}>
-        <h2 ref={done} tabIndex={-1} className="cr-display text-[clamp(44px,5vw,88px)] leading-[0.95] outline-none">{status === 'already' ? t.already : t.done}</h2>
-        {status === 'done' && <p className="max-w-[40ch] text-[20px] font-medium">{t.doneText}</p>}
-        <Link href={`${base}/creators`} className="cr-button mt-4 bg-black text-white hover:bg-[#A2FF00] hover:text-black">{t.again}</Link>
+      <div className="grid justify-items-start gap-5 pb-10" data-stored={status}>
+        <h1 ref={done} tabIndex={-1} className="cr-display outline-none">{status === 'already' ? t.already : t.done}</h1>
+        {status === 'done' && (
+          <>
+            <h2 className="mt-3 text-[20px] font-bold">{t.next}</h2>
+            <ol className="cr-steps max-w-[52ch]">{t.steps.map((one) => <li key={one}><span>{one}</span></li>)}</ol>
+          </>
+        )}
+        <Link href={`${base}/creators`} className="cr-button cr-black mt-4">{t.again}</Link>
       </div>
     );
   }
@@ -116,9 +123,9 @@ export default function Intake({ kind, t: all, locale, base, services, source, l
       {note(one)}
     </div>
   );
-  const area = (one: string, label: string, hint: string) => (
+  const area = (one: string, label: string, hint: string, optional = false) => (
     <div>
-      <label htmlFor={`in-${one}`} className="text-[17px] font-bold">{label}</label>
+      <label htmlFor={`in-${one}`} className="text-[17px] font-bold">{label}{optional && free}</label>
       <textarea id={`in-${one}`} rows={4} maxLength={1500} placeholder={hint} value={v[one] ?? ''} {...aria(one)} onChange={change(one)} className={`${input} resize-y`} />
       {note(one)}
     </div>
@@ -146,12 +153,10 @@ export default function Intake({ kind, t: all, locale, base, services, source, l
     setV((all) => (all[next] ? all : { ...all, [next]: all[main] ?? '', [main]: '' }));
     setMain(next);
   };
-  const phone = field('phone', t.phone, { type: 'tel', autoComplete: 'tel', dir: 'ltr' }, true);
-
   return (
     <form onSubmit={submit} noValidate className="relative grid gap-9">
       <Honeypot id="in-homepage" value={honeypot} onChange={setHoneypot} />
-      {chips('services', creator ? t.kind : t.need, creator ? SERVICES : [...SERVICES, UNSURE], creator ? t.kinds : [...t.needs, t.unsure], creator ? t.kindHint : t.needHint)}
+      {!creator && chips('services', t.need, [...SERVICES, UNSURE], [...names, t.unsure])}
       {!creator && field('company', t.company, { autoComplete: 'organization' })}
       <div className="grid gap-8 sm:grid-cols-2">
         {field('name', creator ? t.name : t.contact, { autoComplete: 'name' })}
@@ -168,22 +173,28 @@ export default function Intake({ kind, t: all, locale, base, services, source, l
             </div>
             <input id="in-instagram" value={v[main] ?? ''} maxLength={300} aria-label={linkName(main)} {...aria('instagram')} onChange={change(main)} {...linkProps(main)} className={`${input} mt-3`} />
             {note('instagram')}
-            <details className="cr-more mt-3">
-              <summary className="inline-flex min-h-12 cursor-pointer items-center gap-3 text-[17px] font-bold underline-offset-4 hover:underline">{t.moreLinks}{free}<span aria-hidden="true" className="cr-plus" /></summary>
-              <div className="grid gap-7 pb-2 pt-3 sm:grid-cols-2">
-                {[...LINKS, 'other' as const].filter((one) => one !== main).map((one) => (
-                  <div key={one}>
-                    <label htmlFor={`more-${one}`} className="text-[17px] font-bold">{linkName(one)}</label>
-                    <input id={`more-${one}`} value={v[one] ?? ''} maxLength={300} onChange={change(one)} {...linkProps(one)} className={input} />
-                  </div>
-                ))}
-              </div>
-            </details>
           </fieldset>
           {chips('categories', t.fields, CATEGORIES, t.categories)}
-          {chips('languages', t.languages, LANGUAGES, LANGUAGES.map((code) => LANGUAGE_NAMES[code]))}
-          {area('bio', t.bio, t.bioHint)}
-          <div className="grid gap-8 sm:grid-cols-2">{field('city', t.city, { autoComplete: 'address-level2' }, true)}{phone}</div>
+          {chips('services', t.interest, INTERESTS, t.interests, t.many, true)}
+          <details className="cr-more border-y border-black/25 py-2" open={more} onToggle={(event) => setMore(event.currentTarget.open)}>
+            <summary className="inline-flex min-h-12 cursor-pointer items-center gap-3 text-[18px] font-bold underline-offset-4 hover:underline">{t.more}{free}<span aria-hidden="true" className="cr-plus" /></summary>
+            <div className="grid gap-8 pb-6 pt-4">
+              <div className="grid gap-8 sm:grid-cols-2">{field('city', t.city, { autoComplete: 'address-level2' })}{field('mediakit', t.mediakit, { placeholder: t.mediakitHint, inputMode: 'url', autoCapitalize: 'none', spellCheck: false })}</div>
+              <fieldset>
+                <legend className="text-[17px] font-bold">{t.accounts}</legend>
+                <div className="mt-3 grid gap-7 sm:grid-cols-2">
+                  {[...LINKS, 'other' as const].filter((one) => one !== main).map((one) => (
+                    <div key={one}>
+                      <label htmlFor={`more-${one}`} className="text-[17px] font-semibold">{linkName(one)}</label>
+                      <input id={`more-${one}`} value={v[one] ?? ''} maxLength={300} onChange={change(one)} {...linkProps(one)} className={input} />
+                    </div>
+                  ))}
+                </div>
+              </fieldset>
+              {chips('languages', t.languages, LANGUAGES, LANGUAGES.map((code) => LANGUAGE_NAMES[code]))}
+              {area('bio', t.bio, t.bioHint)}
+            </div>
+          </details>
           <div>
             <label className="flex min-h-12 cursor-pointer items-center gap-4 text-[18px] font-semibold">
               <input id="in-adult" type="checkbox" checked={adult} {...aria('adult')} onChange={(event) => { setAdult(event.target.checked); heal('adult'); }} className="h-6 w-6 flex-none accent-black" />
@@ -195,31 +206,22 @@ export default function Intake({ kind, t: all, locale, base, services, source, l
       ) : (
         <>
           {area('summary', t.summary, t.summaryHint)}
-          <details className="cr-more border-y border-black/25 py-2">
-            <summary className="inline-flex min-h-12 cursor-pointer items-center gap-3 text-[18px] font-bold underline-offset-4 hover:underline">{t.more}<span aria-hidden="true" className="cr-plus" /></summary>
-            <div className="grid gap-9 pb-6 pt-5">
-              <div className="grid gap-8 sm:grid-cols-2">{field('market', t.market, { placeholder: t.marketHint }, true)}{field('amount', t.amount, { placeholder: t.amountHint }, true)}</div>
-              {chips('platforms', t.platforms, PLATFORMS, t.platformNames, t.many, true)}
-              {chips('usage', t.usage, USAGE, t.usages, t.many, true)}
-              <div className="grid gap-8 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="in-budget" className="text-[17px] font-bold">{t.budget}{free}</label>
-                  <select id="in-budget" value={v.budget ?? ''} onChange={change('budget')} className={`${input} h-[50px]`}>
-                    <option value="">—</option>
-                    {BUDGETS.map((code, i) => <option key={code} value={code}>{t.budgets[i]}</option>)}
-                  </select>
-                </div>
-                {field('date', t.date, {}, true)}
-                {field('site', t.site, { autoCapitalize: 'none', spellCheck: false }, true)}
-                {phone}
-              </div>
+          <div className="grid items-end gap-8 sm:grid-cols-3">
+            <div>
+              <label htmlFor="in-budget" className="text-[17px] font-bold">{t.budget}{free}</label>
+              <select id="in-budget" value={v.budget ?? ''} onChange={change('budget')} className={`${input} h-[50px]`}>
+                <option value="">—</option>
+                {BUDGETS.map((code, i) => <option key={code} value={code}>{t.budgets[i]}</option>)}
+              </select>
             </div>
-          </details>
+            {field('date', t.date, {}, true)}
+            {field('site', t.site, { autoCapitalize: 'none', spellCheck: false, inputMode: 'url', dir: 'ltr' }, true)}
+          </div>
         </>
       )}
       <div>
         <p role="alert" className="max-w-[52ch] text-[17px] font-bold text-[#A82400] empty:hidden">{problem}</p>
-        <button type="submit" disabled={status === 'sending'} className="cr-button mt-2 bg-black text-white hover:bg-[#A2FF00] hover:text-black disabled:opacity-60">{status === 'sending' ? t.sending : t.send}</button>
+        <button type="submit" disabled={status === 'sending'} className="cr-button cr-black mt-2 disabled:opacity-60">{status === 'sending' ? t.sending : t.send}</button>
         <p className="mt-5 max-w-[60ch] text-[15px] text-black/70">{legal.before}<Link href={`${base}/privacy`} className="font-bold underline underline-offset-2">{legal.link}</Link>{legal.after}</p>
       </div>
     </form>

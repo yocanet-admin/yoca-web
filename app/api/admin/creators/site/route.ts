@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
     const doc = readDoc(found.data?.doc);
     if (!doc) return fail('Yayımlanacak taslak yok.', 409);
     const stops = problems(doc).filter((p) => p.stop).map((p) => p.text);
-    const files = Array.from(new Set([doc.product, ...allFilms(doc).filter((f) => f.visible).flatMap((f) => [f.src, f.poster, f.small])].map(mediaFile).filter((f): f is string => f !== null)));
+    const files = Array.from(new Set([...Object.values(doc.photos).flatMap((p) => [p.src, p.small]), ...allFilms(doc).filter((f) => f.visible).flatMap((f) => [f.src, f.poster, f.small])].map(mediaFile).filter((f): f is string => f !== null)));
     for (const problem of await Promise.all(files.map(checkFile))) if (problem) stops.push(problem);
     if (stops.length) return fail(stops.join(' '), 422, 'problems');
     const { error } = await db.rpc('creators_site_publish', { p_expected: expected, p_note: String(body.note ?? '').slice(0, 300) });

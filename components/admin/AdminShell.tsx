@@ -102,7 +102,7 @@ const NAV_GROUPS: Array<{ title: string; items: Array<{ href: string; label: str
 const CREATORS_NAV: typeof NAV_GROUPS = [
   { title: 'Kayıtlar', items: [
     { href: '/admin/creators', label: 'Genel bakış', icon: '▦' },
-    { href: '/admin/creators/applications', label: 'Üretici başvuruları', icon: '☺' },
+    { href: '/admin/creators/applications', label: 'Influencer başvuruları', icon: '☺' },
     { href: '/admin/creators/brands', label: 'Marka talepleri', icon: '✉' },
   ] },
   { title: 'İçerik', items: [

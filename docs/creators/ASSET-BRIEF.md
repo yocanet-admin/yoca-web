@@ -1,4 +1,30 @@
-# Yoca Creators — filmler ve görseller (V7)
+# Yoca Creators — fotoğraflar ve filmler (V8)
+
+## Fotoğraflar
+
+Projede açılışa uygun, kullanım hakkı açık bir etkinlik fotoğrafı yoktu. Aşağıdaki dokuz fotoğraf 25 Aralık 2026'da ChatGPT görsel üretimiyle yapıldı (sahibinin mevcut aboneliği, ek ödeme yok). Kişiler gerçek değildir, hiçbiri müşteri işi değildir. Köken panelde her fotoğrafın **Kaynak** alanında yazar.
+
+| Dosya (`public/creators/photo`) | Oran | Yer | Sahne |
+|---|---|---|---|
+| `opening` | 16:9 | Açılış, masaüstü; kontak baskının orta karesi | Lansmanda sohbet eden iki kişi, solda koyu perde |
+| `opening-tall` | 4:5 | Açılış, telefon | Aynı sahnenin dikey kadrajı |
+| `campaign` | 4:5 | Influencer kampanyaları | Gün ışıklı stüdyoda monitöre bakan iki kişi |
+| `mailer` | 3:2 | PR ve ürün gönderimi | Kiremit rengi kâğıtta kobalt kupa |
+| `launch` | 3:2 | Lansman; telefonda kontak baskının ana karesi | Alacakaranlıkta galeriye giriş, fotoğrafçı |
+| `ambassador` | 4:5 | Marka elçiliği (brifte yoktu, eklendi) | Atölyede kumaş seçen iki kişi |
+| `ugc` | 4:5 | UGC ve içerik prodüksiyonu | Üçayaktaki telefona fular bağlayan adam |
+| `press` | 4:5 | Dijital PR (brifte yoktu, eklendi) | Sabah ışığında dergiler, not defteri |
+| `creator` | 4:5 | Influencer daveti ve başvurusu | Stüdyosunda oturan kadın, masada fotoğraf makinesi |
+
+Yeni boyutlar: PNG'leri bir klasöre koyup `node scripts/creators-photos.mjs <klasör>`, sonra `lib/creators/photos.ts` içindeki genişlik, yükseklik, odak ve açıklamalar. Panelden değiştirmek için: Creators Admin → Medya → Fotoğraflar → **Fotoğrafı değiştir** → kaynak, izin, odak, açıklama → **Önizle** → **Yayımla**. Geri dönüş: Sürümler → **Taslağa al**.
+
+### Gerçek çekim gelirse (prompt değil, çekim listesi)
+
+Yukarıdaki tabloyla aynı oranlar, uzun kenar en az 1700 piksel, JPG. Açılışta yüzler sağda ve sol yarı koyu. Kişi başına yazılı kullanım izni; izin onaylanmadan panel yayımlamaz.
+
+## Filmler (V7, ziyaretçiye gösterilmiyor)
+
+V8'de sayfalar film yüklemez. Dosyalar ve panel kayıtları duruyor. Projeler bölümü yalnız izni onaylı gerçek çekimi gösterir. Aşağısı eski üretimin kaydıdır.
 
 Sitedeki iki film (Cleova serisi) yapay zekâyla üretildi. Kişiler ve sesler gerçek değildir. Her film sayfada "Konsept film · Yapay zekâ" etiketiyle durur; gerçek müşteri yorumu ya da yayınlanmış iş gibi sunulmaz.
 

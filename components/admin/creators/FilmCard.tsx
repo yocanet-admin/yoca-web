@@ -18,8 +18,8 @@ interface Props {
   onConsent: (film: string, next: Consent) => Promise<string | null>;
   onRemove?: () => void; up?: () => void; down?: () => void;
 }
-const NAME: Record<Locale, string> = { tr: 'Türkçe', en: 'İngilizce', az: 'Azerbaycanca', ar: 'Arapça' };
-const CONSENT = { pending: ['İzin bekliyor', 'admin-tag-warn'], approved: ['İzin onaylı', 'admin-tag-good'], withdrawn: ['İzin geri çekildi', 'admin-tag-bad'] } as const;
+export const NAME: Record<Locale, string> = { tr: 'Türkçe', en: 'İngilizce', az: 'Azerbaycanca', ar: 'Arapça' };
+export const CONSENT = { pending: ['İzin bekliyor', 'admin-tag-warn'], approved: ['İzin onaylı', 'admin-tag-good'], withdrawn: ['İzin geri çekildi', 'admin-tag-bad'] } as const;
 
 export default function FilmCard({ title, hint, film, consent, readOnly, example, pairable, onChange, onConsent, onRemove, up, down }: Props) {
   const [url, setUrl] = useState('');
@@ -121,7 +121,7 @@ export default function FilmCard({ title, hint, film, consent, readOnly, example
   );
 }
 
-function ConsentForm({ film, consent, readOnly, onSave }: { film: string; consent?: Consent; readOnly: boolean; onSave: Props['onConsent'] }) {
+export function ConsentForm({ film, consent, readOnly, onSave }: { film: string; consent?: Consent; readOnly: boolean; onSave: Props['onConsent'] }) {
   const [form, setForm] = useState<Consent>(consent ?? { status: 'pending', holder: '', scope: '', valid_until: null });
   const [state, setState] = useState<{ text: string; bad?: boolean } | null>(null);
   const save = async () => {
@@ -131,7 +131,7 @@ function ConsentForm({ film, consent, readOnly, onSave }: { film: string; consen
   return (
     <div className="grid gap-3 rounded-lg border border-line p-4">
       <h4 className="text-[15px] font-bold">Kullanım izni</h4>
-      <p className="text-[13px] text-subtle">Yalnız panelde görünür, siteye çıkmaz. Yeni video yüklenince izin yeniden alınır.</p>
+      <p className="text-[13px] text-subtle">Yalnız panelde görünür, siteye çıkmaz. Yeni dosya yüklenince izin yeniden alınır.</p>
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="admin-label">Durum<select className="admin-input" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as Consent['status'] })}><option value="pending">Bekliyor</option><option value="approved">Onaylandı</option><option value="withdrawn">Geri çekildi</option></select></label>
         <label className="admin-label">İzni veren<input className="admin-input" maxLength={190} value={form.holder} onChange={(e) => setForm({ ...form, holder: e.target.value })} /></label>
@@ -144,13 +144,13 @@ function ConsentForm({ film, consent, readOnly, onSave }: { film: string; consen
 }
 
 /** Click the picture where the important thing is. */
-function Focus({ poster, focus, onChange }: { poster: string; focus: SiteFilm['focus']; onChange: (focus: SiteFilm['focus']) => void }) {
+export function Focus({ poster, focus, onChange }: { poster: string; focus: SiteFilm['focus']; onChange: (focus: SiteFilm['focus']) => void }) {
   const [side, setSide] = useState<'mobile' | 'desktop'>('mobile');
   const [x, y] = focus[side];
   const put = (point: Point) => onChange({ ...focus, [side]: point.map((v) => Math.round(Math.min(100, Math.max(0, v)))) as Point });
   return (
     <div className="grid gap-2">
-      <p className="admin-label !mb-0">Odak noktası <span className="font-normal text-subtle">(film kırpıldığında kadrajda kalacak yer)</span></p>
+      <p className="admin-label !mb-0">Odak noktası <span className="font-normal text-subtle">(kırpıldığında kadrajda kalacak yer)</span></p>
       <div className="flex flex-wrap items-start gap-4">
         <button type="button" aria-label="Odak noktasını tıklayarak seçin" className="relative w-fit cursor-crosshair overflow-hidden rounded" onClick={(e) => { const box = e.currentTarget.getBoundingClientRect(); if (e.detail) put([((e.clientX - box.left) / box.width) * 100, ((e.clientY - box.top) / box.height) * 100]); }}>
           <img src={poster} alt="" className="block max-h-56 max-w-[220px]" />

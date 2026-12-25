@@ -1,10 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Failed, Keys, Picture, Spoken, start, useRun } from '@/components/creators/Player';
+import { Failed, Keys, Picture, Spoken, start, useRun } from '@/components/creators/archive/Player';
 import { useStill } from '@/components/creators/motion';
-import type { CreatorsCopy } from '@/lib/creators/copy';
-import { sameMoment, say, type PublicSite } from '@/lib/creators/site';
+import type { CreatorsCopy } from '@/components/creators/archive/copy';
+import { sameMoment, say, type Pair, type SiteFilm } from '@/lib/creators/site';
 import type { Locale } from '@/types';
 
 type Angle = 'room' | 'phone';
@@ -18,7 +18,7 @@ const clamp = (v: number) => Math.min(1, Math.max(0, v));
  * sound and captions stay. Without a phone position in the record, or with
  * reduced motion, it is a plain cut.
  */
-export default function View({ t, film, concept, locale, pair }: { t: CreatorsCopy['view']; film: CreatorsCopy['film']; concept: string; locale: Locale; pair: NonNullable<PublicSite['pair']> }) {
+export default function View({ t, film, concept, locale, pair }: { t: CreatorsCopy['view']; film: CreatorsCopy['film']; concept: string; locale: Locale; pair: Pair & { room: SiteFilm; phone: SiteFilm } }) {
   const stage = useRef<HTMLDivElement>(null);
   const layer = useRef<HTMLDivElement>(null);
   const room = useRef<HTMLVideoElement>(null);
