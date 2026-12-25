@@ -52,3 +52,23 @@ Tek işaret, dört iş: ince lime köşe fotoğrafı çerçeveler, üç karenin 
 - “İş birliği” kullanılmaz; eski ifadeleri `tests/creators.test.ts` arar.
 - Gönderim için paylaşım, dijital PR için haber çıkışı garantisi verilmez. Başvuru temsil, ürün ya da ücretli proje sözü değildir.
 - Fiyat, süre, sınırsız revizyon, sonuç ya da rakam yazılmaz.
+
+
+## V6 — Sahne (ana sayfa)
+
+Ana sayfa beş sahnelik bir kaydırma deneyimidir. Dosyalar: `components/creators/stage/Home.tsx` (işaretleme, sunucuda), `components/creators/stage/Motion.tsx` (tek `requestAnimationFrame` döngüsü), `app/creators/stage.css`. Formlar, üst menü, alt bilgi, panel ve veri katmanı değişmedi.
+
+| Sahne | Kaydırma anı |
+|---|---|
+| 1. Açılış | Lime çizgi pencereye açılır; başlık pencerenin yanında dolu, üstünde kontur. Kaydırınca pencere tüm ekranı kaplar, sonra altı hizmet fotoğrafının oluşturduğu kavisin orta kartına iner. |
+| 2. Cümle | Ajansın tek cümlesi kelime kelime yanar. |
+| 3. Hizmetler | Sabit sahne: fotoğraflar deste gibi üst üste düşer, her hizmet sahneyi kendi rengiyle doldurur, dev kontur ad arkadan geçer, sayaç döner. `#service-…` adresleri doğru adıma iner. |
+| 4. Üreticiye çağrı | Telefon çerçevesinde portre, çevresinde farklı hızlarda süzülen konu etiketleri. |
+| 5. Kapanış | Kaydırma hızına göre akan hizmet bandı, büyüyen iki kapı, harf harf yükselen CREATORS. |
+
+Kurallar:
+- Kaydırmanın kendisine dokunulmaz; sahneler kaydırma konumunun yumuşatılmış kopyasından hesaplanır. Yeni bağımlılık yoktur.
+- `.st-on` sınıfı yalnız hareket istenirken eklenir. Betiksiz ya da “hareketi azalt” açıkken sayfa düz bir belgedir: kapak, hizmet listesi, çağrı, iki kapı.
+- Sel renkleri `Home.tsx` içindeki `FLOOD` tablosundadır; açık zeminlerde yazı siyaha döner.
+- Yapay zekâ görselleri her sahnede etiketlidir.
+- Kaynaklar: Scrolltide (tek döngü, aralık aritmetiği, ölçerek sığdırılan yazı), MotionSites (Reelmark kavisi, Wild Pill açılan pencere, Orvante yanan cümle, Smoothie Slider renk seli), Yoca Motion Studio (sabit sahne + sayaç, akan bant, mıknatıs düğme).
