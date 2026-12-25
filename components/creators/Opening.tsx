@@ -92,9 +92,10 @@ export default function Opening({ t, nav, sheet, concept, photos, base, locale }
 
   const pick = (key: string) => () => window.dispatchEvent(new CustomEvent(PICK_SERVICE, { detail: key }));
   const home = `${base}/creators`;
+  // A wide photograph fills its upright frame by height, so it is needed larger than the frame is wide.
   const small = (key: 'influencer' | 'pr', side: 'start' | 'end') => (
     <a href={`#service-${key}`} onClick={pick(key)} className={`cr-shot cr-shot-${side}`}>
-      <span className="cr-shot-frame"><Pic photo={photos[key]} locale={locale} sizes="(min-width: 768px) 30vw, 50vw" plain /></span>
+      <span className="cr-shot-frame"><Pic photo={photos[key]} locale={locale} sizes={photos[key].width > photos[key].height ? '(min-width: 768px) 50vw, 75vw' : '(min-width: 768px) 30vw, 50vw'} plain /></span>
       <span className="cr-shot-name">{sheet[key]}<Arrow /></span>
     </a>
   );
