@@ -72,3 +72,11 @@ Kurallar:
 - Sel renkleri `Home.tsx` içindeki `FLOOD` tablosundadır; açık zeminlerde yazı siyaha döner.
 - Yapay zekâ görselleri her sahnede etiketlidir.
 - Kaynaklar: Scrolltide (tek döngü, aralık aritmetiği, ölçerek sığdırılan yazı), MotionSites (Reelmark kavisi, Wild Pill açılan pencere, Orvante yanan cümle, Smoothie Slider renk seli), Yoca Motion Studio (sabit sahne + sayaç, akan bant, mıknatıs düğme).
+
+### V6.1
+
+- **Hizmetler tek sayıdan üretilir.** Açık hizmet, kaydırma konumunun yuvarlanmış halidir; renk, metin, bağlantı, sayaç ve fotoğraf yalnız bu sayıyı izler. Her hizmet kendi rengini, metnini ve bağlantısını taşıyan tam bir katmandır; fotoğraf destesi kendi kutusunda (maske) hareket eder ve hiçbir metnin üzerinden geçmez.
+- **Geri dönüş.** Başvuruya giderken konum `history.state.crY` içine yazılır; dönüşte ilk boyamadan önce konum ve hizmet birlikte kurulur, giriş animasyonu oynamaz.
+- **Kendi kapağını yap.** Dördüncü sahnede portre bir dergi kapağıdır (`Cover.tsx`): YOCA CREATORS başlığı, portre, altında kategori şeridi. Üç konu vurgu rengini ve şerit yazısını değiştirir; formu doldurmaz.
+- **Telefonda galeri.** Ortada bir hizmet, altında tam adı ve bağlantısı; komşular kenardan görünür. Dokunma, kaydırma ve ok tuşları ortadaki hizmeti değiştirir.
+- **Çerez kutusu.** Geniş ekranda kutu açıkken 01–06 kontrolleri kutunun gerçek yüksekliği kadar yukarı çıkar.

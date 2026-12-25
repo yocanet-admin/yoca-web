@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useLayoutEffect } from 'react';
+import { useLayoutEffect } from 'react';
 
 /**
  * The engine of the stage (Home.tsx): one requestAnimationFrame loop for the
@@ -21,17 +21,18 @@ const INTRO = 1500;
 export const STAGE_ON = "if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.currentScript.parentElement.classList.add('st-on')";
 
 export default function Motion() {
-  // Coming here inside the app, the script above does not run; this does, before the scroll position is restored.
+  // A layout effect: the stage, the place the visitor left and the first frame are all there before the first paint.
   useLayoutEffect(() => {
-    const root = document.querySelector<HTMLElement>('.st');
-    if (root && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('st-on');
-  }, []);
-  useEffect(() => {
     const root = document.querySelector<HTMLElement>('.st');
     if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const q = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
     const qa = <T extends HTMLElement = HTMLElement>(s: string) => Array.from(root.querySelectorAll<T>(s));
     root.classList.add('st-on');
+    // Back from an application: no entrance, no cards on the way, the same place at once.
+    const left = window.history.state?.crY;
+    const back = typeof left === 'number';
+    root.classList.toggle('st-back', back);
+    if (back) window.scrollTo({ top: left, behavior: 'instant' });
 
     const hero = q('.st-hero');
     const lens = q('.st-lens');
@@ -39,25 +40,26 @@ export default function Motion() {
     const lime = q('.st-lime');
     const titles = qa('.st-title');
     const lines = qa('.st-l1, .st-l2');
+    const over = q('.st-over');
     const bar = q('.st-bar');
     const cue = q('.st-cue');
     const arc = q('.st-arc');
+    const arcHead = q('.st-arc-head');
+    const arcList = q('.st-arc ul');
+    const arcName = q<HTMLAnchorElement>('.st-arc-name');
     const cards = qa('.st-arc li');
     const say = q('.st-say');
     const sayWords = qa('.st-say span');
     const svc = q('.st-svc');
     const svcPin = q('.st-svc .st-pin');
-    const items = qa('.st-list > li');
+    const layers = qa('.st-list > li');
+    const deckBox = q('.st-deck');
     const deck = qa('.st-card');
-    const panels = qa('.st-panel');
-    const floods = qa('.st-floods i');
-    const ghosts = qa('.st-ghosts span');
-    const rail = qa('.st-rail a');
-    const roll = q('.st-roll b');
+    const ghosts = qa('.st-ghost');
     const call = q('.st-call');
-    const phone = q('.st-phone');
-    const phoneImg = phone.querySelector('img')!;
-    const chips = qa('.st-chips span');
+    const coverBox = q('.st-cover-box');
+    const cover = q('.st-cover');
+    const strip = q('.st-strip');
     const end = q('.st-end');
     const marq = q('.st-marq > div');
     const big = q('.st-big');
@@ -66,36 +68,58 @@ export default function Motion() {
 
     const rtl = getComputedStyle(root).direction === 'rtl';
     let vw = 0, vh = 0, tall = false, total = 1;
-    let cw = 0, ch = 0;
+    let cw = 0, ch = 0, arcTop = 0, origin = '23% 56%';
+    let s = window.scrollY, last = -1, speed = 0, before = performance.now(), raf = 0;
     const at = new Map<HTMLElement, { top: number; h: number }>();
-    const fit = (node: HTMLElement, lines: HTMLElement[][], width: number, cap: number) => {
+    const fit = (node: HTMLElement, rows: HTMLElement[][], width: number, cap: number) => {
       node.style.fontSize = '100px';
-      const widest = Math.max(...lines.map((line) => line.reduce((sum, one) => sum + one.getBoundingClientRect().width, 0)));
+      const widest = Math.max(...rows.map((row) => row.reduce((sum, one) => sum + one.getBoundingClientRect().width, 0)));
       node.style.fontSize = `${Math.min(cap, (width / widest) * 100)}px`;
+    };
+    /** The cookie box of a first visit stands at the lower edge on wide screens: the service controls move above it. */
+    const lift = () => {
+      const box = document.querySelector('[data-cookie-banner]')?.getBoundingClientRect();
+      const up = box && box.top > window.innerHeight * 0.4 ? Math.round(window.innerHeight - box.top) : 0;
+      root.style.setProperty('--lift', `${up}px`);
+      root.toggleAttribute('data-lift', up > 0);
     };
     const measure = () => {
       vw = document.documentElement.clientWidth;
       vh = q('.st-hero .st-pin').offsetHeight;
       tall = vw < 768 || vh > vw;
       total = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      titles.forEach((one) => fit(one, Array.from(one.children).map((line) => [line as HTMLElement]), vw * (tall ? 0.9 : 0.88), vh * (tall ? 0.2 : 0.33)));
+      titles.forEach((one) => fit(one, Array.from(one.children).map((row) => [row as HTMLElement]), vw * (tall ? 0.9 : 0.88), vh * (tall ? 0.2 : 0.33)));
       fit(big, [bigChars], vw - 2 * (tall ? 16 : 36), vh * 0.6);
       [cw, ch] = [cards[0].offsetWidth, cards[0].offsetHeight];
-      for (const one of [hero, say, svc, call, end, phone, ...chips]) {
+      arcTop = arcHead.offsetTop + arcHead.offsetHeight;
+      const box = deckBox.getBoundingClientRect();
+      const pin = svcPin.getBoundingClientRect();
+      origin = `${Math.round(box.left - pin.left + box.width / 2)}px ${Math.round(box.top - pin.top + box.height / 2)}px`;
+      for (const one of [hero, say, svc, call, end, coverBox]) {
         const r = one.getBoundingClientRect();
-        at.set(one, { top: r.top + window.scrollY - (one === phone || chips.includes(one) ? currentY(one) : 0), h: r.height });
+        at.set(one, { top: r.top + window.scrollY, h: r.height });
       }
+      lift();
       last = -1;
     };
-    /** What this engine itself has moved an element by, so that measuring finds its resting place. */
-    const moved = new WeakMap<HTMLElement, number>();
-    const currentY = (one: HTMLElement) => moved.get(one) ?? 0;
 
     // ── Scene 1 ─────────────────────────────────────────────────────
+    // On phones the arc is a row with one service in the middle: its full name stands below, the neighbours only show an edge.
+    let centre = 0, shift = 0;
+    const order = cards.map((card) => Number(card.dataset.j));
+    const choose = (to: number) => {
+      centre = clamp(to, 0, cards.length - 1);
+      const card = cards[order.indexOf(centre)];
+      const link = card.querySelector('a')!;
+      arcName.href = link.getAttribute('href')!;
+      arcName.firstElementChild!.textContent = link.textContent;
+      cards.forEach((one) => one.toggleAttribute('data-mid', one === card));
+      last = -1;
+    };
     const drawHero = (p: number, a: number) => {
       const [w0, h0] = tall ? [vw * 0.62, vh * 0.44] : [vw * 0.25, vh * 0.62];
       const [s0, s1] = tall ? [0.8, 0.62] : [0.72, 0.6];
-      const cy1 = vh * (tall ? 0.5 : 0.53);
+      const cy1 = tall ? arcTop + 18 + ch / 2 : vh * 0.53;
       const e1 = io(range(p, 0, 0.32));
       const e2 = io(range(p, 0.44, 0.78));
       const closing = p >= 0.44;
@@ -109,8 +133,10 @@ export default function Motion() {
       const x = (vw - w) / 2;
       const y = cy - h / 2;
       lens.style.clipPath = `inset(${y}px ${x}px ${vh - y - h}px ${x}px round ${r}px)`;
+      over.style.clipPath = lens.style.clipPath;
       photo.style.transform = `translate3d(${tall ? 0 : -vw * 0.065 * small * scale}px, ${cy - vh / 2}px, 0) scale(${scale})`;
       lime.style.opacity = String(1 - range(a, 0.38, 0.8));
+      lens.style.setProperty('--shade', String(0.34 * (1 - e1) * (closing ? 0 : 1)));
       lines.forEach((one) => { one.style.transform = `translate3d(${(one.classList.contains('st-l1') ? -1 : 1) * e1 * vw * 0.6}px, 0, 0)`; });
       titles.forEach((one) => { one.style.opacity = String(1 - range(e1, 0.5, 1)); });
       const shown = Math.max(1 - range(p, 0.03, 0.12), range(p, 0.74, 0.86));
@@ -118,79 +144,118 @@ export default function Motion() {
       bar.style.transform = `translate3d(0, ${(1 - shown) * 24}px, 0)`;
       bar.style.pointerEvents = shown > 0.6 ? '' : 'none';
       cue.style.opacity = String(1 - range(p, 0.01, 0.06));
-      const pitch = cw + (tall ? 14 : 22);
-      cards.forEach((card) => {
-        const k = Number(card.style.getPropertyValue('--k'));
-        const near = Math.abs(k);
-        const u = out(range(p, 0.46 + 0.035 * near, 0.76 + 0.035 * near));
-        const to = k * pitch * (1 + (0.07 * k * k) / 9);
-        card.style.transform = `translate3d(${mix(to + Math.sign(k) * vw * 0.7, to, u)}px, ${cy1 - ch / 2}px, 0) rotateY(${mix(-Math.sign(k) * 78, -k * 11, u)}deg) scale(${1 + 0.05 * k * k})`;
-        card.style.opacity = u > 0.001 ? '1' : '0';
-      });
+      if (tall) {
+        if (p < 0.7 && centre) choose(0);
+        // The opening photograph hands its place to the first service.
+        const swap = range(p, 0.76, 0.84);
+        lens.style.opacity = String(1 - swap);
+        const pitch = cw + 12;
+        cards.forEach((card, i) => {
+          const d = order[i] - shift;
+          const u = out(range(p, 0.5, 0.8));
+          const mid = Math.abs(d) < 0.5 && Math.abs(shift - Math.round(shift)) < 0.01 && shift === 0;
+          card.style.transform = `translate3d(${d * pitch + (mid ? 0 : Math.sign(d || 1) * vw * 0.8 * (1 - u))}px, ${cy1 - ch / 2}px, 0) scale(${1 - 0.06 * Math.min(1, Math.abs(d))})`;
+          card.style.opacity = mid ? String(swap) : u > 0.001 ? '1' : '0';
+        });
+        arcName.style.opacity = String(range(p, 0.8, 0.88));
+        arcName.style.top = `${cy1 + ch / 2 + 12}px`;
+      } else {
+        lens.style.opacity = '';
+        const pitch = cw + 22;
+        cards.forEach((card) => {
+          const k = Number(card.style.getPropertyValue('--k'));
+          const near = Math.abs(k);
+          const u = out(range(p, 0.46 + 0.035 * near, 0.76 + 0.035 * near));
+          const to = k * pitch * (1 + (0.07 * k * k) / 9);
+          card.style.transform = `translate3d(${mix(to + Math.sign(k) * vw * 0.7, to, u)}px, ${cy1 - ch / 2}px, 0) rotateY(${mix(-Math.sign(k) * 78, -k * 11, u)}deg) scale(${1 + 0.05 * k * k})`;
+          card.style.opacity = u > 0.001 ? '1' : '0';
+        });
+      }
       arc.toggleAttribute('data-on', p > 0.66);
       arc.style.pointerEvents = p > 0.8 ? 'auto' : 'none';
     };
+    // A touch gives the focus before the click: what counts is which service stood in the middle when the finger came down.
+    let atDown = -1, downX = 0;
+    const cardOf = (event: Event) => { const card = (event.target as HTMLElement).closest('li'); return card ? order[cards.indexOf(card as HTMLElement)] : centre; };
+    const pick = (event: Event) => {
+      if (!tall) return;
+      const j = cardOf(event);
+      if (event.type === 'click') { if (atDown === -2 || (atDown >= 0 && j !== atDown)) event.preventDefault(); atDown = -1; }
+      if (j !== centre) choose(j);
+    };
+    const arrows = (event: KeyboardEvent) => {
+      atDown = -1;
+      if (!tall || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+      event.preventDefault();
+      choose(centre + (event.key === 'ArrowRight' ? 1 : -1));
+      cards[order.indexOf(centre)].querySelector('a')?.focus({ preventScroll: true });
+    };
+    const down = (event: PointerEvent) => { downX = event.clientX; atDown = centre; };
+    const up = (event: PointerEvent) => { if (tall && Math.abs(event.clientX - downX) > 44) { choose(centre + (event.clientX < downX ? 1 : -1)); atDown = -2; } };
+    arcList.addEventListener('click', pick);
+    arcList.addEventListener('focusin', pick);
+    arcList.addEventListener('keydown', arrows);
+    arcList.addEventListener('pointerdown', down);
+    arcList.addEventListener('pointerup', up);
 
     // ── Scene 2 ─────────────────────────────────────────────────────
-    const drawSay = (s: number) => {
+    const drawSay = () => {
       const { top, h } = at.get(say)!;
       const lit = range(s + vh, top + vh * 0.35, top + h + vh * 0.1) * (sayWords.length + 1);
       sayWords.forEach((one, i) => { one.style.opacity = (0.14 + 0.86 * clamp(lit - i)).toFixed(2); });
     };
 
     // ── Scene 3 ─────────────────────────────────────────────────────
+    // One number says which service is on: the place of the scroll, rounded. Colour, words, link, counter and photograph
+    // all follow that number and nothing else, so a stop anywhere settles on one whole service, and a quick turn has
+    // nothing left over to play. Each service is a layer opened by one circle; the photograph moves inside its own box.
     const rest = [-3, 2.4, -1.6, 3, -2.2, 1.4];
-    let active = -1;
-    const drawServices = (s: number) => {
+    const open: number[] = layers.map((_, i) => (i ? 0 : 1));
+    let on = -1;
+    const drawServices = (dt: number, jump: boolean) => {
       const { top } = at.get(svc)!;
-      const n = items.length;
+      const n = layers.length;
       const f = clamp((s - top) / (vh * STEP), 0, n - 1);
+      const now = Math.round(clamp((window.scrollY - top) / (vh * STEP), 0, n - 1));
+      const first = on < 0;
+      on = now;
       const pw = svcPin.clientWidth;
       const hyp = Math.hypot(pw, vh);
+      let moving = false;
+      layers.forEach((layer, i) => {
+        const to = i <= now ? 1 : 0;
+        open[i] = jump || first || Math.abs(to - open[i]) < 0.004 ? to : open[i] + (to - open[i]) * (1 - Math.exp(-dt * 6.5));
+        if (open[i] !== to) moving = true;
+      });
+      layers.forEach((layer, i) => {
+        const seenNow = open[i] > 0 && (i === n - 1 || open[i + 1] < 1);
+        if (i) layer.style.clipPath = open[i] >= 1 ? 'none' : `circle(${io(open[i]) * hyp}px at ${origin})`;
+        layer.style.visibility = seenNow ? 'visible' : 'hidden';
+        layer.inert = i !== now;
+        if (seenNow) ghosts[i].style.transform = `translate3d(${mix(pw * 0.6, -ghosts[i].offsetWidth * 0.6, range(f, i - 1, i + 1))}px, 0, 0)`;
+      });
       deck.forEach((card, i) => {
-        const u = i ? out(range(f, i - 0.8, i - 0.12)) : 1;
-        const under = clamp(f - i, 0, 2);
-        card.style.transform = `translate3d(0, ${(1 - u) * vh * 1.05}px, 0) rotate(${mix(i % 2 ? 16 : -16, rest[i % 6], u)}deg) scale(${1 - 0.045 * under})`;
+        const u = out(open[i]);
+        const under = clamp(open.slice(i + 1).reduce((sum, one) => sum + one, 0), 0, 2);
+        card.style.transform = `translate3d(0, ${(1 - u) * deckBox.clientHeight * 1.25}px, 0) rotate(${mix(i % 2 ? 14 : -14, rest[i % 6], u) + (i === now ? (f - now) * 5 : 0)}deg) scale(${1 - 0.045 * under})`;
         card.style.filter = under > 0.02 ? `brightness(${1 - 0.22 * Math.min(1, under)})` : '';
+        card.style.visibility = open[i] > 0 && under < 2 ? 'visible' : 'hidden';
       });
-      floods.forEach((flood, j) => {
-        const u = io(range(f, j + 1 - 0.8, j + 1 - 0.1));
-        flood.style.clipPath = `circle(${u * hyp}px at ${tall ? '50% 32%' : rtl ? '72% 56%' : '28% 56%'})`;
-      });
-      ghosts.forEach((ghost, i) => {
-        const u = range(f, i - 0.95, i + 0.95);
-        ghost.style.transform = `translate3d(${mix(pw, -ghost.offsetWidth, u)}px, 0, 0)`;
-        ghost.style.visibility = u > 0 && u < 1 ? 'visible' : 'hidden';
-      });
-      const now = clamp(Math.floor(f + 0.42), 0, n - 1);
-      if (now !== active) {
-        active = now;
-        items.forEach((one, i) => one.toggleAttribute('data-on', i === now));
-        panels.forEach((one, i) => { one.inert = i !== now; });
-        rail.forEach((one, i) => one.toggleAttribute('data-on', i === now));
-        svcPin.dataset.tone = items[now].dataset.tone;
-        roll.style.transform = `translate3d(0, ${-now}em, 0)`;
-      }
+      if (moving) last = -1;
     };
 
     // ── Scene 4 ─────────────────────────────────────────────────────
-    const drawCall = (s: number) => {
-      const mid = s + vh / 2;
-      for (const chip of chips) {
-        const { top, h } = at.get(chip)!;
-        const y = (mid - top - h / 2) * Number(chip.dataset.par);
-        moved.set(chip, y);
-        chip.style.transform = `translate3d(0, ${y}px, 0) rotate(var(--r))`;
-      }
-      const { top, h } = at.get(phone)!;
-      const u = range(mid, top - vh * 0.5, top + h + vh * 0.5);
-      phone.style.transform = `rotate(${mix(-7, 3, u)}deg)`;
-      phoneImg.style.transform = `translate3d(0, ${mix(-6, 6, u)}%, 0) scale(1.16)`;
+    const drawCall = () => {
+      const { top } = at.get(coverBox)!;
+      const u = io(range(s + vh, top + vh * 0.12, top + vh * 0.78));
+      cover.style.transform = `perspective(1600px) rotateY(${mix(rtl ? 16 : -16, 0, u)}deg) rotate(${mix(rtl ? 4 : -4, 0, u)}deg) scale(${mix(0.94, 1, u)})`;
+      cover.style.setProperty('--lay', String(1 - u));
+      strip.style.clipPath = `inset(0 ${rtl ? 0 : (1 - range(u, 0.6, 1)) * 100}% 0 ${rtl ? (1 - range(u, 0.6, 1)) * 100 : 0}%)`;
     };
 
     // ── Scene 5 ─────────────────────────────────────────────────────
     let run = 0;
-    const drawEnd = (s: number, speed: number, dt: number) => {
+    const drawEnd = (dt: number) => {
       const half = marq.scrollWidth / 2;
       run = (run + (70 + Math.abs(speed) * 26) * dt * (speed < -0.5 ? -1 : 1) + half) % half;
       marq.style.transform = `translate3d(${-run}px, 0, 0) skewX(${clamp(speed * -0.35, -9, 9)}deg)`;
@@ -200,73 +265,95 @@ export default function Motion() {
     };
 
     // ── The loop ────────────────────────────────────────────────────
-    let s = window.scrollY, last = -1, speed = 0, before = performance.now(), raf = 0;
-    const started = window.scrollY > 8 ? -INTRO : performance.now();
-    const seen = (one: HTMLElement, y: number) => { const b = at.get(one)!; return y + vh > b.top - vh * 0.3 && y < b.top + b.h + vh * 0.3; };
-    const loop = (time: number) => {
-      raf = requestAnimationFrame(loop);
-      const dt = Math.min(0.05, (time - before) / 1000);
+    const started = back || window.scrollY > 8 ? -INTRO * 2 : performance.now();
+    const seen = (one: HTMLElement) => { const b = at.get(one)!; return s + vh > b.top - vh * 0.3 && s < b.top + b.h + vh * 0.3; };
+    const frame = (time: number) => {
+      const dt = Math.min(0.05, Math.max(0, (time - before) / 1000));
       before = time;
       const target = window.scrollY;
-      const next = Math.abs(target - s) < 0.3 ? target : s + (target - s) * (1 - Math.exp(-dt * 11));
-      speed = mix(speed, (next - s) / Math.max(dt, 0.001) / 60, 0.2);
+      // A jump (the way back, an address with a service, the end key) arrives at once; only real scrolling is followed softly.
+      const far = Math.abs(target - s) > vh * 1.2;
+      const jump = far || Math.abs(target - s) < 0.3;
+      const next = jump ? target : s + (target - s) * (1 - Math.exp(-dt * 11));
+      speed = jump ? speed * 0.8 : mix(speed, (next - s) / Math.max(dt, 0.001) / 60, 0.2);
       s = next;
+      if (Math.abs(centre - shift) > 0.002) { shift = Math.abs(centre - shift) < 0.01 ? centre : shift + (centre - shift) * (1 - Math.exp(-dt * 13)); last = -1; }
       const a = clamp((time - started) / INTRO);
-      const still = s === last && a >= 1 && time - started > INTRO + 100;
-      if (seen(end, s)) drawEnd(s, speed, dt);
-      if (still) return;
+      if (seen(end)) drawEnd(dt);
+      if (s === last && time - started > INTRO + 100) return;
       last = s;
       progress.style.transform = `scaleX(${clamp(target / total)})`;
-      if (seen(hero, s)) { const b = at.get(hero)!; drawHero(clamp((s - b.top) / (b.h - vh)), a); }
-      if (seen(say, s)) drawSay(s);
-      if (seen(svc, s)) drawServices(s);
-      if (seen(call, s)) drawCall(s);
+      if (seen(hero)) { const b = at.get(hero)!; drawHero(clamp((s - b.top) / (b.h - vh)), a); }
+      if (seen(say)) drawSay();
+      if (seen(svc)) drawServices(dt, far);
+      if (seen(call)) drawCall();
     };
+    const loop = (time: number) => { raf = requestAnimationFrame(loop); frame(time); };
 
-    // Titles and paragraphs outside the pinned scenes arrive once.
+    // Titles outside the pinned scenes arrive once; found already on the screen, they simply stand there.
     const arrive = new IntersectionObserver((all) => all.forEach((one) => { if (one.isIntersecting) { one.target.setAttribute('data-in', '1'); arrive.unobserve(one.target); } }), { rootMargin: '0px 0px -14% 0px' });
     qa('[data-in]').forEach((one) => arrive.observe(one));
 
-    // The buttons lean towards the pointer.
+    // The buttons lean towards the pointer, the arc turns a little towards it.
     const lean = (event: PointerEvent) => {
       const b = (event.currentTarget as HTMLElement).getBoundingClientRect();
       (event.currentTarget as HTMLElement).style.translate = `${(event.clientX - b.left - b.width / 2) * 0.22}px ${(event.clientY - b.top - b.height / 2) * 0.3}px`;
     };
     const straight = (event: PointerEvent) => { (event.currentTarget as HTMLElement).style.translate = ''; };
-    const magnets = window.matchMedia('(hover: hover) and (pointer: fine)').matches ? qa('.cr-button') : [];
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const magnets = fine ? qa('.cr-button') : [];
     magnets.forEach((one) => { one.addEventListener('pointermove', lean); one.addEventListener('pointerleave', straight); });
-
-    // The arc turns a little towards the pointer.
-    const arcList = q('.st-arc ul');
-    const sway = (event: PointerEvent) => { arcList.style.transform = `rotateY(${(event.clientX / vw - 0.5) * 7}deg) rotateX(${(0.5 - event.clientY / vh) * 4}deg)`; };
-    if (magnets.length) hero.addEventListener('pointermove', sway);
+    const sway = (event: PointerEvent) => { if (!tall) arcList.style.transform = `rotateY(${(event.clientX / vw - 0.5) * 7}deg) rotateX(${(0.5 - event.clientY / vh) * 4}deg)`; };
+    if (fine) hero.addEventListener('pointermove', sway);
 
     // The way back from an application lands where the visitor left, whatever height the page in between had.
     const keep = () => window.history.replaceState({ ...window.history.state, crY: window.scrollY }, '');
     const ways = qa('a[href*="/creators/"]');
     ways.forEach((one) => one.addEventListener('click', keep, true));
-    const left = window.history.state?.crY;
-    if (typeof left === 'number') requestAnimationFrame(() => { if (Math.abs(window.scrollY - left) > 40) window.scrollTo({ top: left, behavior: 'instant' }); });
+    // The browser may still put its own remembered place; until the visitor moves, ours stays.
+    let mine = back;
+    const free = () => { mine = false; };
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((name) => window.addEventListener(name, free, { passive: true, once: true }));
+    const hold = () => { if (mine && Math.abs(window.scrollY - left) > 2) { window.scrollTo({ top: left, behavior: 'instant' }); s = left; last = -1; } };
+    window.addEventListener('scroll', hold, { passive: true });
+    const release = window.setTimeout(free, 700);
 
-    // The photographs of the arc and the deck are asked for right after the first screen, so that no scene opens on an empty frame.
-    const fetchAll = window.setTimeout(() => qa<HTMLImageElement>('.st-arc img, .st-card img, .st-phone img').forEach((one) => { one.loading = 'eager'; }), 900);
+    // The photographs of the scenes are asked for right after the first screen, so that none opens on an empty frame.
+    let fetchAll = 0;
+    const later = () => { fetchAll = window.setTimeout(() => qa<HTMLImageElement>('.st-arc img, .st-card img, .st-face img').forEach((one) => { one.loading = 'eager'; }), back ? 0 : 400); };
+    // Not before the title font and the cover are there: they are the first screen.
+    Promise.all([document.fonts?.ready, document.readyState === 'complete' ? null : new Promise((done) => window.addEventListener('load', done, { once: true }))]).then(later);
 
+    choose(0);
     measure();
+    s = window.scrollY;
+    frame(performance.now());
     const watch = new ResizeObserver(measure);
     watch.observe(root);
+    const cookie = new MutationObserver(() => { lift(); });
+    cookie.observe(document.body, { childList: true, subtree: true });
     window.addEventListener('resize', measure);
     document.fonts?.ready.then(measure);
     raf = requestAnimationFrame(loop);
     return () => {
       cancelAnimationFrame(raf);
       window.clearTimeout(fetchAll);
+      window.clearTimeout(release);
       watch.disconnect();
+      cookie.disconnect();
       arrive.disconnect();
       window.removeEventListener('resize', measure);
+      window.removeEventListener('scroll', hold);
+      ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((name) => window.removeEventListener(name, free));
       hero.removeEventListener('pointermove', sway);
+      arcList.removeEventListener('click', pick);
+      arcList.removeEventListener('focusin', pick);
+      arcList.removeEventListener('keydown', arrows);
+      arcList.removeEventListener('pointerdown', down);
+      arcList.removeEventListener('pointerup', up);
       ways.forEach((one) => one.removeEventListener('click', keep, true));
       magnets.forEach((one) => { one.removeEventListener('pointermove', lean); one.removeEventListener('pointerleave', straight); });
-      root.classList.remove('st-on');
+      root.classList.remove('st-on', 'st-back');
     };
   }, []);
   return null;

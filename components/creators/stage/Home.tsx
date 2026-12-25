@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import Pic from '@/components/creators/Pic';
 import Way, { Arrow } from '@/components/creators/Way';
+import Cover from '@/components/creators/stage/Cover';
 import Motion, { STAGE_ON } from '@/components/creators/stage/Motion';
 import type { CreatorsCopy } from '@/lib/creators/copy';
 import type { PublicSite } from '@/lib/creators/site';
@@ -56,7 +57,7 @@ export default function Home({ t, photos, base, locale, guides }: { t: CreatorsC
             <h2 className="cr-display st-arc-head"><Words text={t.sheet.label} /></h2>
             <ul>
               {side.map((one, i) => (
-                <li key={one.key} style={var_({ '--k': i < 3 ? i - 3 : i - 2 })}>
+                <li key={one.key} data-j={list.indexOf(one)} style={var_({ '--k': i < 3 ? i - 3 : i - 2 })}>
                   <a href={`#service-${one.key}`}>
                     <figure><Pic photo={photos[one.key]} locale={locale} sizes="(min-width: 768px) 20vw, 46vw" plain /></figure>
                     <span>{one.name}</span>
@@ -64,6 +65,7 @@ export default function Home({ t, photos, base, locale, guides }: { t: CreatorsC
                 </li>
               ))}
             </ul>
+            <a className="st-arc-name cr-display" href={`#service-${list[0].key}`}><span>{list[0].name}</span><Arrow /></a>
           </div>
           {photos.opening.kind === 'concept' && <p className="st-cap">{t.concept}</p>}
           <div className="st-bar">
@@ -86,44 +88,48 @@ export default function Home({ t, photos, base, locale, guides }: { t: CreatorsC
       <section id="services" className="st-svc" style={var_({ '--n': list.length })}>
         {list.map((one, i) => <span key={one.key} id={`service-${one.key}`} className="st-anchor" style={var_({ '--i': i })} />)}
         <div className="st-pin">
-          <div className="st-floods" aria-hidden="true">{list.slice(1).map((one) => <i key={one.key} style={{ background: FLOOD[one.key]?.[0] }} />)}</div>
-          <div className="st-ghosts cr-display" aria-hidden="true">{list.map((one) => <span key={one.key}>{one.name}</span>)}</div>
-          <header>
-            <h2 className="cr-display">{t.services.title}</h2>
-            <p className="st-count cr-display" aria-hidden="true"><span className="st-roll"><b>{list.map((_, i) => <span key={i}>{String(i + 1).padStart(2, '0')}</span>)}</b></span><span>/ {two}</span></p>
-          </header>
+          <h2 className="cr-display st-svc-title">{t.services.title}</h2>
           <ol className="st-list">
             {list.map((one, i) => {
               const photo = photos[one.key];
               return (
                 <li key={one.key} data-tone={FLOOD[one.key]?.[1]} style={var_({ '--i': i, '--flood': FLOOD[one.key]?.[0] ?? '#0a0a0a' })}>
-                  <figure data-way={one.key} className="st-card"><Pic photo={photo} locale={locale} sizes="(min-width: 1024px) 34vw, 70vw" />{photo.kind === 'concept' && <figcaption>{t.concept}</figcaption>}</figure>
+                  <p className="st-top cr-display" aria-hidden="true"><span>{t.services.title}</span><span className="st-count">{String(i + 1).padStart(2, '0')} <i>/ {two}</i></span></p>
+                  <span className="st-ghost cr-display" aria-hidden="true">{one.name}</span>
+                  <figure className="st-still"><Pic photo={photo} locale={locale} sizes="(min-width: 1024px) 34vw, 90vw" />{photo.kind === 'concept' && <figcaption>{t.concept}</figcaption>}</figure>
                   <div className="st-panel">
-                    <h3 className="cr-display"><Words text={one.name} /></h3>
+                    <h3 className="cr-display">{one.name}</h3>
                     <p>{one.text}</p>
                     {one.note && <p className="st-note">{one.note}</p>}
                     <ul aria-label={t.services.includes}>{one.scope.map((part) => <li key={part}>{part}</li>)}</ul>
                     <Way href={form + one.key} photo={one.key} className="cr-button st-go">{t.services.cta}<Arrow /></Way>
                   </div>
+                  <div className="st-foot">
+                    <p className="st-unsure"><span>{t.services.unsure}</span> <Way href={`${form}unsure`} className="cr-link">{t.services.unsureCta}</Way></p>
+                    <nav className="st-rail" aria-label={t.services.title}>{list.map((other, j) => <a key={other.key} href={`#service-${other.key}`} aria-current={j === i ? 'true' : undefined} aria-label={other.name}>{String(j + 1).padStart(2, '0')}</a>)}</nav>
+                  </div>
                 </li>
               );
             })}
           </ol>
-          <nav className="st-rail" aria-label={t.services.title}>{list.map((one, i) => <a key={one.key} href={`#service-${one.key}`}><i>{String(i + 1).padStart(2, '0')}</i><span>{one.name}</span></a>)}</nav>
-          <p className="st-unsure"><span>{t.services.unsure}</span> <Way href={`${form}unsure`} className="cr-link">{t.services.unsureCta}</Way></p>
+          {/* The same photographs as one deck: only this box moves, the words keep their place. */}
+          <div className="st-deck" aria-hidden="true">
+            {list.map((one) => <figure key={one.key} data-way={one.key} className="st-card"><Pic photo={photos[one.key]} locale={locale} sizes="(min-width: 1024px) 34vw, 70vw" plain />{photos[one.key].kind === 'concept' && <figcaption>{t.concept}</figcaption>}</figure>)}
+          </div>
         </div>
       </section>
 
-      {/* Scene 4: the invitation to creators, among the subjects they film. */}
+      {/* Scene 4: "make your own cover" — the portrait as the cover of a magazine, the subject on its strip. */}
       <section id="creator" className="st-call">
-        <div className="st-chips" aria-hidden="true">{t.form.categories.map((one, i) => <span key={one} data-par={[0.34, -0.22, 0.5, -0.4, 0.26, -0.3, 0.44, -0.18, 0.38, -0.46, 0.2, -0.28, 0.42][i % 13]}>{one}</span>)}</div>
         <h2 className="cr-display" data-in=""><Words text={t.creator.title} /></h2>
-        <figure data-way="creator" className="st-phone"><Pic photo={photos.creator} locale={locale} sizes="(min-width: 768px) 34vw, 78vw" />{photos.creator.kind === 'concept' && <figcaption>{t.concept}</figcaption>}</figure>
-        <div className="st-call-words" data-in="">
+        <div className="st-call-words">
           <p>{t.creator.text}</p>
-          <Way href={`${base}/creators/apply?from=creators`} photo="creator" className="cr-button cr-black" ><span data-band="">{t.nav.apply}</span><Arrow /></Way>
+          <Way href={`${base}/creators/apply?from=creators`} photo="creator" className="cr-button cr-black"><span data-band="">{t.nav.apply}</span><Arrow /></Way>
           {guides && <Link href={`${base}/creators/academy`} className="cr-link">{t.creator.guides}</Link>}
         </div>
+        <Cover subjects={[t.form.categories[2], t.form.categories[0], t.form.categories[4]]} label={t.form.fields}>
+          <figure data-way="creator" className="st-face"><Pic photo={photos.creator} locale={locale} sizes="(min-width: 1024px) 40vw, 90vw" />{photos.creator.kind === 'concept' && <figcaption>{t.concept}</figcaption>}</figure>
+        </Cover>
       </section>
 
       {/* Scene 5: a running band of everything on offer, then two doors. */}
