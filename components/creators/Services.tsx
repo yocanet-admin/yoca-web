@@ -36,6 +36,19 @@ export default function Services({ t, concept, photos, base, locale }: { t: Crea
     return () => watch.disconnect();
   }, [place]);
 
+  // Once the list is on the screen the other photographs come too, so that a choice never shows an empty frame.
+  useEffect(() => {
+    const box = list.current;
+    if (!box || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return undefined;
+    const watch = new IntersectionObserver(([one]) => {
+      if (!one.isIntersecting) return;
+      watch.disconnect();
+      box.querySelectorAll('img').forEach((image) => { image.loading = 'eager'; });
+    });
+    watch.observe(box);
+    return () => watch.disconnect();
+  }, []);
+
   const open = useCallback((to: number) => {
     if (to === now) return;
     const name = names.current[to];
