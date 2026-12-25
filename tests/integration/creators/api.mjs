@@ -55,6 +55,7 @@ assert.equal(b.company, brand.company); assert.equal(b.source, 'services'); asse
 assert.equal((await call('/api/admin/creators/requests', admin, { id: a.id, status: 'proposal' })).status, 422); ok('a brand status is refused for a creator');
 assert.equal((await call('/api/admin/creators/requests', admin, { id: a.id, status: 'approved', owner: 'admin@test.local', note: 'İç not' })).status, 200);
 assert.equal((await call('/api/admin/creators/requests', admin, { id: b.id, status: 'proposal' })).status, 200);
+{ const o = (await call('/api/admin/creators/requests?kind=creator', admin)).body.owners; assert.ok(o.includes('admin@test.local'), 'the panel can offer an admin as responsible'); assert.ok(!o.includes('finance@test.local') && !o.includes('editor@test.local')); }
 assert.equal((await call('/api/admin/creators/requests', admin, { id: a.id, owner: 'finance@test.local' })).status, 409); ok('only an active admin can be responsible');
 let d = (await call(`/api/admin/creators/requests?id=${a.id}`, admin)).body;
 assert.equal(d.row.status, 'approved'); assert.equal(d.row.owner_email, 'admin@test.local'); assert.equal(d.notes[0].body, 'İç not'); assert.equal(d.notes[0].author, 'admin@test.local');
