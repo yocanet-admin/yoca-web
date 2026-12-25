@@ -67,12 +67,16 @@ export default function Hero({ t, films, words, concept, base, locale }: { t: Cr
     window.addEventListener(OPEN_FILM, open);
     return () => window.removeEventListener(OPEN_FILM, open);
   }, [films]);
-  const title = [say(film.name, locale), say(film.format, locale)].filter(Boolean).join(' · ');
+  const titleOf = (one: SiteFilm) => [say(one.name, locale), say(one.format, locale)].filter(Boolean).join(' · ');
   const facts = [[t.idea, say(film.idea, locale)], [t.use, say(film.use, locale)]].filter(([, text]) => text);
   const notes = [film.kind === 'concept' ? t.made : t.real, say(film.note, locale)].filter(Boolean);
   const about = (
     <div className="cr-about">
-      <p className="cr-about-title" aria-live="polite">{title}</p>
+      <div className="cr-about-title">
+        <p aria-live="polite">{titleOf(film)}</p>
+        {/* The longest title keeps its place, so a change of film moves nothing. */}
+        {films.filter((one) => one.id !== film.id).map((one) => <span key={one.id} aria-hidden="true">{titleOf(one)}</span>)}
+      </div>
       <details className="cr-more">
         <summary>{t.about}<span aria-hidden="true" className="cr-plus" /></summary>
         <div>

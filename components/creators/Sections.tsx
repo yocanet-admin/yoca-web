@@ -34,6 +34,10 @@ export function Services({ t, base }: { t: CreatorsCopy['services']; base: strin
           <span className="text-[18px] font-bold leading-snug lg:text-[21px]">{t.both.name}</span>
           <Link href={`${brief}ugc,influencer`} className="inline-flex min-h-12 items-center text-[19px] font-bold underline decoration-2 underline-offset-[6px] hover:decoration-[6px]">{t.both.cta}</Link>
         </p>
+        <p className="flex flex-wrap items-baseline justify-between gap-x-10 gap-y-2 border-t border-black/30 py-6">
+          <span className="max-w-[60ch] text-[18px] font-medium leading-snug lg:text-[21px]">{t.unsure.name}</span>
+          <Link href={`${brief}unsure`} className="inline-flex min-h-12 items-center text-[19px] font-bold underline decoration-2 underline-offset-[6px] hover:decoration-[6px]">{t.unsure.cta}</Link>
+        </p>
         <details className="cr-more bg-[#F6F3EC] px-5 py-3 sm:px-8">
           <summary className="flex min-h-14 cursor-pointer flex-wrap items-center gap-x-8 gap-y-1 py-1">
             <span className="flex items-center gap-3 text-[20px] font-bold tracking-[-0.02em] underline-offset-4 hover:underline lg:text-[24px]">{t.offer}<span aria-hidden="true" className="cr-plus" /></span>

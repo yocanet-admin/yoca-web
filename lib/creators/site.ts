@@ -90,23 +90,25 @@ export const BUILT_IN: SiteDoc = {
   pair: { offset: 0, marks: [], place: null },
   product: '/creators/film/product.webp',
   examples: [
-    base('concept-cleova-pouch', POUCH_FILM, {
-      captions: split(POUCH_CUES), focus: { mobile: [50, 34], desktop: [50, 34] }, note: CLEOVA,
-      name: { tr: 'Avuç içi kadar', en: 'Palm-sized', az: 'Ovuc içi boyda', ar: 'بحجم الكفّ' },
-      format: { tr: 'Ürün tanıtımı', en: 'Product introduction', az: 'Məhsul təqdimatı', ar: 'تعريف بالمنتج' },
-      idea: { tr: 'Ürünün boyutunu elde ve kesede göstererek anlatıyoruz.', en: 'We tell the size of the product by showing it in a hand and in a pouch.', az: 'Məhsulun ölçüsünü əldə və kisədə göstərərək danışırıq.', ar: 'نوضّح حجم المنتج بإظهاره في اليد وفي كيس صغير.' },
-      use: { tr: 'Ürün sayfası ve kısa video reklamı', en: 'Product page and short video ad', az: 'Məhsul səhifəsi və qısa video reklamı', ar: 'صفحة المنتج وإعلان فيديو قصير' },
-      alt: { tr: 'Gri tişörtlü bir kadın pencere önünde küçük turuncu güneş kremi tüpünü yüzünün yanında tutup kameraya konuşuyor, sonra tüpü bez bir keseye koyuyor.', en: 'A woman in a grey T-shirt by a window holds a small orange sunscreen tube next to her face, talks to the camera and then puts it in a cloth pouch.', az: 'Boz köynəkli qadın pəncərənin qarşısında kiçik narıncı günəş kremi tübünü üzünün yanında tutub kameraya danışır, sonra onu parça kisəyə qoyur.', ar: 'امرأة بقميص رمادي أمام النافذة تمسك أنبوب واقي شمس برتقاليًا صغيرًا بجانب وجهها وتتحدث إلى الكاميرا ثم تضعه في كيس قماشي.' },
-    }),
     base('concept-cleova-door', DOOR_FILM, {
       captions: split(DOOR_CUES), focus: { mobile: [50, 34], desktop: [50, 34] }, note: CLEOVA,
-      name: { tr: 'Evden çıkmadan', en: 'Before leaving', az: 'Evdən çıxmadan', ar: 'قبل الخروج' },
-      format: { tr: 'Günlük an', en: 'Everyday moment', az: 'Gündəlik an', ar: 'لحظة يومية' },
-      idea: { tr: 'Ürünü anahtar ve gözlüğün yanına koyup tanıdık bir anın içinde gösteriyoruz.', en: 'We put the product next to keys and sunglasses, inside a moment everyone knows.', az: 'Məhsulu açar və eynəyin yanına qoyub tanış bir anın içində göstəririk.', ar: 'نضع المنتج إلى جانب المفاتيح والنظارة داخل لحظة مألوفة.' },
+      name: { tr: 'Evden çıkarken', en: 'On the way out', az: 'Evdən çıxarkən', ar: 'عند الخروج من البيت' },
+      format: { tr: 'Günlük an', en: 'Daily moment', az: 'Gündəlik an', ar: 'لحظة يومية' },
+      idea: { tr: 'Anahtar, gözlük, güneş kremi. Her gün tekrarlanan bir hazırlığın son adımında Cleova’yı görüyoruz.', en: 'Keys, sunglasses, sunscreen. Cleova is the last step of something people do every day.', az: 'Açar, eynək, günəş kremi. Hər gün təkrarlanan hazırlığın son addımında Cleova-nı görürük.', ar: 'مفاتيح ونظارة وواقي شمس. نرى Cleova في الخطوة الأخيرة من استعداد يتكرر كل يوم.' },
       use: { tr: 'Reels ve TikTok', en: 'Reels and TikTok', az: 'Reels və TikTok', ar: 'Reels وTikTok' },
       alt: { tr: 'Lacivert kazaklı bir adam evin girişinde kameraya konuşuyor, anahtarını, gözlüğünü ve turuncu güneş kremi tüpünü gösteriyor.', en: 'A man in a navy jumper talks to the camera in a hallway and shows his keys, his sunglasses and an orange sunscreen tube.', az: 'Tünd göy sviterli kişi evin girişində kameraya danışır, açarını, eynəyini və narıncı günəş kremi tübünü göstərir.', ar: 'رجل بكنزة كحلية يتحدث إلى الكاميرا في مدخل البيت ويُظهر مفاتيحه ونظارته وأنبوب واقي الشمس البرتقالي.' },
     }),
+    base('concept-cleova-pouch', POUCH_FILM, {
+      captions: split(POUCH_CUES), focus: { mobile: [50, 34], desktop: [50, 34] }, note: CLEOVA,
+      name: { tr: 'Çantaya sığar mı?', en: 'Does it fit in a bag?', az: 'Çantaya sığırmı?', ar: 'هل يتّسع في الحقيبة؟' },
+      format: { tr: 'Demo', en: 'Demo', az: 'Demo', ar: 'عرض' },
+      idea: { tr: '50 ml’lik tüpü önce elde, sonra küçük bir kesede görüyoruz. İzleyici ürünün boyutunu tek bakışta anlayabiliyor.', en: 'We see the 50 ml tube first in a hand, then in a small pouch. The size is clear at a glance.', az: '50 ml-lik tübü əvvəl əldə, sonra kiçik kisədə görürük. İzləyici məhsulun ölçüsünü bir baxışda anlaya bilir.', ar: 'نرى الأنبوب بسعة 50 مل في اليد أولًا ثم في كيس صغير، فيتّضح حجم المنتج بنظرة واحدة.' },
+      use: { tr: 'Ürün sayfası ve kısa video reklamı', en: 'Product page and short video ad', az: 'Məhsul səhifəsi və qısa video reklamı', ar: 'صفحة المنتج وإعلان فيديو قصير' },
+      alt: { tr: 'Gri tişörtlü bir kadın pencere önünde küçük turuncu güneş kremi tüpünü yüzünün yanında tutup kameraya konuşuyor, sonra tüpü bez bir keseye koyuyor.', en: 'A woman in a grey T-shirt by a window holds a small orange sunscreen tube next to her face, talks to the camera and then puts it in a cloth pouch.', az: 'Boz köynəkli qadın pəncərənin qarşısında kiçik narıncı günəş kremi tübünü üzünün yanında tutub kameraya danışır, sonra onu parça kisəyə qoyur.', ar: 'امرأة بقميص رمادي أمام النافذة تمسك أنبوب واقي شمس برتقاليًا صغيرًا بجانب وجهها وتتحدث إلى الكاميرا ثم تضعه في كيس قماشي.' },
+    }),
+    // Hidden, kept for the panel: the phone in the picture and the label face different ways.
     base('concept-cleova-table', TABLE_FILM, {
+      visible: false,
       captions: split(TABLE_CUES), focus: { mobile: [56, 36], desktop: [56, 36] }, note: CLEOVA,
       name: { tr: 'Masa başında', en: 'At the table', az: 'Masa arxasında', ar: 'على الطاولة' },
       format: { tr: 'Çekim anı', en: 'While filming', az: 'Çəkiliş anı', ar: 'أثناء التصوير' },
@@ -212,7 +214,7 @@ const SERIES = 'concept-cleova-';
 /** A telling moment of the film, 4:5; an uploaded film shows its cover. */
 export const stillOf = (film: SiteFilm) => (film.id.startsWith(SERIES) && shipped(film) ? cut(film, 'still') : film.small || film.poster);
 /** Do these films tell one and the same product? Only then does the page say so. */
-export const oneProduct = (films: SiteFilm[]) => films.length === 3 && films.every((film) => film.id.startsWith(SERIES));
+export const oneProduct = (films: SiteFilm[]) => films.length > 1 && films.every((film) => film.id.startsWith(SERIES));
 
 /** Does the public site show this file right now? */
 export function showsFile(site: PublicSite, name: string) {

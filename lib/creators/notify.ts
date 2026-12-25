@@ -11,7 +11,7 @@ export async function notifyCreators(id: string, one: Submission): Promise<'sent
   const link = `${SITE}/admin/creators/${creator ? 'applications' : 'brands'}?id=${id}`;
   const when = istanbulTime();
   const words = String(one.data.bio ?? one.data.summary ?? '');
-  const services = one.services.map((s) => TR.service[s]).join(', ');
+  const services = one.data.unsure ? 'Henüz karar vermedi' : one.services.map((s) => TR.service[s]).join(', ');
   const result = await notifyAdmins({
     kind: 'lead',
     subject: `${head} — ${one.company || one.name}`,

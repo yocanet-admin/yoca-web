@@ -33,6 +33,7 @@ r = await call('/api/creators/request', null, creator); assert.deepEqual(r.body,
 r = await call('/api/creators/request', null, creator); assert.deepEqual(r.body, { ok: true, already: true, same: true }); ok('same key: one row');
 r = await call('/api/creators/request', null, { ...creator, key: randomUUID() }); assert.deepEqual(r.body, { ok: true, already: true }); ok('same answers again: one row');
 r = await call('/api/creators/request', null, brand); assert.deepEqual(r.body, { ok: true }); ok('brand request stored');
+{ const open = { ...brand, key: randomUUID(), email: `open-${brand.email}`, services: ['unsure'] }; assert.deepEqual((await call('/api/creators/request', null, open)).body, { ok: true }); const rows = (await call('/api/admin/creators/requests?kind=brand', admin)).body.rows.filter((x) => x.email === open.email.toLowerCase()); assert.equal(rows.length, 1); assert.equal(rows[0].data.unsure, true); assert.deepEqual(rows[0].services, ['ugc', 'influencer']); ok('a brand that has not decided is stored once, marked'); }
 
 // ── Who may see what
 for (const [who, token, status] of [['nobody', null, 401], ['intruder', intruder, 403], ['finance', finance, 403], ['editor', editor, 403]]) {

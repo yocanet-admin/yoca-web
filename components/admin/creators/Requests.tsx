@@ -76,7 +76,7 @@ export default function Requests({ kind }: { kind: 'creator' | 'brand' }) {
               <li key={row.id}>
                 <button type="button" onClick={() => router.replace(`${path}?id=${row.id}`, { scroll: false })} aria-current={row.id === id ? 'true' : undefined} className={`admin-card grid w-full gap-1.5 text-start !p-4 hover:border-[var(--ink-3)] ${row.id === id ? '!border-yoca-lime' : ''}`}>
                   <span className="flex flex-wrap items-center justify-between gap-2"><strong className="text-[16px]">{row.company || row.name}</strong><span className={`admin-tag ${TONE[row.status]}`}>{TR[kind][row.status]}</span></span>
-                  <span className="text-[14px] text-muted">{row.company ? `${row.name} · ` : ''}{row.services.map((s) => TR.service[s]).join(', ')}</span>
+                  <span className="text-[14px] text-muted">{row.company ? `${row.name} · ` : ''}{row.data.unsure ? 'Henüz karar vermedi' : row.services.map((s) => TR.service[s]).join(', ')}</span>
                   <span className="text-[13px] text-subtle">{fmtDate(row.created_at)} · {TR.language[row.locale]} · {row.owner_email ?? 'Sorumlu yok'}</span>
                 </button>
               </li>
@@ -128,7 +128,7 @@ function Card({ id, kind, owners, onChange, onClose }: { id: string; kind: 'crea
       </div>
       <p role="status" className={`text-[14px] font-semibold empty:hidden ${message?.bad ? 'text-red-300' : 'text-yoca-lime'}`}>{message?.text}</p>
       <dl className="grid gap-x-5 gap-y-3 text-[15px] sm:grid-cols-[150px_minmax(0,1fr)]">
-        {[['Tercih', row.services.map((s) => TR.service[s]).join(', ')], ...ORDER.filter((k) => k in row.data).map((k) => [LABEL[k], show(k, row.data[k])]), ['Form dili', TR.language[row.locale]], ['Geldiği yer', TR.source[row.source] ?? row.source], ['Gönderim', fmtDate(row.created_at)], ['Ekip bildirimi', NOTIFY[row.notify_status ?? 'pending']]].map(([k, v]) => (
+        {[['Tercih', row.data.unsure ? 'Henüz karar vermedi' : row.services.map((s) => TR.service[s]).join(', ')], ...ORDER.filter((k) => k in row.data).map((k) => [LABEL[k], show(k, row.data[k])]), ['Form dili', TR.language[row.locale]], ['Geldiği yer', TR.source[row.source] ?? row.source], ['Gönderim', fmtDate(row.created_at)], ['Ekip bildirimi', NOTIFY[row.notify_status ?? 'pending']]].map(([k, v]) => (
           <div key={k} className="contents"><dt className="text-[13px] text-subtle sm:pt-0.5">{k}</dt><dd><Value text={v} /></dd></div>
         ))}
       </dl>

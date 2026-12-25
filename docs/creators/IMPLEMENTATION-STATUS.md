@@ -1,15 +1,16 @@
-# Yoca Creators — durum (V6)
+# Yoca Creators — durum (V7)
 
 Dal: `feature/yoca-creators-v4` (önceki: `-v3`, `-v2`, `feature/yoca-creators`). Canlı siteye, canlı veritabanına ve alan adlarına dokunulmadı.
 
 | Bölüm | Durum |
 |---|---|
 | İlk ekran: tek mesaj, tek büyük film, örnek seçimi | Tamam |
-| Bir ürün, üç fikir: her filmin açılış sözü, fikri ve önerilen kullanımı; film sayfanın üstünde açılır, kapanınca aynı yere dönülür | Tamam |
+| Aynı ürün, farklı fikirler: her filmin adı, fikri ve önerilen kullanımı; film sayfanın üstünde açılır, kapanınca aynı yere dönülür | Tamam |
 | Aynı an, iki bakış | Hazır, gizli: eşleşen gerçek çekim bekliyor |
 | Ölçüm: `creators_submit` (kaydedilen form başına bir kez) ve UTM | Tamam, önizleme veritabanı bağlanınca uçtan uca denenecek |
 | Hizmetler, Akademi (üç rehber, dört dil) | Tamam |
 | Başvuru ve marka talebi (`creators_requests`) | Tamam |
+| Kararsız marka: `?service=unsure`; iki hizmet birden ve `data.unsure` ile saklanır, panelde “Henüz karar vermedi” yazar. Veritabanı değişmez | Tamam |
 | Creators Admin: genel bakış, başvurular, talepler, medya, Akademi | Tamam |
 | `supabase/upgrade-v33-creators.sql` | Yazıldı, yalnız yerel test veritabanında çalıştırıldı |
 | Gerçek çekimler | Bekliyor: Cleova serisi, üç film (`ASSET-BRIEF.md`) |

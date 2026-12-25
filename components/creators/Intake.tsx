@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import Honeypot from '@/components/ui/Honeypot';
 import type { CreatorsCopy } from '@/lib/creators/copy';
-import { ACCOUNTS, BUDGETS, CATEGORIES, LANGUAGE_NAMES, LANGUAGES, missing, PLATFORMS, SERVICES, USAGE, type FieldKey, type Service } from '@/lib/creators/request';
+import { ACCOUNTS, BUDGETS, CATEGORIES, LANGUAGE_NAMES, LANGUAGES, missing, PLATFORMS, SERVICES, UNSURE, USAGE, type FieldKey } from '@/lib/creators/request';
 import { submitted } from '@/lib/creators/measure';
 import type { Locale } from '@/types';
 
@@ -14,7 +14,7 @@ import type { Locale } from '@/types';
  * (lib/creators/request.ts); "we have it" appears only after the server says
  * the row is stored. No file is uploaded: work is shared as links.
  */
-interface Props { kind: 'creator' | 'brand'; t: CreatorsCopy['form']; locale: Locale; base: string; services: Service[]; source: string; legal: { before: string; link: string; after: string } }
+interface Props { kind: 'creator' | 'brand'; t: CreatorsCopy['form']; locale: Locale; base: string; services: string[]; source: string; legal: { before: string; link: string; after: string } }
 type Values = Record<string, string>;
 type Lists = Record<string, string[]>;
 const LINKS = ['instagram', 'tiktok', 'youtube', 'portfolio'] as const;
@@ -128,7 +128,7 @@ export default function Intake({ kind, t: all, locale, base, services, source, l
         {codes.map((code, i) => {
           const on = lists[one]?.includes(code) ?? false;
           return (
-            <label key={code} className="cr-chip"><input id={i ? undefined : `in-${one}`} type="checkbox" value={code} checked={on} onChange={() => { setLists((all) => ({ ...all, [one]: on ? all[one].filter((c) => c !== code) : [...(all[one] ?? []), code] })); heal(one); }} className="sr-only" /><span>{names[i]}</span></label>
+            <label key={code} className="cr-chip"><input id={i ? undefined : `in-${one}`} type="checkbox" value={code} checked={on} onChange={() => { setLists((all) => ({ ...all, [one]: on ? all[one].filter((c) => c !== code) : code === UNSURE ? [UNSURE] : [...(all[one] ?? []).filter((c) => c !== UNSURE), code] })); heal(one); }} className="sr-only" /><span>{names[i]}</span></label>
           );
         })}
       </div>
@@ -147,7 +147,7 @@ export default function Intake({ kind, t: all, locale, base, services, source, l
   return (
     <form onSubmit={submit} noValidate className="relative grid gap-9">
       <Honeypot id="in-homepage" value={honeypot} onChange={setHoneypot} />
-      {chips('services', creator ? t.kind : t.need, SERVICES, creator ? t.kinds : t.needs, creator ? t.kindHint : t.needHint)}
+      {chips('services', creator ? t.kind : t.need, creator ? SERVICES : [...SERVICES, UNSURE], creator ? t.kinds : [...t.needs, t.unsure], creator ? t.kindHint : t.needHint)}
       {!creator && field('company', t.company, { autoComplete: 'organization' })}
       <div className="grid gap-8 sm:grid-cols-2">
         {field('name', creator ? t.name : t.contact, { autoComplete: 'name' })}

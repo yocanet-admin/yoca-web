@@ -1,14 +1,15 @@
-# Yoca Creators — filmler ve görseller (V6)
+# Yoca Creators — filmler ve görseller (V7)
 
-Sitedeki üç film (Cleova serisi) yapay zekâyla üretildi. Kişiler ve sesler gerçek değildir. Her film sayfada "Konsept film · Yapay zekâ" etiketiyle durur; gerçek müşteri yorumu ya da yayınlanmış iş gibi sunulmaz.
+Sitedeki iki film (Cleova serisi) yapay zekâyla üretildi. Kişiler ve sesler gerçek değildir. Her film sayfada "Konsept film · Yapay zekâ" etiketiyle durur; gerçek müşteri yorumu ya da yayınlanmış iş gibi sunulmaz.
 
 | Dosya (`public/creators/film`) | Boyut | Süre | Kullanım | Söz |
 |---|---|---|---|---|
 | `flow.mp4`, `flow-tall.mp4` | 2784×864, 864×980 | 13,5 sn, sessiz, döngü | Nasıl çalışıyoruz: geniş ekran ve telefon. `.webp` ilk kare, `-still.webp` hareket istemeyenler için son durum | |
-| `cleova-pouch.mp4` | 720×1280 | 10 sn | Avuç içi kadar, ilk ekranda açılışta oynar | "Şuna bak, ne kadar küçük! Elli mililitre. Avucuma sığıyor. Bunu çantama atıyorum." |
-| `cleova-door.mp4` | 720×1280 | 10 sn | Evden çıkmadan | "Evden çıkmadan önce üç şeye bakıyorum. Anahtarım tamam. Gözlüğüm tamam. Güneş kremim de tamam." |
-| `cleova-table.mp4` | 720×1280 | 8 sn | Masa başında | "Gün ışığı yeter, telefonum da karşımda. Etiketi kameraya doğru tutuyorum. Bak, rahatça okunuyor." |
-| `cleova-*-still.webp` | 720×900 | | “Bir ürün, üç fikir” bölümü, filmin başka bir anı | |
+| `cleova-door.mp4` | 720×1280 | 8,4 sn | Evden çıkarken, ilk ekranda açılışta oynar. Cümle araları kısaltıldı | "Evden çıkmadan önce üç şeye bakıyorum. Anahtarım tamam. Gözlüğüm tamam. Güneş kremim de tamam." |
+| `cleova-pouch.mp4` | 720×1280 | 9,4 sn | Çantaya sığar mı?, ikinci örnek. Tüp keseye girince biter | "Şuna bak, ne kadar küçük! Elli mililitre. Avucuma sığıyor. Bunu çantama atıyorum." |
+| `cleova-table.mp4` | 720×1280 | 8 sn | Gizli (panelden açılabilir): telefonun ve etiketin yönü tutmuyor | "Gün ışığı yeter, telefonum da karşımda. Etiketi kameraya doğru tutuyorum. Bak, rahatça okunuyor." |
+| `tip-window.webp` | 600×450 | | Üretici başvurusunda “Çekim ipucu”; yüz ve ürün yok | |
+| `cleova-*-still.webp` | 720×900 | | “Aynı ürün, farklı fikirler” bölümü, filmin başka bir anı | |
 | `bag.mp4` | 1080×1920 | 8 sn | Gizli (panelden geri açılabilir) | "Şu küçücük çantaya neler sığıyor, göstereyim." |
 | `coffee.mp4` | 1080×1920 | 5,2 sn | Gizli (panelden geri açılabilir) | "Buzlu kahvemi bugün böyle hazırlıyorum." |
 | `product.webp` | 960×1200 | | Marka formu (geniş ekran) | |
@@ -57,3 +58,5 @@ iPhone kaydı MOV/HEVC gelirse MP4 (H.264) olarak dışa aktarılmalı; panel di
 4. Film 03'ün telefon ve kamera arkası kayıtları aynı **Çekim adı** ile “Aynı an, iki bakış”a girer. Biri eksikse bölüm gizli kalır.
 5. Konsept kişiler ilk ekrandan, iki formdan ve geçişten kendiliğinden kalkar (`api.mjs` 21. adım sınar). **Kalkmadığı tek yer:** “Nasıl çalışıyoruz?” animasyonunun telefon ekranları (`flow*.mp4`, `.webp`). O sahne yeni kişilerle yeniden render edilmeli.
 
+
+Kısaltılmamış filmler: `c9ad264` commit'i.

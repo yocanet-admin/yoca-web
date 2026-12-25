@@ -12,8 +12,8 @@ import { BUILT_IN, linesToText, oneProduct, posterSet, problems, publicSite, rea
 import { canOpen, creatorsHome } from '../lib/admin/roles';
 
 const id = '11111111-2222-3333-4444-555555555555';
-/** The films visitors see; the two before them are kept, but hidden. */
-const SHOWN = ['concept-cleova-pouch', 'concept-cleova-door', 'concept-cleova-table'];
+/** The films visitors see; the others are kept, but hidden. */
+const SHOWN = ['concept-cleova-door', 'concept-cleova-pouch'];
 /** Two angles of one shoot, made from films that ship with the code. */
 const angle = (from: number, name: string, change = {}) => ({ ...structuredClone(BUILT_IN.examples[from]), id: name, shoot: 'a', ...change });
 const TWO = { ...BUILT_IN, films: { ...BUILT_IN.films, phone: angle(0, 'two-phone'), room: angle(1, 'two-room') }, pair: { offset: 0, marks: [[0, 0], [0.5, 1.5], [1.25, 2.75], [3.25, 4.25], [4.25, 4.9], [6, 6]] as Array<[number, number]>, place: null } };
@@ -48,9 +48,9 @@ test('blocked and hidden films are left out; the examples stay; a featured film 
   const doc = setSlot(BUILT_IN, 'opening', { ...replaceVideo(BUILT_IN.films.opening, clip), visible: true });
   assert.equal(showsFile(publicSite(doc), `${id}.mp4`), true);
   assert.deepEqual(publicSite(doc).films.map((f) => f.id), ['film-new', ...SHOWN]);
-  const site = publicSite(doc, ['film-new', ...SHOWN.slice(0, 2)]);
+  const site = publicSite(doc, ['film-new', SHOWN[0]]);
   assert.equal(showsFile(site, `${id}.mp4`), false);
-  assert.deepEqual(site.films.map((f) => f.id), SHOWN.slice(2));
+  assert.deepEqual(site.films.map((f) => f.id), SHOWN.slice(1));
   assert.deepEqual(publicSite(doc, ['film-new', ...SHOWN]).films.map((f) => f.id), SHOWN);
 });
 
@@ -161,13 +161,13 @@ test('Turkish Creators texts: one voice per form, agreed names, honest reading t
   for (const one of BUILT_IN.examples) for (const l of Object.keys(CREATORS_COPY)) assert.ok(one.name[l as 'tr'] && one.idea[l as 'tr'] && one.use[l as 'tr'] && one.format[l as 'tr'], one.id + l);
 });
 
-test('the Cleova series: three labelled concept films, words within the film, every picture file there, the old films kept but hidden', () => {
+test('the Cleova series: two labelled concept films, words within the film, every picture file there, the old films kept but hidden', () => {
   const { films } = publicSite(BUILT_IN);
   assert.deepEqual(films.map((f) => f.id), SHOWN);
   assert.equal(oneProduct(films), true);
-  assert.equal(oneProduct([...films.slice(0, 2), { ...films[2], id: 'film-new' }]), false);
-  assert.deepEqual(BUILT_IN.examples.filter((f) => !f.visible).map((f) => f.id), ['concept-bag', 'concept-coffee']);
-  const length: Record<string, number> = { 'concept-cleova-table': 8 };
+  assert.equal(oneProduct([films[0], { ...films[1], id: 'film-new' }]), false);
+  assert.deepEqual(BUILT_IN.examples.filter((f) => !f.visible).map((f) => f.id), ['concept-cleova-table', 'concept-bag', 'concept-coffee']);
+  const length: Record<string, number> = { 'concept-cleova-door': 8.4, 'concept-cleova-pouch': 9.4 };
   for (const film of BUILT_IN.examples) {
     assert.equal(film.kind, 'concept');
     const files = [film.src, film.poster, thumbnail(film), stillOf(film), ...posterSet(film)!.split(', ').map((one) => one.split(' ')[0])];
@@ -176,8 +176,20 @@ test('the Cleova series: three labelled concept films, words within the film, ev
   for (const film of films) {
     const counts = Object.values(film.captions).map((lines) => lines.length);
     assert.equal(new Set(counts).size, 1, film.id);
-    for (const lines of Object.values(film.captions)) assert.ok(lines.at(-1)!.to <= (length[film.id] ?? 10), film.id);
+    for (const lines of Object.values(film.captions)) assert.ok(lines.at(-1)!.to <= length[film.id], film.id);
     // Nothing about what the product does for the skin: only what the picture shows.
     assert.doesNotMatch(JSON.stringify([film.idea, film.captions, film.name]).toLocaleLowerCase('tr'), /korur|koruyor|su geçirmez|nemlendir|leke|protects|water/);
   }
+});
+
+test('a brand that has not decided can ask too: stored as both services with a mark; a creator cannot', () => {
+  const brand = { kind: 'brand', key: id, name: 'A B', company: 'C', email: 'a@b.co', summary: 'Yeni ürünümüz için video.', services: ['unsure'], locale: 'tr' };
+  const read = readSubmission(brand);
+  assert.ok(read.ok);
+  assert.deepEqual(read.value.services, ['ugc', 'influencer']);
+  assert.equal(read.value.data.unsure, true);
+  const clear = readSubmission({ ...brand, services: ['ugc'] });
+  assert.ok(clear.ok && !('unsure' in clear.value.data));
+  assert.deepEqual(missing('brand', { ...brand, services: [] }), ['services']);
+  assert.ok(missing('creator', { ...brand, kind: 'creator' }).includes('services'));
 });

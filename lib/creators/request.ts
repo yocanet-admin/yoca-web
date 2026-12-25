@@ -7,6 +7,8 @@ import type { Locale } from '@/types';
  */
 export const SERVICES = ['ugc', 'influencer'] as const;
 export type Service = (typeof SERVICES)[number];
+/** A brand that has not decided yet: stored as both services with a mark, so nothing about the table changes. */
+export const UNSURE = 'unsure';
 export const CATEGORIES = ['beauty', 'skincare', 'fashion', 'fitness', 'travel', 'lifestyle', 'food', 'technology', 'gaming', 'automotive', 'home', 'entertainment', 'pets'] as const;
 export const LANGUAGES = ['tr', 'en', 'az', 'ar', 'de', 'ru', 'fr', 'es'] as const;
 /** Each language in its own words: the same list for every visitor. */
@@ -21,7 +23,7 @@ export const BRAND_STATUS = ['new', 'contact', 'proposal', 'won', 'lost'] as con
 
 /** Turkish names for the panel. */
 export const TR = {
-  service: { ugc: 'UGC video üretimi', influencer: 'Influencer Marketing' } as Record<string, string>,
+  service: { ugc: 'UGC video üretimi', influencer: 'Influencer kampanyası' } as Record<string, string>,
   category: { beauty: 'Güzellik', skincare: 'Cilt bakımı', fashion: 'Moda', fitness: 'Fitness', travel: 'Seyahat', lifestyle: 'Yaşam', food: 'Yemek', technology: 'Teknoloji', gaming: 'Oyun', automotive: 'Otomobil', home: 'Ev', entertainment: 'Eğlence', pets: 'Evcil hayvan' } as Record<string, string>,
   language: { tr: 'Türkçe', en: 'İngilizce', az: 'Azerbaycanca', ar: 'Arapça', de: 'Almanca', ru: 'Rusça', fr: 'Fransızca', es: 'İspanyolca' } as Record<string, string>,
   platform: { instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube', facebook: 'Facebook', other: 'Diğer' } as Record<string, string>,
@@ -52,13 +54,15 @@ const line = (v: unknown, max = 300) => text(v, max).replace(/\s+/g, ' ');
 const pick = <T extends string>(v: unknown, all: readonly T[]): T[] => (Array.isArray(v) ? all.filter((x) => v.includes(x)) : []);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+const undecided = (kind: 'creator' | 'brand', v: unknown) => kind === 'brand' && Array.isArray(v) && v.includes(UNSURE);
+
 /** Which fields still need something. Used by the form before sending and by the server afterwards. */
 export function missing(kind: 'creator' | 'brand', v: Record<string, unknown>): FieldKey[] {
   const out: FieldKey[] = [];
   if (kind === 'brand' && !line(v.company)) out.push('company');
   if (!line(v.name)) out.push('name');
   if (!EMAIL.test(line(v.email, 190))) out.push('email');
-  if (!pick(v.services, SERVICES).length) out.push('services');
+  if (!undecided(kind, v.services) && !pick(v.services, SERVICES).length) out.push('services');
   if (kind === 'creator') {
     if (!ACCOUNTS.some((key) => line(v[key]))) out.push('instagram');
     if (!pick(v.categories, CATEGORIES).length) out.push('categories');
@@ -76,11 +80,11 @@ export function readSubmission(v: Record<string, unknown>): { ok: true; value: S
   if (fields.length) return { ok: false, fields };
   const data: Submission['data'] = kind === 'creator'
     ? { ...Object.fromEntries(ACCOUNTS.map((key) => [key, line(v[key])])), categories: pick(v.categories, CATEGORIES), languages: pick(v.languages, LANGUAGES), bio: text(v.bio, 1500), city: line(v.city, 120), phone: line(v.phone, 60), adult: true }
-    : { summary: text(v.summary, 2000), market: line(v.market), platforms: pick(v.platforms, PLATFORMS), amount: line(v.amount, 120), budget: pick([v.budget], BUDGETS)[0] ?? '', usage: pick(v.usage, USAGE), date: line(v.date, 120), site: line(v.site), phone: line(v.phone, 60) };
+    : { ...(undecided(kind, v.services) ? { unsure: true } : {}), summary: text(v.summary, 2000), market: line(v.market), platforms: pick(v.platforms, PLATFORMS), amount: line(v.amount, 120), budget: pick([v.budget], BUDGETS)[0] ?? '', usage: pick(v.usage, USAGE), date: line(v.date, 120), site: line(v.site), phone: line(v.phone, 60) };
   // Empty optional answers are left out, so the panel shows only what was written.
   for (const [key, value] of Object.entries(data)) if (value === '' || (Array.isArray(value) && !value.length)) delete data[key];
   const locale = (['tr', 'en', 'az', 'ar'] as Locale[]).find((l) => l === v.locale) ?? 'en';
-  return { ok: true, value: { kind, name: line(v.name, 190), email: line(v.email, 190).toLowerCase(), company: kind === 'brand' ? line(v.company, 190) : '', services: pick(v.services, SERVICES), locale, source: (SOURCES as readonly string[]).includes(String(v.source)) ? String(v.source) : 'direct', submission_key: String(v.key).toLowerCase(), data } };
+  return { ok: true, value: { kind, name: line(v.name, 190), email: line(v.email, 190).toLowerCase(), company: kind === 'brand' ? line(v.company, 190) : '', services: undecided(kind, v.services) ? [...SERVICES] : pick(v.services, SERVICES), locale, source: (SOURCES as readonly string[]).includes(String(v.source)) ? String(v.source) : 'direct', submission_key: String(v.key).toLowerCase(), data } };
 }
 
 /** Same answers twice, whatever the order of the keys. */

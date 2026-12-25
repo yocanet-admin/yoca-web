@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Hero from '@/components/creators/Hero';
+import Ideas from '@/components/creators/Ideas';
 import { CreatorCall, How, Services } from '@/components/creators/Sections';
 import View from '@/components/creators/View';
 import { adminApi } from '@/lib/cockpit/client';
@@ -35,6 +36,7 @@ export default function DraftPreview() {
     <div className="cr" data-creators="" lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'} onClickCapture={(event) => (event.target as Element).closest('a') && event.preventDefault()}>
       <p className="fixed inset-x-0 top-0 z-[100] flex h-[72px] items-center bg-[#F6F3EC] px-5 text-[16px] font-bold text-black">Taslak önizlemesi</p>
       <Hero t={t.hero} films={site.films} words={t.film} concept={t.concept} base="" locale={locale} />
+      <Ideas t={t.ideas} use={t.hero.use} films={site.films} concept={t.concept} locale={locale} />
       <Services t={t.services} base="" />
       <How t={t.how} film={t.film} concept={t.concept} />
       {site.pair && <View t={t.view} film={t.film} concept={t.concept} locale={locale} pair={site.pair} />}
