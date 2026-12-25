@@ -288,4 +288,8 @@ details[open] > summary .cr-plus { background-size: 16px 2.5px, 0 0; }
 
 /* The cookie box stays clear of the title and of both ways in. */
 body:has([data-creators]) .cookie-box { gap: 8px; padding: 12px 16px; }
-@media (max-width: 767px) { body:has([data-creators]) .cookie-box { top: 72px; bottom: auto; } }
+@media (max-width: 767px) {
+  body:has([data-creators]) .cookie-box { top: 72px; bottom: auto; }
+  /* Home: below the faces, above the title. */
+  body:has(.cr-open) .cookie-box { top: calc(49svh - 146px); }
+}

@@ -56,7 +56,12 @@ export default function Intake({ kind, t: all, names, locale, base, services, so
     setWrong(fields);
     const first = ORDER.find((one) => fields.includes(one));
     if (fields.includes('mediakit')) setMore(true);
-    if (first) requestAnimationFrame(() => document.getElementById(`in-${first}`)?.focus());
+    if (first) requestAnimationFrame(() => {
+      const field = document.getElementById(`in-${first}`);
+      field?.focus({ preventScroll: true });
+      // Together with its question, never half under the header.
+      field?.scrollIntoView({ block: 'center' });
+    });
   };
 
   const submit = async (event: React.FormEvent) => {
