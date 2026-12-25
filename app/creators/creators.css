@@ -42,7 +42,9 @@ html:has([data-creators]):not(:focus-within) { scroll-behavior: auto; }
 .cr figcaption { position: absolute; inset-block-end: 0; inset-inline-start: 0; background: rgba(10, 10, 10, 0.78); padding: 7px 12px; color: #fff; }
 
 /* Header: over the cover it has no ground of its own. */
-.cr-head { position: fixed; inset: 0 0 auto; z-index: 100; color: #fff; transition: background-color 0.25s; background: #0a0a0a; }
+.cr-head { position: fixed; inset: 0 0 auto; z-index: 100; color: #fff; background: #0a0a0a; transition: background-color 0.25s; }
+/* An application opens with its header, not with a fading one. */
+.cr-head:not([data-clear]) { transition: none; }
 .cr-head[data-clear] { background: linear-gradient(rgba(10, 10, 10, 0.72), rgba(10, 10, 10, 0)); }
 .cr-head-bar { position: relative; z-index: 1; display: flex; height: var(--head); align-items: center; justify-content: space-between; gap: 12px; padding: 0 var(--pad); }
 .cr-head nav a, .cr-head-back { display: block; padding: 12px; font-size: 16px; white-space: nowrap; font-weight: 650; text-underline-offset: 5px; }
@@ -51,7 +53,7 @@ html:has([data-creators]):not(:focus-within) { scroll-behavior: auto; }
 @media (max-width: 639px) { .cr-head-back { padding-inline: 4px; font-size: 14px; } }
 
 /* The cover: one photograph from edge to edge, the title on its dark side, two equal ways in. */
-.cr-open { --p: 0; position: relative; overflow: clip; background: #0a0a0a; color: #fff; }
+.cr-open { --p: 0; --line: 1; --open: 1; --pair: 1; position: relative; overflow: clip; background: #0a0a0a; color: #fff; }
 .cr-cover { position: relative; display: grid; min-height: max(560px, 100svh); align-items: end; }
 .cr-cover-photo { position: absolute; inset: 0 0 auto; z-index: 1; height: 64svh; transform-origin: 0 0; }
 .cr-cover-photo img { width: 100%; height: 100%; object-fit: cover; object-position: var(--fm); }
@@ -86,17 +88,25 @@ html:has([data-creators]):not(:focus-within) { scroll-behavior: auto; }
 .cr-shot-main .cr-shot-frame { aspect-ratio: 5 / 4; }
 @media (max-width: 767px), (orientation: portrait) { .cr .cr-shot-main .cr-shot-frame img { object-position: var(--fm); } }
 .cr-sheet-credit { position: absolute; z-index: 2; inset: auto var(--pad) 18px auto; color: rgba(255, 255, 255, 0.72); font-size: 12px; line-height: 1.4; }
-.cr-shot-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--fd); transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.cr-shot-frame img { background: #2a2724; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--fd); transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .cr-shot-name { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 32px; font-size: 17px; font-weight: 700; line-height: 1.2; }
 .cr-shot-main .cr-shot-name { font-size: 20px; }
 @media (hover: hover) { .cr-shot:hover .cr-shot-frame img { transform: scale(1.03); } .cr-shot:hover .cr-shot-name { text-decoration: underline; text-decoration-color: #a2ff00; text-decoration-thickness: 3px; text-underline-offset: 6px; } }
-/* Small screens, with motion: the main frame starts at the edges of the screen and closes, the two others open from the sides. */
-.cr-open[data-live] { --q: clamp(0, calc((var(--p) - 0.35) * 1.7), 1); }
-.cr-open[data-live] .cr-shot-start .cr-shot-frame { clip-path: inset(0 calc((1 - var(--q)) * 100%) 0 0); }
-.cr-open[data-live] .cr-shot-end .cr-shot-frame { clip-path: inset(0 0 0 calc((1 - var(--q)) * 100%)); }
-.cr-open[data-live] .cr-shot-name { opacity: calc(0.35 + var(--q) * 0.65); }
+/* The mark of the frame: a corner that grows into the upper edge (phones), a line at the foot of all three (wide). */
+.cr-edge { position: absolute; z-index: 1; inset: 0; height: 18px; border-top: 3px solid #a2ff00; border-inline-start: 3px solid #a2ff00; }
+.cr-rule { display: none; }
+/* The words leave through the upper edge of their own line: whole letters, never half transparent over a face. */
+.cr-open[data-live] .cr-cover-copy:not(:focus-within) > .cr-eyebrow, .cr-open[data-live] .cr-cover-copy:not(:focus-within) h1 span, .cr-open[data-live] .cr-cover-copy:not(:focus-within) > :is(.cr-lead, .cr-ways) { --out: clamp(0, (var(--p) - 0.015 - var(--i) * 0.022) / 0.185, 1); clip-path: inset(calc(var(--out) * var(--out) * 158% - 26%) -10% -26% -10%); transform: translateY(calc(var(--out) * var(--out) * -158%)); }
+.cr-open[data-live] .cr-shot-name { --in: var(--pair); clip-path: inset(-10% 0 calc((1 - var(--in)) * 110%) 0); transform: translateY(calc((1 - var(--in)) * 60%)); }
 @media (max-width: 767px), (orientation: portrait) {
-  .cr-open[data-live] .cr-shot-main .cr-shot-frame { margin-inline: calc((1 - var(--p)) * var(--pad) * -1); }
+  .cr-open[data-live] .cr-edge { clip-path: inset(0 calc((1 - var(--line)) * (100% - 18px)) 0 0); }
+  [dir='rtl'] .cr-open[data-live] .cr-edge { clip-path: inset(0 0 0 calc((1 - var(--line)) * (100% - 18px))); }
+  .cr-open[data-live] .cr-shot-main picture img { clip-path: inset(0 0 calc((1 - var(--open)) * 100%) 0); }
+  .cr-open[data-live] .cr-shot-main .cr-shot-name { --in: var(--open); }
+  .cr-open[data-live] .cr-shot-start .cr-shot-frame { clip-path: inset(0 0 0 calc((1 - var(--pair)) * 100%)); transform: translateX(calc((1 - var(--pair)) * 14px)); }
+  .cr-open[data-live] .cr-shot-end .cr-shot-frame { clip-path: inset(0 calc((1 - var(--pair)) * 100%) 0 0); transform: translateX(calc((1 - var(--pair)) * -14px)); }
+  [dir='rtl'] .cr-open[data-live] .cr-shot-start .cr-shot-frame { clip-path: inset(0 calc((1 - var(--pair)) * 100%) 0 0); transform: translateX(calc((1 - var(--pair)) * -14px)); }
+  [dir='rtl'] .cr-open[data-live] .cr-shot-end .cr-shot-frame { clip-path: inset(0 0 0 calc((1 - var(--pair)) * 100%)); transform: translateX(calc((1 - var(--pair)) * 14px)); }
 }
 
 @media (min-width: 768px) and (orientation: portrait) {
@@ -116,7 +126,7 @@ html:has([data-creators]):not(:focus-within) { scroll-behavior: auto; }
   .cr-marks i { width: 26px; }
   .cr-marks i::before, .cr-marks i::after { height: 26px; }
   /* The faces are on the right of the picture in every language, so the words stay on its dark side. */
-  .cr-cover-copy { width: fit-content; max-width: 54vw; justify-self: start; padding: 0 0 clamp(40px, 7.4svh, 84px) clamp(40px, 4.4vw, 88px); opacity: calc(1 - var(--p) * 2.4); }
+  .cr-cover-copy { width: fit-content; max-width: 54vw; justify-self: start; padding: 0 0 clamp(40px, 7.4svh, 84px) clamp(40px, 4.4vw, 88px); }
   [dir='rtl'] .cr-cover-copy { justify-self: end; }
   .cr-eyebrow { font-size: 16px; }
   .cr-cover h1 { margin-top: 10px; font-size: min(11.4vw, 23svh, 240px); }
@@ -128,13 +138,23 @@ html:has([data-creators]):not(:focus-within) { scroll-behavior: auto; }
   .cr-ways .cr-button { min-height: clamp(56px, 8svh, 72px); padding-inline: 26px; font-size: clamp(17px, 1.35vw, 22px); gap: 28px; }
   .cr-credit { opacity: calc(1 - var(--p) * 4); inset-block-end: 26px; inset-inline: auto 52px; }
   [dir='rtl'] .cr-credit { inset-inline: 52px auto; }
-  .cr-sheet { grid-template: 'start main end' auto / minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; padding-block: clamp(56px, 11svh, 120px) clamp(56px, 9svh, 100px); }
+  .cr-sheet { --above: clamp(56px, 11svh, 120px); --tall: min(33vw, 62svh); grid-template: 'start main end' auto / minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; padding-block: var(--above) clamp(56px, 9svh, 100px); }
   .cr-shot { grid-template-rows: 1fr auto; }
-  .cr-shot-frame, .cr-shot-main .cr-shot-frame { aspect-ratio: auto; height: min(33vw, 62svh); }
+  .cr-shot-frame, .cr-shot-main .cr-shot-frame { aspect-ratio: auto; height: var(--tall); }
   .cr-shot-name, .cr-shot-main .cr-shot-name { font-size: clamp(18px, 1.7vw, 28px); }
   /* The travelling cover lands exactly here, so the frame's own copy waits. */
   .cr-open[data-live] .cr-shot-main .cr-shot-frame img { visibility: hidden; }
   .cr-open[data-live] .cr-shot-main .cr-shot-frame { overflow: visible; }
+  .cr-open[data-live] :is(.cr-shot-start, .cr-shot-end) .cr-shot-frame { transform-origin: 0 0; will-change: transform, clip-path; }
+  .cr-open[data-live] .cr-shot-name { --in: var(--line); }
+  .cr-edge { display: none; }
+  /* From both lower corners of the middle frame outwards and towards each other. */
+  .cr-rule { --side: calc((100vw - 2 * var(--pad) - 40px) / 3.5 + 20px); display: block; position: absolute; inset-inline: var(--pad); top: calc(var(--above) + var(--tall) - 3px); height: 3px; pointer-events: none; }
+  .cr-rule i { position: absolute; inset-block: 0; width: 50%; background: #a2ff00; }
+  .cr-rule i:first-child { left: 0; clip-path: inset(0 calc((1 - var(--line)) * (100% - var(--side) - 26px)) 0 calc((1 - var(--line)) * var(--side))); }
+  .cr-rule i:last-child { right: 0; clip-path: inset(0 calc((1 - var(--line)) * var(--side)) 0 calc((1 - var(--line)) * (100% - var(--side) - 26px))); }
+  .cr-open[data-live] .cr-rule { visibility: hidden; }
+  .cr-open[data-live][data-foot] .cr-rule { visibility: visible; }
 }
 
 /* Services: a list of large names and one changing picture. */
@@ -147,7 +167,7 @@ html:has([data-creators]):not(:focus-within) { scroll-behavior: auto; }
 [dir='rtl'] .cr-services h3 button { font-size: clamp(22px, 6vw, 36px); line-height: 1.4; }
 .cr-services h3 button:hover, .cr-services li[data-now] h3 button { color: #0a0a0a; }
 .cr-services li[data-now] h3 button { padding-inline-start: 24px; }
-.cr-pointer { position: absolute; inset-block-start: 0; inset-inline-start: 0; width: 10px; height: calc(var(--tall, 50px) - 20px); background: #a2ff00; box-shadow: inset 0 0 0 1.5px #0a0a0a; transform: translateY(calc(var(--at, 0px) + 10px)); transition: transform 0.38s cubic-bezier(0.3, 0.8, 0.2, 1), height 0.38s; pointer-events: none; }
+.cr-pointer { position: absolute; inset-block-start: 0; inset-inline-start: 0; width: 10px; height: calc(var(--tall, 50px) - 20px); background: #a2ff00; box-shadow: inset 0 0 0 1.5px #0a0a0a; transform: translateY(calc(var(--at, 0px) + 10px)); transition: transform 0.24s cubic-bezier(0.3, 0.8, 0.2, 1), height 0.24s; pointer-events: none; }
 .cr-service { display: none; padding-bottom: 30px; }
 .cr-services li[data-now] .cr-service { display: grid; gap: 20px; }
 .cr-service figure { aspect-ratio: 5 / 4; margin-inline: calc(var(--pad) * -1); }
@@ -169,6 +189,7 @@ html:has([data-creators]):not(:focus-within) { scroll-behavior: auto; }
   .cr-services h3 button { padding-block: clamp(13px, 2svh, 22px); font-size: clamp(38px, 4.25vw, 82px); }
   [dir='rtl'] .cr-services h3 button { font-size: clamp(26px, 2.8vw, 54px); }
   .cr-services li[data-now] h3 button { padding-inline-start: 30px; }
+  .cr-services h3 button { scroll-margin-top: calc(var(--head) + 28px + var(--up, 0px)); }
   .cr-service, .cr-services li[data-now] .cr-service { display: grid; grid-area: 1 / 2 / span 7 / 3; gap: 24px; padding: 0; visibility: hidden; }
   .cr-services li[data-now] .cr-service { z-index: 1; visibility: visible; }
   .cr-service figure { aspect-ratio: auto; height: clamp(300px, 56svh, 640px); margin: 0; }
@@ -176,6 +197,10 @@ html:has([data-creators]):not(:focus-within) { scroll-behavior: auto; }
   .cr-service-words p { font-size: clamp(18px, 1.4vw, 23px); }
   .cr-service-words .cr-service-note, .cr-service-words .cr-scope { font-size: 17px; }
 }
+
+/* The picture is still on the way: the frame keeps its tone. */
+.cr-services figure[data-wait] img { animation: none; clip-path: inset(0 0 100% 0); }
+@media (hover: hover) { .cr-services li:not([data-now]) h3 button:hover { text-decoration: underline; text-decoration-color: #a2ff00; text-decoration-thickness: 0.09em; text-underline-offset: 0.12em; } }
 
 /* Projects: only with real, permitted work. */
 .cr-works { padding: 64px var(--pad); background: #0a0a0a; color: #fff; }
@@ -222,12 +247,18 @@ html:has([data-creators]):not(:focus-within) { scroll-behavior: auto; }
   .cr-closing a > span { font-size: clamp(20px, 1.7vw, 28px); }
 }
 
-/* The two applications. */
-.cr-intake { padding-top: var(--head); background: #f6f3ec; }
-.cr .cr-intake-photo { height: 108px; }
-.cr-intake-body { padding: 20px var(--pad) 56px; }
-.cr-intake h1 { max-width: 19ch; font-size: clamp(38px, 10.6vw, 60px); }
-[dir='rtl'] .cr-intake h1 { font-size: clamp(30px, 8vw, 46px); }
+/* The two applications. Small screens: a small upright portrait beside the title, its source below it, so the whole
+   face is there and the first field still starts on the first screen. Wide screens: the picture beside the form. */
+.cr-intake { display: grid; grid-template-columns: clamp(104px, 29vw, 190px) minmax(0, 1fr); column-gap: 16px; padding: calc(var(--head) + 18px) var(--pad) 56px; background: #f6f3ec; }
+.cr .cr-intake-photo { overflow: visible; background: none; }
+.cr .cr-intake-photo img { height: auto; aspect-ratio: 4 / 5; background: #d9d6cf; }
+.cr .cr-intake-photo figcaption { position: static; margin-top: 6px; padding: 0; background: none; color: rgba(10, 10, 10, 0.72); font-size: 12px; line-height: 1.3; }
+.cr-intake-body { display: contents; }
+.cr-intake-body > :not(h1) { grid-column: 1 / -1; min-width: 0; }
+.cr-intake h1 { align-self: start; font-size: clamp(31px, 9vw, 60px); overflow-wrap: break-word; }
+.cr-intake h1:lang(az) { font-size: clamp(27px, 7.9vw, 60px); }
+[dir='rtl'] .cr-intake h1 { font-size: clamp(26px, 7.4vw, 46px); }
+@media (max-width: 1023px) { .cr-intake:has([data-stored]) .cr-intake-photo { display: none; } }
 /* Stored: the question is answered, its place belongs to the thanks. */
 .cr-intake-body:has([data-stored]) > :is(h1, .cr-intake-lead) { display: none; }
 .cr-intake-lead { margin: 10px 0 24px; max-width: 46ch; font-size: 17px; font-weight: 500; line-height: 1.4; }
@@ -241,10 +272,12 @@ html:has([data-creators]):not(:focus-within) { scroll-behavior: auto; }
 .cr-steps li { display: grid; grid-template-columns: 34px minmax(0, 1fr); font-size: 19px; font-weight: 500; line-height: 1.4; counter-increment: step; }
 .cr-steps li::before { content: counter(step); font-weight: 800; }
 @media (min-width: 1024px) {
-  .cr-intake { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-  .cr .cr-intake-photo { position: sticky; top: var(--head); height: calc(100svh - var(--head)); }
-  .cr-intake-body { padding: clamp(32px, 6svh, 72px) 6vw 96px; }
-  .cr-intake h1 { font-size: clamp(56px, 5.4vw, 104px); }
+  .cr-intake { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 0; padding: var(--head) 0 0; }
+  .cr .cr-intake-photo { position: sticky; top: var(--head); height: calc(100svh - var(--head)); overflow: hidden; background: #d9d6cf; }
+  .cr .cr-intake-photo img { height: 100%; aspect-ratio: auto; }
+  .cr .cr-intake-photo figcaption { position: absolute; margin: 0; padding: 6px 12px; background: rgba(10, 10, 10, 0.78); color: #fff; font-size: 13px; }
+  .cr-intake-body { display: block; padding: clamp(32px, 6svh, 72px) 6vw 96px; }
+  .cr-intake h1, .cr-intake h1:lang(az) { max-width: 19ch; font-size: clamp(56px, 5.4vw, 104px); }
   [dir='rtl'] .cr-intake h1 { font-size: clamp(40px, 3.8vw, 72px); }
   .cr-intake-lead { margin: 16px 0 34px; font-size: 20px; }
 }
@@ -265,25 +298,53 @@ html:has([data-creators]):not(:focus-within) { scroll-behavior: auto; }
 .cr-more summary::-webkit-details-marker, .cr-faq summary::-webkit-details-marker { display: none; }
 .cr-plus { position: relative; width: 16px; height: 16px; flex: none; background: linear-gradient(currentColor, currentColor) center / 16px 2.5px no-repeat, linear-gradient(currentColor, currentColor) center / 2.5px 16px no-repeat; transition: background-size 0.25s; }
 details[open] > summary .cr-plus { background-size: 16px 2.5px, 0 0; }
-.cr-chip span { display: grid; min-height: 48px; place-items: center; border: 1.5px solid rgba(10, 10, 10, 0.4); padding: 8px 16px; line-height: 1.25; font-size: 17px; font-weight: 600; cursor: pointer; transition: background-color 0.15s, color 0.15s; }
+.cr-chip span { position: relative; display: grid; min-height: 48px; place-items: center; border: 1.5px solid rgba(10, 10, 10, 0.4); padding: 8px 16px; line-height: 1.25; font-size: 17px; font-weight: 600; cursor: pointer; transition: background-color 0.15s, color 0.15s; }
 .cr-chip span:hover { border-color: #0a0a0a; }
 .cr-chip input:checked + span { border-color: #0a0a0a; background: #0a0a0a; color: #fff; }
+/* The mark of the frame again: a lime corner with a tick. It takes no room, so nothing moves when it comes. */
+.cr-chip input:checked + span::after { content: ''; position: absolute; inset-block-start: -1.5px; inset-inline-end: -1.5px; width: 17px; height: 17px; background: #a2ff00 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17' fill='none' stroke='%230a0a0a' stroke-width='2.6'%3E%3Cpath d='M4 8.8l3.2 3.2L13 5.4'/%3E%3C/svg%3E") center / 100%; }
+/* The lime line of the page is here the line of the field in use. At once, no transition. */
+.cr-intake :is(input:not([type='checkbox'], [type='radio']), textarea, select):focus { border-color: #0a0a0a; box-shadow: 0 5px 0 #a2ff00; outline: none; }
+.cr :is(a, button, summary, label) { touch-action: manipulation; -webkit-tap-highlight-color: rgba(162, 255, 0, 0.35); }
+/* Stored, and only then: the line is drawn once below the thanks. */
+.cr-done::after { content: ''; display: block; height: 6px; margin-top: 14px; background: #a2ff00; transform-origin: 0 0; }
+[dir='rtl'] .cr-done::after { transform-origin: 100% 0; }
 .cr-chip input:focus-visible + span { outline: 3px solid #a2ff00; box-shadow: 0 0 0 6px #0a0a0a; }
 
 /* Motion. Everything is readable in the very first frame: only places change, never visibility. */
-.cr-intake-photo { view-transition-name: cr-way; }
-::view-transition-group(cr-way) { animation-duration: 0.46s; animation-timing-function: cubic-bezier(0.3, 0.8, 0.2, 1); }
-::view-transition-old(cr-way), ::view-transition-new(cr-way) { width: 100%; height: 100%; object-fit: cover; overflow: clip; }
+.cr-carry { position: fixed; inset: 0; z-index: 90; overflow: clip; pointer-events: none; }
+.cr-carry img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; will-change: transform, clip-path; }
+.cr-carry i { position: absolute; left: 0; width: 100%; transform-origin: 0 0; }
+.cr-carry b { position: absolute; left: 0; top: 0; width: 22px; height: 22px; border: 0 solid #a2ff00; }
+.cr-carry b[data-at*='left'] { border-left-width: 3px; }
+.cr-carry b[data-at*='right'] { border-right-width: 3px; }
+.cr-carry b[data-at*='top'] { border-top-width: 3px; }
+.cr-carry b[data-at*='bottom'] { border-bottom-width: 3px; }
+html[data-cr-carry] .cr-intake-body > * { animation: cr-in 0.34s cubic-bezier(0.3, 0.75, 0.15, 1); }
+html[data-cr-carry] [dir='rtl'] .cr-intake-body > *, html[dir='rtl'][data-cr-carry] .cr-intake-body > * { animation-name: cr-in-rtl; }
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-cr-seen]) .cr-cover h1 span { animation: cr-rise 0.5s calc(var(--i) * 70ms) cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
-  html:not([data-cr-seen]) .cr-marks i:first-child { animation: cr-mark 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; --from: 26px; }
-  html:not([data-cr-seen]) .cr-marks i:last-child { animation: cr-mark 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; --from: -26px; }
-  .cr-services li[data-now] .cr-service figure { animation: cr-mask 0.42s cubic-bezier(0.3, 0.8, 0.2, 1); }
+  html:not([data-cr-seen]) .cr-cover h1 span { animation: cr-rise 0.5s calc((var(--i) - 1) * 70ms) cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  html:not([data-cr-seen]) .cr-marks i::before, html:not([data-cr-seen]) .cr-marks i::after { animation: cr-mark 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  .cr-marks i:first-child { --from: -14px; }
+  .cr-marks i:last-child { --from: 14px; }
+  .cr-marks i::before { --down: -14px; }
+  .cr-marks i::after { --down: 14px; }
+  /* First the tone of the next picture covers the old one, then the picture opens on it: two faces never share the frame. */
+  .cr-services ul[data-turn] li[data-now] figure { animation: cr-mask 0.11s cubic-bezier(0.4, 0, 0.6, 1); }
+  .cr-services ul[data-turn] li[data-now] figure img { animation: cr-mask 0.17s 0.09s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  .cr-services ul[data-turn='up'] li[data-now] :is(figure, figure img) { animation-name: cr-mask-up; }
+  /* Chosen before the last change was over: the tone stands at once, never an empty frame. */
+  .cr-services ul[data-rush] li[data-now] figure { animation: none; }
   .cr-index { animation: cr-open 0.22s ease-out; }
+  .cr-done::after { animation: cr-line 0.5s 0.1s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
 }
-@keyframes cr-rise { from { transform: translateY(18px); } }
-@keyframes cr-mark { from { transform: translateX(var(--from)); } }
+@keyframes cr-rise { from { translate: 0 18px; } }
+@keyframes cr-mark { from { translate: var(--from) var(--down); } }
 @keyframes cr-mask { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes cr-mask-up { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+@keyframes cr-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -20% 0 0); } }
+@keyframes cr-in-rtl { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 -20%); } }
+@keyframes cr-line { from { transform: scaleX(0); } }
 @keyframes cr-open { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .cr *, .cr *::after { transition-duration: 0.01ms !important; animation: none !important; } }
 

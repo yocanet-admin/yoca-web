@@ -48,11 +48,11 @@ export function CreatorCall({ t, apply, concept, photo, base, guides, locale }: 
 /** Both ways in once more, side by side and equally large. */
 export function Closing({ t, nav, base }: { t: CreatorsCopy['closing']; nav: CreatorsCopy['nav']; base: string }) {
   const half = (title: string, text: string, name: string, href: string, look: string) => (
-    <Link href={`${base}/creators/${href}?from=closing`} className={look}>
+    <Way href={`${base}/creators/${href}?from=closing`} className={look}>
       <h2 className="cr-display">{title}</h2>
       <p>{text}</p>
-      <span>{name}<Arrow /></span>
-    </Link>
+      <span data-band="">{name}<Arrow /></span>
+    </Way>
   );
   return (
     <section className="cr-closing">

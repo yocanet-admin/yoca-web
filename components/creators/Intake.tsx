@@ -98,7 +98,7 @@ export default function Intake({ kind, t: all, names, locale, base, services, so
   if (finished) {
     return (
       <div className="grid justify-items-start gap-5 pb-10" data-stored={status}>
-        <h1 ref={done} tabIndex={-1} className="cr-display outline-none">{status === 'already' ? t.already : t.done}</h1>
+        <h1 ref={done} tabIndex={-1} className="cr-display cr-done outline-none">{status === 'already' ? t.already : t.done}</h1>
         {status === 'done' && (
           <>
             <h2 className="mt-3 text-[20px] font-bold">{t.next}</h2>

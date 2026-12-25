@@ -25,13 +25,21 @@ Lime zeminde yazı siyahtır. Açık zeminde lime yazı kullanılmaz.
 2. Hizmetler: yakın detay. Büyük adlar listesi ve tek değişen fotoğraf.
 3. Influencer: çevresel portre, kâğıt blok fotoğrafın köşesine biner.
 
-## Hareket (kütüphanesiz)
+## Hareket (V5.1): kadrajdan başvuruya
 
-- **Açılış** (`creators.css`, `cr-rise`): başlık satırları 500 ms içinde yükselir, kadraj işaretleri yerine oturur. Ziyaret başına bir kez, her şey ilk çizimde görünürdür.
-- **Kontak baskı** (`Opening.tsx`): kaydırma payı `--p`. Fotoğraf yalnız `transform` ve `clip-path` ile küçülür, oranı değişmez. Kaydırma kilitlenmez. Telefonda fotoğraf yerinde kalır; altındaki ana kare daralır, iki küçük kare kenarlardan açılır.
-- **Hizmetler** (`Services.tsx`): işaret satırdan satıra kayar, fotoğraf maskeyle değişir. Her ad bir düğmedir. Seçim tarayıcı geçmişinde durur, geri dönünce aynı hizmet açıktır.
-- **Başvuru geçişi** (`Way.tsx`): tarayıcının View Transitions özelliği. Yoksa, sayfa 600 ms içinde gelmezse ya da hareket azaltılmışsa normal gezinme olur.
-- "Hareketi azalt": üç kare hazır durur, hiçbir içerik kaybolmaz. JavaScript kapalıyken de aynı.
+Tek işaret, dört iş: ince lime köşe fotoğrafı çerçeveler, üç karenin altına çizgi olur, seçili hizmeti gösterir, formda kullanılan alanın çizgisine döner. Ek kütüphane yok: Motion (11.18) yalnız ana sitede kullanılıyor, Creators CSS, Web Animations ve küçük bir kaydırma hesabıyla çalışıyor.
+
+1. **Kontak baskı, geniş ekran** (`Opening.tsx`, hesap `scroll.ts`). 0–0,3: başlık satırları kendi üst kenarından bütün harflerle çıkar, fotoğraf yüzlerin çevresinde daralmaya başlar. 0,3–0,8: yan kareler açıklığı iç kenardan dışarı doldurur; üç kare hep aynı eksende ve aynı yükseklikte. 0,8–1: çizgi üç karenin altına yayılır, adlar yerleşir. Geri kaydırınca aynı yol. Kaydırma kilitlenmez, hiçbir kare esnetilmez (`tests/creators.test.ts` sınar).
+2. **Kontak baskı, telefon.** Kapak olduğu gibi gider. Lime köşesi çıkarken benzeri sokak karesinde belirir, çizgiye uzar, fotoğraf onu izleyerek açılır. Alttaki iki kare ortadan zıt yönlere açılır.
+3. **Hizmetler** (`Services.tsx`). İşaret 240 ms. Fotoğraf iki adımda değişir: yeni fotoğrafın rengi eskisini örter, sonra fotoğraf seçim yönünde açılır. Hızlı seçimde son seçim geçerlidir, yarım kalan geçiş düşer. Gelmemiş fotoğrafın yerinde renk durur. Kaydırmak seçimi değiştirmez.
+4. **Başvuru** (`Way.tsx`, `carry.ts`). Sayfayı her zaman yönlendirici değiştirir. Aynı fotoğraf ekrandaysa 420 ms'de formdaki yerine oturur; değilse düğmenin rengi yatay şerit olur ve ilk alanın çizgisine iner. 600 ms'de gelmeyen sayfa, yeni sekme, eski tarayıcı ve azaltılmış hareket: normal bağlantı.
+
+- Açılış köşeleri 14 px'ten bir kez yerleşir; hemen kaydıranda giriş üç kat hızlanır. Geri gelişte sayfa durağan açılır.
+- `--p` yalnız kapağa, `--line`, `--open`, `--pair` yalnız kontak baskıya yazılır; değer değişmezse yazılmaz (stil hesabı).
+- "Hareketi azalt" ve JavaScript'siz: son yerleşim hazır durur.
+- Form: alan çizgisi odakta gecikmesiz lime olur. Seçili kutuda lime köşe ve onay işareti. Teşekkürün altındaki çizgi yalnız sunucu kaydı doğrulayınca bir kez çizilir.
+
+**Kaynaklar:** greensock/gsap-skills (başlangıç–bitiş aralığı, temizlik ve performans kuralları), greensock/react (temizlik), motiondivision/motion (kurulu sürüm, burada gerek kalmadı), anthropics/skills frontend-design, codrops/ScrollAnimationsGrid (kareler arası boşluk; kod alınmadı), vercel-labs/agent-skills web-design-guidelines (odak, dokunma, animasyon). Yüklü becerilerden: Scrolltide "tek döngü, her vuruş bir aralık" ve giriş eğrisi; Yoca Motion Studio'daki scroll-animation "geliş bir kez oynar, geri dönüş durağan".
 
 ## Fotoğraf
 

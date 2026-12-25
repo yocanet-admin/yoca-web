@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createTurns } from '../components/creators/archive/turns';
+import { GAP, LANDED, sideAt, windowAt } from '../components/creators/scroll';
 import { BUILT_IN_ARTICLES, listed, readingTime } from '../lib/creators/academy';
 import { CREATORS_COPY } from '../lib/creators/copy';
 import { closedFor, LIVE_PROJECT, mayNotify, TEST_PROJECT } from '../lib/creators/environment';
@@ -233,4 +234,29 @@ test('a brand that has not decided can ask too; every service travels as its own
   assert.deepEqual(missing('brand', { ...brand, services: ['event'] }), ['services']);
   assert.deepEqual([wishes({ kind: 'brand', services: ['ugc', 'influencer'], data: { unsure: true } }), wishes({ kind: 'brand', services: ['pr', 'digitalpr'], data: {} }), wishes({ kind: 'creator', services: ['influencer', 'event'], data: {} }), wishes({ kind: 'creator', services: [], data: {} })], ['Henüz karar vermedi', 'PR ve ürün gönderimi, Dijital PR', 'Kampanya, Etkinlik daveti', '']);
   assert.deepEqual([formName('brand', ['unsure']), formName('brand', ['pr', 'launch'])], ['brand-open', 'brand-pr-launch']);
+});
+
+test('opening: the cover lands exactly on its cell, on one axis with the side frames, never stretched and never past its place', () => {
+  const page = { w: 1440, h: 900, view: 900 };
+  const cell = { x: 417, y: 999, w: 606, h: 475 };
+  const own = [{ x: 40, y: 999, w: 357, h: 475 }, { x: 1043, y: 999, w: 357, h: 475 }];
+  const way = 800;
+  let top = -Infinity;
+  for (let i = 0; i <= 100; i += 1) {
+    const p = i / 100;
+    const main = windowAt(p, { ...page, seen: p * way, landed: way * LANDED }, cell);
+    if (p < LANDED) {
+      const screen = main.y - p * way;
+      assert.ok(screen >= top - 0.01, `runs back at ${p}`);
+      top = screen;
+    } else assert.deepEqual([main.x, main.y, main.w, main.h].map(Math.round), [cell.x, cell.y, cell.w, cell.h]);
+    for (const one of own) {
+      const side = sideAt(main, cell, one);
+      const room = (one.w - side.hidden) * side.k;
+      assert.ok(room >= -0.01 && room <= one.w * side.k + 0.01);
+      assert.ok(Math.abs(one.y + side.y - main.y) < 0.01 && Math.abs(one.h * side.k - main.h) < 0.01, 'same axis and height');
+      const inner = one.x < cell.x ? one.x + side.x + one.w * side.k : one.x + side.x;
+      assert.ok(Math.abs(inner - (one.x < cell.x ? main.x - GAP : main.x + main.w + GAP)) < 0.01, 'inner edge at the cover');
+    }
+  }
 });
