@@ -12,7 +12,7 @@ Dal: `feature/yoca-creators-v4` (önceki: `-v3`, `-v2`, `feature/yoca-creators`)
 | Başvuru ve marka talebi (`creators_requests`) | Tamam |
 | Kararsız marka: `?service=unsure`; iki hizmet birden ve `data.unsure` ile saklanır, panelde “Henüz karar vermedi” yazar. Veritabanı değişmez | Tamam |
 | Creators Admin: genel bakış, başvurular, talepler, medya, Akademi | Tamam |
-| `supabase/upgrade-v33-creators.sql` | Yazıldı, yalnız yerel test veritabanında çalıştırıldı |
+| `supabase/upgrade-v33-creators.sql` | Yerelde ve yoca-staging’de çalıştırıldı (25 Ara 2026). Canlıda çalıştırılmadı |
 | Gerçek çekimler | Bekliyor: Cleova serisi, üç film (`ASSET-BRIEF.md`) |
 
 ## Önizlemeyi test veritabanına bağlama
@@ -24,12 +24,15 @@ Creators bir önizlemede yalnız doğrulanmış test projesine (`yoca-staging`, 
 | `NEXT_PUBLIC_SUPABASE_URL` | Preview, yalnız `feature/yoca-creators-v4` | yoca-staging, Project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | aynı | yoca-staging, anon / publishable |
 | `SUPABASE_SERVICE_ROLE_KEY` | aynı, Sensitive | yoca-staging, service_role / secret |
+| `NOTIFY_RESEND_ENDPOINT` | aynı | yoca-staging, `staging_capture_email`: e-postalar yalnız test tablosuna yazılır |
+
+25 Ara 2026: dört değişken tanımlandı. İki anahtar, ana dala birleşmiş `insights-group-publish` dalından bu dala taşındı.
 
 `RESEND_API_KEY` ve `TELEGRAM_BOT_TOKEN` önizlemeye girilmez. Girilse bile canlı dışında bildirim yalnız test yakalama adreslerine gider (`mayNotify`).
 
 Doğrulama: yeni dağıtımda `/api/creators/environment` şunu göstermeli: `creators: open`, `database: test`, `storage: creators-media`. Anahtar göstermez, bağlantı açmaz.
 
-Sonra v26–v33 yalnız test projesinde sırayla çalıştırılır.
+yoca-staging ücretsiz planda kullanılmayınca uyur; panelden “Resume project” ile açılır.
 
 ## Ölçüm
 
