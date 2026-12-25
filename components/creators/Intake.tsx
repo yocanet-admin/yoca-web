@@ -115,7 +115,7 @@ export default function Intake({ kind, t: all, names, locale, base, services, so
     setV((all) => ({ ...all, [one]: event.target.value }));
     if (event.target.value.trim()) heal(one);
   };
-  const free = <span className="font-normal text-black/65"> ({t.optional})</span>;
+  const free = <span className="text-[15px] font-normal text-black/65"> ({t.optional})</span>;
   const field = (one: string, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}, optional = false) => (
     <div>
       <label htmlFor={`in-${one}`} className="text-[17px] font-bold">{label}{optional && free}</label>
@@ -206,7 +206,7 @@ export default function Intake({ kind, t: all, names, locale, base, services, so
       ) : (
         <>
           {area('summary', t.summary, t.summaryHint)}
-          <div className="grid items-end gap-8 sm:grid-cols-3">
+          <div className="grid items-end gap-8 lg:gap-6 sm:grid-cols-[1.2fr_1fr_1fr]">
             <div>
               <label htmlFor="in-budget" className="text-[17px] font-bold">{t.budget}{free}</label>
               <select id="in-budget" value={v.budget ?? ''} onChange={change('budget')} className={`${input} h-[50px]`}>
