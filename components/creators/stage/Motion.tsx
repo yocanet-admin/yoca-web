@@ -248,6 +248,9 @@ export default function Motion() {
     const left = window.history.state?.crY;
     if (typeof left === 'number') requestAnimationFrame(() => { if (Math.abs(window.scrollY - left) > 40) window.scrollTo({ top: left, behavior: 'instant' }); });
 
+    // The photographs of the arc and the deck are asked for right after the first screen, so that no scene opens on an empty frame.
+    const fetchAll = window.setTimeout(() => qa<HTMLImageElement>('.st-arc img, .st-card img, .st-phone img').forEach((one) => { one.loading = 'eager'; }), 900);
+
     measure();
     const watch = new ResizeObserver(measure);
     watch.observe(root);
@@ -256,6 +259,7 @@ export default function Motion() {
     raf = requestAnimationFrame(loop);
     return () => {
       cancelAnimationFrame(raf);
+      window.clearTimeout(fetchAll);
       watch.disconnect();
       arrive.disconnect();
       window.removeEventListener('resize', measure);
