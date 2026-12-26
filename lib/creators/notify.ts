@@ -24,15 +24,16 @@ export async function notifyCreators(id: string, one: Pick<Submission, 'kind' | 
   const base = adminBase(process.env, SITE);
   const link = base ? `${base}/admin/creators/${creator ? 'applications' : 'brands'}?id=${id}` : '';
   const when = istanbulTime();
-  const services = wishes(one as Submission) || 'Belirtilmedi';
+  // A creator may leave the kinds of work open; then the message says only what it is.
+  const services = wishes(one as Submission);
   const send: Record<Channel, () => Promise<Outcome>> = {
-    email: () => sendEmailChecked(settings.email_to, `${head} — ${services}`, emailLayout({
-      preheader: `${head}: ${services}`,
+    email: () => sendEmailChecked(settings.email_to, services ? `${head} — ${services}` : head, emailLayout({
+      preheader: services ? `${head}: ${services}` : head,
       label: `Yoca Creators · ${head}`,
-      body: kicker(head) + title(services) + para(when, { muted: true }) + facts([{ label: creator ? 'İlgi alanı' : 'Hizmet', value: services }, { label: 'Dil', value: TR.language[one.locale] }])
+      body: (services ? kicker(head) + title(services) : title(head)) + para(when, { muted: true }) + facts([...(services ? [{ label: creator ? 'İlgilendiği işler' : 'Hizmet', value: services }] : []), { label: 'Dil', value: TR.language[one.locale] }])
         + (link ? buttons([{ label: 'Creators Admin’de aç', href: link, primary: true }]) : para('Bu ortam için panel adresi tanımlı değil; kayıt Creators Admin listesinde.', { muted: true })),
     }), `creators-${id}-email${again.email ? `-${Date.now()}` : ''}`),
-    telegram: async () => (await sendTelegramChecked(settings.telegram_chat_id, [tgHead('🎬', head, when), tgFacts([{ icon: '🎯', value: services }, { icon: '🌐', value: TR.language[one.locale] }])].join('\n\n'), link ? [[{ text: 'Creators Admin’de aç →', url: link }]] : undefined)).result,
+    telegram: async () => (await sendTelegramChecked(settings.telegram_chat_id, [tgHead('🎬', head, when), tgFacts([...(services ? [{ icon: '🎯', value: services }] : []), { icon: '🌐', value: TR.language[one.locale] }])].join('\n\n'), link ? [[{ text: 'Creators Admin’de aç →', url: link }]] : undefined)).result,
   };
   const results = await Promise.all(only.map((channel) => send[channel]().catch((): Outcome => 'unknown')));
   return Object.fromEntries(only.map((channel, i) => [channel, results[i]])) as Channels;
