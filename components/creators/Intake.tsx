@@ -83,7 +83,7 @@ export default function Intake({ kind, t: all, names, locale, base, services, so
       const result = (await response.json()) as { ok?: boolean; already?: boolean; same?: boolean; code?: string; fields?: FieldKey[] };
       if (response.ok && result.ok) {
         // The same form again means its first answer got lost on the way, so it was not counted yet.
-        if (!result.already || result.same) submitted(kind, SERVICES.filter((one) => lists.services?.includes(one)));
+        if (!result.already || result.same) submitted(kind, SERVICES.filter((one) => lists.services?.includes(one)), key.current);
         return setStatus(result.already ? 'already' : 'done');
       }
       if (result.code === 'fields' && result.fields?.length) point(result.fields);

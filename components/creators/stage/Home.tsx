@@ -2,8 +2,10 @@ import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import Pic from '@/components/creators/Pic';
 import Way, { Arrow } from '@/components/creators/Way';
+import Cover from '@/components/creators/stage/Cover';
 import Motion, { STAGE_ON } from '@/components/creators/stage/Motion';
 import type { CreatorsCopy } from '@/lib/creators/copy';
+import { COVERS } from '@/lib/creators/photos';
 import type { PublicSite } from '@/lib/creators/site';
 import type { Locale } from '@/types';
 
@@ -127,14 +129,16 @@ export default function Home({ t, photos, base, locale, guides }: { t: CreatorsC
           <Way href={`${base}/creators/apply?from=creators`} photo="creator" className="cr-button cr-black"><span data-band="">{t.nav.apply}</span><Arrow /></Way>
           {guides && <Link href={`${base}/creators/academy`} className="cr-link">{t.creator.guides}</Link>}
         </div>
-        {/* One cover, one subject: there is one portrait, and a cover of its own for every subject would need its own. */}
-        <div className="st-cover-box">
-          <div className="st-cover">
-            <p className="st-mast cr-display" aria-hidden="true" dir="ltr"><span>YOCA</span><span>CREATORS</span></p>
-            <figure data-way="creator" className="st-face"><Pic photo={photos.creator} locale={locale} sizes="(min-width: 1024px) 40vw, 90vw" />{photos.creator.kind === 'concept' && <figcaption>{t.concept}</figcaption>}</figure>
-            <p className="st-strip cr-display" aria-hidden="true"><span>{t.form.categories[2]}</span><i /></p>
-          </div>
-        </div>
+        {/* A cover for every subject that has a portrait of its own; a slot without a picture has no button. */}
+        <Cover
+          label={t.form.fields}
+          covers={COVERS.filter((one) => photos[one.slot]?.src).map((one) => ({
+            key: one.slot,
+            subject: t.form.categories[one.subject],
+            accent: one.accent,
+            figure: <figure className="st-face"><Pic photo={photos[one.slot]} locale={locale} sizes="(min-width: 1024px) 34vw, 90vw" />{photos[one.slot].kind === 'concept' && <figcaption>{t.concept}</figcaption>}</figure>,
+          }))}
+        />
       </section>
 
       {/* Scene 5: a running band of everything on offer, then two doors. */}

@@ -8,7 +8,7 @@ import { CREATORS_COPY } from '../lib/creators/copy';
 import { closedFor, LIVE_PROJECT, mayNotify, TEST_PROJECT } from '../lib/creators/environment';
 import { sniff } from '../lib/creators/files';
 import { BUDGETS, CATEGORIES, fingerprint, INTERESTS, missing, readSubmission, SERVICES, TR, wishes } from '../lib/creators/request';
-import { campaignOf, formName } from '../lib/creators/measure';
+import { campaignOf, EVENT, formName, serviceCode } from '../lib/creators/measure';
 import { BUILT_IN_PHOTOS, PHOTO_SLOTS, sourcesOf } from '../lib/creators/photos';
 import { BUILT_IN, linesToText, posterSet, problems, publicSite, readDoc, replaceVideo, samePair, sameMoment, setSlot, showsFile, stillOf, textToLines, thumbnail } from '../lib/creators/site';
 import { canOpen, creatorsHome } from '../lib/admin/roles';
@@ -259,4 +259,11 @@ test('opening: the cover lands exactly on its cell, on one axis with the side fr
       assert.ok(Math.abs(inner - (one.x < cell.x ? main.x - GAP : main.x + main.w + GAP)) < 0.01, 'inner edge at the cover');
     }
   }
+});
+
+test('V6.3: a brand request and a creator application are two conversions; only a short service code travels', () => {
+  assert.deepEqual([EVENT.brand, EVENT.creator], ['generate_lead', 'creator_application_submit']);
+  assert.deepEqual([serviceCode(['launch']), serviceCode(['pr', 'digitalpr']), serviceCode(['unsure']), serviceCode([])], ['launch', 'pr-digitalpr', 'open', 'open']);
+  // Anything that is not one of the short codes (an address, a name, free text) never leaves.
+  assert.equal(serviceCode(['a@b.co', 'Ayşe Yılmaz', 'launch', '+905551112233']), 'launch');
 });

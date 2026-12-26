@@ -329,7 +329,7 @@ export default function Motion() {
 
     // The photographs of the scenes are asked for right after the first screen, so that none opens on an empty frame.
     let fetchAll = 0;
-    const later = () => { fetchAll = window.setTimeout(() => qa<HTMLImageElement>('.st-arc img, .st-card img, .st-face img').forEach((one) => { one.loading = 'eager'; }), back ? 0 : 400); };
+    const later = () => { fetchAll = window.setTimeout(() => qa<HTMLImageElement>('.st-arc img, .st-card img, .st-face-one[data-on] img').forEach((one) => { one.loading = 'eager'; }), back ? 0 : 400); };
     // Not before the title font and the cover are there: they are the first screen.
     Promise.all([document.fonts?.ready, document.readyState === 'complete' ? null : new Promise((done) => window.addEventListener('load', done, { once: true }))]).then(later);
 

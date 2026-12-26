@@ -85,3 +85,8 @@ Kurallar:
 
 - **Renk dairesi yalnız arka planı açar.** Metin tek katmandır ve hiçbir karede kesilmez: eski hizmetin metni çekilir, renk ve fotoğraf değişir, yeni metin kendi renginin üzerinde gelir. Her kare o anki sayıyı kovalar; yarıda kalan animasyon olmaz.
 - **Tek kapak.** Elde tek portre olduğu için dördüncü sahnede yalnız Moda kapağı vardır; kategori düğmeleri kaldırıldı.
+
+### V6.3
+
+- **Üç kapak.** Moda (`creator`), Güzellik (`coverBeauty`) ve Seyahat (`coverTravel`) kapakları medya belgesinin fotoğraf yuvalarıdır; panelde Medya sayfasından değiştirilir. Konu seçimi fotoğrafı, şeridi ve vurgu rengini tek adımda değiştirir; başvuruya kategori aktarmaz. Fotoğrafı olmayan yuvanın düğmesi çıkmaz.
+- **İki dönüşüm.** Marka talebi ve influencer başvurusu ayrı olaylardır (`lib/creators/measure.ts`).

@@ -48,6 +48,16 @@ yoca-staging ücretsiz planda kullanılmayınca uyur; panelden “Resume project
 
 `lib/creators/measure.ts`: form yalnız sunucu kaydı doğruladığında, form başına bir kez `creators_submit { form, campaign }` gönderir. `campaign`, geliş adresindeki `utm_source/utm_medium/utm_campaign`. Ad, telefon, e-posta ve serbest metin gönderilmez. Kampanya bilgisi bellekte durur, oturum boyunca saklanması ve Google Analytics'e gitmesi isteğe bağlı çerez iznine bağlıdır. Reklam pikseli yok: Meta ve Google dönüşümü kurulmadı, doğrulanmadı (açık konu).
 
+**V6.3 — iki ayrı dönüşüm.** Kayıt başına tek olay; marka talebi ile influencer başvurusu ayrıdır:
+
+| Kayıt | Vercel Analytics (çerezsiz, eskisi gibi) | Google Analytics 4 (yalnız izinle) | Meta (piksel kurulu değil) |
+|---|---|---|---|
+| Marka talebi | `creators_submit { form: "brand-<hizmet>" }` | `generate_lead { service, campaign }` | karşılığı `Lead` |
+| Influencer başvurusu | `creators_submit { form: "creator" }` | `creator_application_submit { campaign }` | karşılığı `CreatorApplication` |
+
+`service` yalnız kısa hizmet kodudur (`launch`, birden çoksa `pr-digitalpr`, kararsızsa `open`). Aynı gönderim anahtarı sayfada ikinci kez sayılmaz. `NEXT_PUBLIC_GA4_ID` hiçbir ortamda tanımlı değildir: GA4 kodu hazır ama etkin değil. Marka reklamı hedefi yalnız `generate_lead` olmalıdır.
+
+
 Üç giriş: genel marka `/tr/creators`, doğrudan teklif `/tr/creators/request-proposal`, üretici `/tr/creators/apply`. Üretici ve marka kayıtları `form` değeriyle ayrılır (`creator`, `brand-…`). Korumalı önizleme adresi reklam hedefi olamaz.
 
 Reklam adresi örneği: `/tr/creators/apply?utm_source=meta&utm_medium=paid&utm_campaign=creators-ocak`

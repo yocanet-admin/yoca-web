@@ -7,8 +7,8 @@ import { UNSURE } from '@/lib/creators/request';
  * form says which of the two it was (creator, or brand- and the services), so
  * brand requests and creator applications are counted apart.
  *
- * creators_submit { form, campaign } is sent only after the server says the row
- * exists, once per form. Never a name, phone, e-mail or anything typed in.
+ * The event (see submitted) is sent only after the server says the row exists,
+ * once per form. Never a name, phone, e-mail or anything typed in.
  * campaign is "source/medium/campaign" from the address of the landing page.
  * It lives in memory; it is kept for the browser session only when the visitor
  * accepted optional cookies. No advertising pixel is involved.
@@ -47,15 +47,36 @@ export function arrive(search: string) {
   }
 }
 
-export function submitted(kind: 'creator' | 'brand', services: string[]) {
+/**
+ * One event per stored form, and the two forms are two different conversions:
+ *
+ *                          Vercel Analytics (cookieless, as before)        Google Analytics 4 (after consent only)
+ *   brand request          creators_submit { form: "brand-launch", … }     generate_lead { service: "launch", campaign }
+ *   creator application    creators_submit { form: "creator", … }          creator_application_submit { campaign }
+ *
+ * If a Meta pixel is ever installed the same two map to Lead and CreatorApplication; none is installed.
+ * service is the short code of the chosen service, several joined with "-", "open" when undecided.
+ * Never a name, an address, an account, free text or the id of the row. Advertising for brands optimises on
+ * generate_lead only; an application of a creator is never counted as one.
+ */
+export const EVENT = { brand: 'generate_lead', creator: 'creator_application_submit' } as const;
+export const serviceCode = (services: string[]) => services.filter((one) => one !== UNSURE && /^[a-z]{2,12}$/.test(one)).join('-') || 'open';
+
+/** The submission keys already counted on this page: a repeated answer of the server for the same form is no second conversion. */
+const counted = new Set<string>();
+
+export function submitted(kind: 'creator' | 'brand', services: string[], key = '') {
+  if (key && counted.has(key)) return;
+  if (key) counted.add(key);
   let campaign = now;
   try {
     if (!campaign && allowed()) campaign = sessionStorage.getItem(KEY) ?? '';
   } catch {
     // as above
   }
-  const event = { form: formName(kind, services), campaign: campaign || 'none' };
-  track('creators_submit', event);
+  campaign = campaign || 'none';
+  // Vercel Analytics keeps no cookie and no visitor. The admin's traffic page reads this event by its name.
+  track('creators_submit', { form: formName(kind, services), campaign });
   // Google Analytics exists on the page only after consent (CookieConsent).
-  if (allowed()) window.gtag?.('event', 'creators_submit', event);
+  if (allowed()) window.gtag?.('event', EVENT[kind], kind === 'brand' ? { service: serviceCode(services), campaign } : { campaign });
 }

@@ -24,8 +24,10 @@ export interface Photo {
   focus: { mobile: Point; desktop: Point };
   origin: string;
 }
-/** opening: wide screens; openingTall: the same scene for phones. The six services share their codes with the forms. */
-export const PHOTO_SLOTS = ['opening', 'openingTall', 'influencer', 'pr', 'launch', 'ambassador', 'ugc', 'digitalpr', 'creator'] as const;
+/** opening: wide screens; openingTall: the same scene for phones. The six services share their codes with the forms. coverBeauty, coverTravel: V6.3. */
+export const PHOTO_SLOTS = ['opening', 'openingTall', 'influencer', 'pr', 'launch', 'ambassador', 'ugc', 'digitalpr', 'creator', 'coverBeauty', 'coverTravel'] as const;
+/** The three covers of the invitation to creators, each with the subject it stands for (index in form.categories) and its accent. creator is also the portrait of the application page. */
+export const COVERS: { slot: PhotoSlot; subject: number; accent: string }[] = [{ slot: 'creator', subject: 2, accent: '#a2ff00' }, { slot: 'coverBeauty', subject: 0, accent: '#ff7a59' }, { slot: 'coverTravel', subject: 4, accent: '#8fd0ff' }];
 export type PhotoSlot = (typeof PHOTO_SLOTS)[number];
 export type Photos = Record<PhotoSlot, Photo>;
 
@@ -35,7 +37,8 @@ const SHIPPED = /^\/creators\/photo\/([a-z0-9-]+)\.webp$/;
 export const isShippedPhoto = (src: string) => SHIPPED.test(src);
 
 const MADE = 'Yapay zekâ ile üretildi: ChatGPT görsel üretimi, 25 Aralık 2026. Kişiler gerçek değil, bir müşteri projesine ait değil.';
-const shipped = (slot: string, name: string, width: number, height: number, mobile: Point, desktop: Point, alt: Loc): Photo => ({ id: `photo-${slot.toLowerCase()}`, kind: 'concept', src: `/creators/photo/${name}.webp`, small: '', width, height, alt, focus: { mobile, desktop }, origin: MADE });
+const MADE_COVERS = 'Yapay zekâ ile üretildi: ChatGPT görsel üretimi, 26 Aralık 2026. Kişiler gerçek değil, bir müşteri projesine ait değil.';
+const shipped = (slot: string, name: string, width: number, height: number, mobile: Point, desktop: Point, alt: Loc, origin = MADE): Photo => ({ id: `photo-${slot.toLowerCase()}`, kind: 'concept', src: `/creators/photo/${name}.webp`, small: '', width, height, alt, focus: { mobile, desktop }, origin });
 
 export const BUILT_IN_PHOTOS: Photos = {
   opening: shipped('opening', 'opening', 1672, 941, [78, 30], [100, 30], {
@@ -92,6 +95,18 @@ export const BUILT_IN_PHOTOS: Photos = {
     az: 'Öz studiyasında stulda oturan kəkilli qadın kameraya yüngülcə gülümsəyir. Əynində xardal və yaşıl zolaqlı sviter var, masada fotoaparat durur.',
     ar: 'امرأة ذات غُرّة تجلس على كرسي في مرسمها وتبتسم ابتسامة خفيفة للكاميرا. ترتدي كنزة مخططة بالخردلي والأخضر، وعلى الطاولة كاميرا تصوير.',
   }),
+  coverBeauty: shipped('coverBeauty', 'cover-beauty', 1122, 1402, [52, 45], [52, 45], {
+    tr: 'Güneş alan bir odada kısa kıvırcık saçlı, çilli bir kadın objektifin biraz ötesine bakıp gülümsüyor. Göz kapaklarında hafif mercan rengi far var, ön planda flu bir makyaj fırçası duruyor.',
+    en: 'In a sunlit room a woman with short dark curls and freckles smiles, looking just past the lens. She wears a touch of coral eyeshadow; a blurred makeup brush sits in the foreground.',
+    az: 'Günəşli otaqda qısa qıvrım saçlı, çilli qadın obyektivin bir az kənarına baxıb gülümsəyir. Göz qapaqlarında yüngül mərcan rəngli kölgə var, ön planda bulanıq makiyaj fırçası görünür.',
+    ar: 'في غرفة مشمسة تبتسم امرأة ذات شعر قصير مجعّد ونمش وهي تنظر إلى ما وراء العدسة قليلًا. على جفنيها ظل مرجاني خفيف، وفي المقدمة فرشاة مكياج غير واضحة.',
+  }, MADE_COVERS),
+  coverTravel: shipped('coverTravel', 'cover-travel', 1122, 1402, [50, 35], [50, 35], {
+    tr: 'İstanbul’da bir şehir hatları vapurunun güvertesinde duran bir adam; omzunda fotoğraf makinesi askısı var, rüzgâr ince ceketini savuruyor, arkada Boğaz ve uzakta şehir görünüyor.',
+    en: 'A man stands on the deck of an Istanbul commuter ferry with a camera strap over his shoulder; the wind moves his light jacket, the Bosphorus and the distant city behind him.',
+    az: 'İstanbulda şəhər bərəsinin göyərtəsində dayanan kişi; çiynində fotoaparat kəməri var, külək nazik gödəkçəsini yelləyir, arxada Boğaz və uzaqda şəhər görünür.',
+    ar: 'رجل يقف على سطح عبّارة في إسطنبول وحزام الكاميرا على كتفه؛ الريح تحرّك سترته الخفيفة، وخلفه البوسفور والمدينة في البعيد.',
+  }, MADE_COVERS),
 };
 
 /** Turkish names and hints for the panel. */
@@ -104,7 +119,9 @@ export const PHOTO_TEXT: Record<PhotoSlot, [string, string]> = {
   ambassador: ['Marka elçiliği', 'Dikey 4:5.'],
   ugc: ['UGC ve içerik prodüksiyonu', 'Dikey 4:5.'],
   digitalpr: ['Dijital PR', 'Dikey 4:5.'],
-  creator: ['Influencer daveti ve başvurusu', 'Dikey 4:5 portre.'],
+  creator: ['Influencer daveti ve başvurusu · Moda kapağı', 'Dikey 4:5 portre. Ana sayfadaki Moda kapağı ve başvuru sayfasının portresi.'],
+  coverBeauty: ['Güzellik kapağı', 'Dikey 4:5 portre. Yüz ortada; üstte başlık, altta kategori şeridi fotoğrafın dışında durur.'],
+  coverTravel: ['Seyahat kapağı', 'Dikey 4:5 portre. Yüz ortada; üstte başlık, altta kategori şeridi fotoğrafın dışında durur.'],
 };
 
 /** Addresses of one picture for <picture>: AVIF and WebP for the built-in ones, two sizes of what was uploaded otherwise. */
