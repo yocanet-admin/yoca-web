@@ -2,7 +2,6 @@ import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import Pic from '@/components/creators/Pic';
 import Way, { Arrow } from '@/components/creators/Way';
-import Cover from '@/components/creators/stage/Cover';
 import Motion, { STAGE_ON } from '@/components/creators/stage/Motion';
 import type { CreatorsCopy } from '@/lib/creators/copy';
 import type { PublicSite } from '@/lib/creators/site';
@@ -89,13 +88,14 @@ export default function Home({ t, photos, base, locale, guides }: { t: CreatorsC
         {list.map((one, i) => <span key={one.key} id={`service-${one.key}`} className="st-anchor" style={var_({ '--i': i })} />)}
         <div className="st-pin">
           <h2 className="cr-display st-svc-title">{t.services.title}</h2>
+          {/* Colour only: the circle opens these, never the words. */}
+          <div className="st-floods" aria-hidden="true">{list.map((one) => <i key={one.key} data-tone={FLOOD[one.key]?.[1]} style={{ background: FLOOD[one.key]?.[0] }}><span className="st-ghost cr-display">{one.name}</span></i>)}</div>
           <ol className="st-list">
             {list.map((one, i) => {
               const photo = photos[one.key];
               return (
                 <li key={one.key} data-tone={FLOOD[one.key]?.[1]} style={var_({ '--i': i, '--flood': FLOOD[one.key]?.[0] ?? '#0a0a0a' })}>
                   <p className="st-top cr-display" aria-hidden="true"><span>{t.services.title}</span><span className="st-count">{String(i + 1).padStart(2, '0')} <i>/ {two}</i></span></p>
-                  <span className="st-ghost cr-display" aria-hidden="true">{one.name}</span>
                   <figure className="st-still"><Pic photo={photo} locale={locale} sizes="(min-width: 1024px) 34vw, 90vw" />{photo.kind === 'concept' && <figcaption>{t.concept}</figcaption>}</figure>
                   <div className="st-panel">
                     <h3 className="cr-display">{one.name}</h3>
@@ -127,9 +127,14 @@ export default function Home({ t, photos, base, locale, guides }: { t: CreatorsC
           <Way href={`${base}/creators/apply?from=creators`} photo="creator" className="cr-button cr-black"><span data-band="">{t.nav.apply}</span><Arrow /></Way>
           {guides && <Link href={`${base}/creators/academy`} className="cr-link">{t.creator.guides}</Link>}
         </div>
-        <Cover subjects={[t.form.categories[2], t.form.categories[0], t.form.categories[4]]} label={t.form.fields}>
-          <figure data-way="creator" className="st-face"><Pic photo={photos.creator} locale={locale} sizes="(min-width: 1024px) 40vw, 90vw" />{photos.creator.kind === 'concept' && <figcaption>{t.concept}</figcaption>}</figure>
-        </Cover>
+        {/* One cover, one subject: there is one portrait, and a cover of its own for every subject would need its own. */}
+        <div className="st-cover-box">
+          <div className="st-cover">
+            <p className="st-mast cr-display" aria-hidden="true" dir="ltr"><span>YOCA</span><span>CREATORS</span></p>
+            <figure data-way="creator" className="st-face"><Pic photo={photos.creator} locale={locale} sizes="(min-width: 1024px) 40vw, 90vw" />{photos.creator.kind === 'concept' && <figcaption>{t.concept}</figcaption>}</figure>
+            <p className="st-strip cr-display" aria-hidden="true"><span>{t.form.categories[2]}</span><i /></p>
+          </div>
+        </div>
       </section>
 
       {/* Scene 5: a running band of everything on offer, then two doors. */}

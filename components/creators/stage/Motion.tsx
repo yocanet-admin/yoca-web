@@ -53,6 +53,7 @@ export default function Motion() {
     const svc = q('.st-svc');
     const svcPin = q('.st-svc .st-pin');
     const layers = qa('.st-list > li');
+    const floods = qa('.st-floods i');
     const deckBox = q('.st-deck');
     const deck = qa('.st-card');
     const ghosts = qa('.st-ghost');
@@ -206,33 +207,41 @@ export default function Motion() {
     };
 
     // ── Scene 3 ─────────────────────────────────────────────────────
-    // One number says which service is on: the place of the scroll, rounded. Colour, words, link, counter and photograph
-    // all follow that number and nothing else, so a stop anywhere settles on one whole service, and a quick turn has
-    // nothing left over to play. Each service is a layer opened by one circle; the photograph moves inside its own box.
+    // One number says which service is on: the place of the scroll, rounded. The circle opens colour only. The words
+    // are one layer at a time and are never cut: they leave, the colour and the photograph change, the words of the
+    // new service arrive on their own colour. A quick turn has nothing left over to play: every frame chases the
+    // number as it is now.
     const rest = [-3, 2.4, -1.6, 3, -2.2, 1.4];
     const open: number[] = layers.map((_, i) => (i ? 0 : 1));
-    let on = -1;
+    let shown = -1, alpha = 1;
     const drawServices = (dt: number, jump: boolean) => {
       const { top } = at.get(svc)!;
       const n = layers.length;
       const f = clamp((s - top) / (vh * STEP), 0, n - 1);
       const now = Math.round(clamp((window.scrollY - top) / (vh * STEP), 0, n - 1));
-      const first = on < 0;
-      on = now;
+      const whole = jump || shown < 0;
+      if (whole) { shown = now; alpha = 1; }
+      else if (shown !== now) { alpha = Math.max(0, alpha - dt * 9); if (alpha === 0) shown = now; }
+      let apart = 0;
+      open.forEach((value, i) => {
+        const to = i <= shown ? 1 : 0;
+        open[i] = whole || Math.abs(to - value) < 0.004 ? to : value + (to - value) * (1 - Math.exp(-dt * 7.5));
+        apart = Math.max(apart, Math.abs(to - open[i]));
+      });
+      if (shown === now && alpha < 1 && apart < 0.22) alpha = Math.min(1, alpha + dt * 6);
       const pw = svcPin.clientWidth;
       const hyp = Math.hypot(pw, vh);
-      let moving = false;
-      layers.forEach((layer, i) => {
-        const to = i <= now ? 1 : 0;
-        open[i] = jump || first || Math.abs(to - open[i]) < 0.004 ? to : open[i] + (to - open[i]) * (1 - Math.exp(-dt * 6.5));
-        if (open[i] !== to) moving = true;
+      floods.forEach((flood, i) => {
+        const seenNow = open[i] > 0 && (i === n - 1 || open[i + 1] < 1);
+        if (i) flood.style.clipPath = open[i] >= 1 ? 'none' : `circle(${io(open[i]) * hyp}px at ${origin})`;
+        flood.style.visibility = seenNow ? 'visible' : 'hidden';
+        if (seenNow) ghosts[i].style.transform = `translate3d(${mix(pw * 0.6, -ghosts[i].offsetWidth * 0.6, range(f, i - 1, i + 1))}px, 0, 0)`;
       });
       layers.forEach((layer, i) => {
-        const seenNow = open[i] > 0 && (i === n - 1 || open[i + 1] < 1);
-        if (i) layer.style.clipPath = open[i] >= 1 ? 'none' : `circle(${io(open[i]) * hyp}px at ${origin})`;
-        layer.style.visibility = seenNow ? 'visible' : 'hidden';
-        layer.inert = i !== now;
-        if (seenNow) ghosts[i].style.transform = `translate3d(${mix(pw * 0.6, -ghosts[i].offsetWidth * 0.6, range(f, i - 1, i + 1))}px, 0, 0)`;
+        const mine = i === shown && alpha > 0;
+        layer.style.opacity = mine ? String(alpha) : '0';
+        layer.style.visibility = mine ? 'visible' : 'hidden';
+        layer.inert = !(mine && alpha > 0.5);
       });
       deck.forEach((card, i) => {
         const u = out(open[i]);
@@ -241,7 +250,7 @@ export default function Motion() {
         card.style.filter = under > 0.02 ? `brightness(${1 - 0.22 * Math.min(1, under)})` : '';
         card.style.visibility = open[i] > 0 && under < 2 ? 'visible' : 'hidden';
       });
-      if (moving) last = -1;
+      if (shown !== now || alpha < 1 || apart > 0) last = -1;
     };
 
     // ── Scene 4 ─────────────────────────────────────────────────────

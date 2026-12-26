@@ -80,3 +80,8 @@ Kurallar:
 - **Kendi kapağını yap.** Dördüncü sahnede portre bir dergi kapağıdır (`Cover.tsx`): YOCA CREATORS başlığı, portre, altında kategori şeridi. Üç konu vurgu rengini ve şerit yazısını değiştirir; formu doldurmaz.
 - **Telefonda galeri.** Ortada bir hizmet, altında tam adı ve bağlantısı; komşular kenardan görünür. Dokunma, kaydırma ve ok tuşları ortadaki hizmeti değiştirir.
 - **Çerez kutusu.** Geniş ekranda kutu açıkken 01–06 kontrolleri kutunun gerçek yüksekliği kadar yukarı çıkar.
+
+### V6.2
+
+- **Renk dairesi yalnız arka planı açar.** Metin tek katmandır ve hiçbir karede kesilmez: eski hizmetin metni çekilir, renk ve fotoğraf değişir, yeni metin kendi renginin üzerinde gelir. Her kare o anki sayıyı kovalar; yarıda kalan animasyon olmaz.
+- **Tek kapak.** Elde tek portre olduğu için dördüncü sahnede yalnız Moda kapağı vardır; kategori düğmeleri kaldırıldı.
