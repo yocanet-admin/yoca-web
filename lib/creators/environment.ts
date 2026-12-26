@@ -45,3 +45,27 @@ export const CLOSED_TEXT: Record<Closed, string> = {
 /** Outside production a message may only go to a capture address, never to a real person. */
 export const mayNotify = (env: Record<string, string | undefined> = process.env) =>
   env.VERCEL_ENV === 'production' || ((Boolean(env.NOTIFY_RESEND_ENDPOINT) || !env.RESEND_API_KEY) && (Boolean(env.NOTIFY_TELEGRAM_API) || !env.TELEGRAM_BOT_TOKEN));
+
+/**
+ * Where the link of a team notification leads: the panel of the very environment that stored the record.
+ * Read on the server only, from what the platform or the project settings say, never from the request.
+ *
+ *   production   the public site
+ *   preview      CREATORS_ADMIN_URL if set, otherwise the fixed address of the branch (VERCEL_BRANCH_URL)
+ *   elsewhere    CREATORS_ADMIN_URL if set
+ *
+ * Outside production the live address is never used: without an address of its own the notification simply
+ * carries no link. Only the origin is kept, so the link can carry no key, account or other parameter.
+ */
+export function adminBase(env: Record<string, string | undefined> = process.env, live = 'https://yoca.net'): string {
+  if (env.VERCEL_ENV === 'production') return live;
+  const own = env.CREATORS_ADMIN_URL || (env.VERCEL_ENV === 'preview' && env.VERCEL_BRANCH_URL ? `https://${env.VERCEL_BRANCH_URL}` : '');
+  try {
+    const url = new URL(own);
+    const local = url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname);
+    if ((url.protocol !== 'https:' && !local) || url.username || url.password) return '';
+    return url.hostname === new URL(live).hostname || url.hostname.endsWith(`.${new URL(live).hostname}`) ? '' : url.origin;
+  } catch {
+    return '';
+  }
+}

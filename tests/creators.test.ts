@@ -9,6 +9,7 @@ import { closedFor, LIVE_PROJECT, mayNotify, TEST_PROJECT } from '../lib/creator
 import { sniff } from '../lib/creators/files';
 import { BUDGETS, CATEGORIES, fingerprint, INTERESTS, missing, readSubmission, SERVICES, TR, wishes } from '../lib/creators/request';
 import { campaignOf, EVENT, formName, serviceCode } from '../lib/creators/measure';
+import { adminBase } from '../lib/creators/environment';
 import { BUILT_IN_PHOTOS, PHOTO_SLOTS, sourcesOf } from '../lib/creators/photos';
 import { BUILT_IN, linesToText, posterSet, problems, publicSite, readDoc, replaceVideo, samePair, sameMoment, setSlot, showsFile, stillOf, textToLines, thumbnail } from '../lib/creators/site';
 import { canOpen, creatorsHome } from '../lib/admin/roles';
@@ -266,4 +267,16 @@ test('V6.3: a brand request and a creator application are two conversions; only 
   assert.deepEqual([serviceCode(['launch']), serviceCode(['pr', 'digitalpr']), serviceCode(['unsure']), serviceCode([])], ['launch', 'pr-digitalpr', 'open', 'open']);
   // Anything that is not one of the short codes (an address, a name, free text) never leaves.
   assert.equal(serviceCode(['a@b.co', 'Ayşe Yılmaz', 'launch', '+905551112233']), 'launch');
+});
+
+test('V6.3.1: the link of a notification leads to the panel of its own environment, never to the live one from a preview', () => {
+  const branch = 'yoca-web-git-feature-x.vercel.app';
+  assert.equal(adminBase({ VERCEL_ENV: 'production', VERCEL_BRANCH_URL: branch, CREATORS_ADMIN_URL: 'https://elsewhere.example' }), 'https://yoca.net');
+  assert.equal(adminBase({ VERCEL_ENV: 'preview', VERCEL_BRANCH_URL: branch }), `https://${branch}`);
+  assert.equal(adminBase({ VERCEL_ENV: 'preview', VERCEL_BRANCH_URL: branch, CREATORS_ADMIN_URL: 'https://staging.example/admin?key=1' }), 'https://staging.example');
+  // No address of its own: no link, and no silent step to the live site.
+  assert.equal(adminBase({ VERCEL_ENV: 'preview' }), '');
+  assert.equal(adminBase({}), '');
+  for (const bad of ['https://yoca.net', 'https://www.yoca.net/admin', 'http://staging.example', 'https://user:pw@staging.example', 'javascript:alert(1)', 'not a url']) assert.equal(adminBase({ VERCEL_ENV: 'preview', CREATORS_ADMIN_URL: bad }), '', bad);
+  assert.equal(adminBase({ CREATORS_ADMIN_URL: 'http://127.0.0.1:3190' }), 'http://127.0.0.1:3190');
 });
