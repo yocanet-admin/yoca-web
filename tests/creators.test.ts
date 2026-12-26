@@ -10,6 +10,8 @@ import { sniff } from '../lib/creators/files';
 import { BUDGETS, CATEGORIES, fingerprint, INTERESTS, missing, readSubmission, SERVICES, TR, wishes } from '../lib/creators/request';
 import { campaignOf, EVENT, formName, serviceCode } from '../lib/creators/measure';
 import { adminBase } from '../lib/creators/environment';
+import { resendable, summary } from '../lib/creators/channels';
+import { isCreatorsPath, parseConsent } from '../lib/consent';
 import { BUILT_IN_PHOTOS, PHOTO_SLOTS, sourcesOf } from '../lib/creators/photos';
 import { BUILT_IN, linesToText, posterSet, problems, publicSite, readDoc, replaceVideo, samePair, sameMoment, setSlot, showsFile, stillOf, textToLines, thumbnail } from '../lib/creators/site';
 import { canOpen, creatorsHome } from '../lib/admin/roles';
@@ -279,4 +281,29 @@ test('V6.3.1: the link of a notification leads to the panel of its own environme
   assert.equal(adminBase({}), '');
   for (const bad of ['https://yoca.net', 'https://www.yoca.net/admin', 'http://staging.example', 'https://user:pw@staging.example', 'javascript:alert(1)', 'not a url']) assert.equal(adminBase({ VERCEL_ENV: 'preview', CREATORS_ADMIN_URL: bad }), '', bad);
   assert.equal(adminBase({ CREATORS_ADMIN_URL: 'http://127.0.0.1:3190' }), 'http://127.0.0.1:3190');
+});
+
+test('creators notification: the summary follows the two channels, and only a safe repeat is offered', () => {
+  assert.equal(summary({ email: 'sent', telegram: 'sent' }), 'sent');
+  assert.equal(summary({ email: 'sent', telegram: 'failed' }), 'error');
+  assert.equal(summary({ email: 'unknown', telegram: 'sent' }), 'error');
+  assert.equal(summary({ email: 'sent', telegram: 'skipped' }), 'sent');
+  assert.equal(summary({ email: 'skipped', telegram: 'skipped' }), 'skipped');
+  assert.equal(summary({}), 'skipped');
+  assert.equal(resendable('email', 'failed'), true);
+  assert.equal(resendable('telegram', 'failed'), true);
+  assert.equal(resendable('email', 'unknown'), true); // repeated under the first attempt's key
+  assert.equal(resendable('telegram', 'unknown'), false); // may have arrived: never twice
+  for (const state of ['sent', 'skipped', 'sending', undefined]) for (const channel of ['email', 'telegram'] as const) assert.equal(resendable(channel, state), false);
+});
+
+test('consent: an old analytics choice is no marketing permission, and no choice is no permission', () => {
+  assert.equal(parseConsent(null), null);
+  assert.equal(parseConsent('not json'), null);
+  assert.deepEqual(parseConsent('{"analytics":true,"ts":1}'), { analytics: true, marketing: false });
+  assert.deepEqual(parseConsent('{"analytics":false,"ts":1}'), { analytics: false, marketing: false });
+  assert.deepEqual(parseConsent('{"analytics":false,"marketing":true}'), { analytics: false, marketing: true });
+  assert.deepEqual(parseConsent('{"analytics":"yes","marketing":1}'), { analytics: false, marketing: false });
+  for (const path of ['/creators', '/tr/creators', '/en/creators/apply', '/creators/request-proposal']) assert.equal(isCreatorsPath(path), true, path);
+  for (const path of ['/', '/tr', '/tr/contact', '/admin/creators', '/creatorsx', '/tr/services/creators-x']) assert.equal(isCreatorsPath(path), false, path);
 });

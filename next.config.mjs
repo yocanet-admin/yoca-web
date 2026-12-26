@@ -24,7 +24,7 @@ const supabaseOrigins = supabaseHost
  * - script-src keeps 'unsafe-inline' because Next 14 streams inline bootstrap
  *   scripts without nonces; remote scripts are still restricted to GA and Vercel.
  * - style-src keeps 'unsafe-inline' for framer-motion's SSR style attributes.
- * - Sources are the ones actually used by the site (GA via consent, Vercel
+ * - Sources are the ones actually used by the site (GA and the Meta Pixel via consent, Vercel
  *   Analytics, Supabase Storage/REST, Calendly iframe on /contact, blob/data for
  *   the admin document previews).
  * Set CSP_REPORT_ONLY=1 to switch to report-only mode without a code change.
@@ -36,13 +36,13 @@ const csp = [
   "frame-ancestors 'self'",
   "form-action 'self'",
   "manifest-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://www.googletagmanager.com https://va.vercel-scripts.com${isPreview ? ' https://vercel.live' : ''}`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://www.googletagmanager.com https://connect.facebook.net https://va.vercel-scripts.com${isPreview ? ' https://vercel.live' : ''}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: ${supabaseOrigins} https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com`,
+  `img-src 'self' data: blob: ${supabaseOrigins} https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://www.facebook.com`,
   "font-src 'self' data:",
   // Creators films uploaded in the panel are served from this project's private bucket (signed addresses).
   `media-src 'self' blob: ${supabaseOrigins}`,
-  `connect-src 'self' ${supabaseOrigins} https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://va.vercel-scripts.com${isPreview ? ' https://vercel.live wss://ws-us3.pusher.com' : ''}`,
+  `connect-src 'self' ${supabaseOrigins} https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://www.facebook.com https://va.vercel-scripts.com${isPreview ? ' https://vercel.live wss://ws-us3.pusher.com' : ''}`,
   `frame-src 'self' blob: data: https://calendly.com${isPreview ? ' https://vercel.live' : ''}`,
   "worker-src 'self' blob:",
   ...(isDev ? [] : ['upgrade-insecure-requests']),

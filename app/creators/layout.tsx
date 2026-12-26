@@ -4,7 +4,9 @@ import type { ReactNode } from 'react';
 import { preload } from 'react-dom';
 import Arrival from '@/components/creators/Arrival';
 import CreatorsHeader from '@/components/creators/CreatorsHeader';
+import ConsentLink from '@/components/ui/ConsentLink';
 import { CREATORS_COPY } from '@/lib/creators/copy';
+import { getContent } from '@/lib/content';
 import { listed } from '@/lib/creators/academy';
 import { getArticles, getSite } from '@/lib/creators/server';
 import { getRequestContext } from '@/lib/seo';
@@ -14,6 +16,7 @@ import './creators.css';
 export default async function CreatorsLayout({ children }: { children: ReactNode }) {
   const [ctx, site, articles] = await Promise.all([getRequestContext(), getSite(), getArticles()]);
   const t = CREATORS_COPY[ctx.locale];
+  const cookieWords = (await getContent(ctx.locale)).cookies.settings;
   const home = `${ctx.base}/creators`;
   preload(`/creators/fonts/${ctx.locale === 'ar' ? 'kufi-title-arabic' : 'archivo-narrow-latin'}.woff2`, { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
   // What does not exist has no link: projects need real, permitted work, the Academy a guide in this language.
@@ -43,7 +46,7 @@ export default async function CreatorsLayout({ children }: { children: ReactNode
           </nav>
           <nav aria-label={t.footer.yoca}>
             <h2 className="text-[16px] font-bold text-white/70">{t.footer.yoca}</h2>
-            <ul className="mt-3">{([[t.nav.back, ctx.base], [t.nav.contact, `${ctx.base}/contact`], [t.footer.privacy, `${ctx.base}/privacy`]] as Array<[string, string]>).map(([name, href]) => <li key={href}><Link href={href} className="block py-2 text-[18px] font-bold hover:text-[#A2FF00]">{name}</Link></li>)}</ul>
+            <ul className="mt-3">{([[t.nav.back, ctx.base], [t.nav.contact, `${ctx.base}/contact`], [t.footer.privacy, `${ctx.base}/privacy`]] as Array<[string, string]>).map(([name, href]) => <li key={href}><Link href={href} className="block py-2 text-[18px] font-bold hover:text-[#A2FF00]">{name}</Link></li>)}<li><ConsentLink className="block py-2 text-start text-[18px] font-bold hover:text-[#A2FF00]">{cookieWords}</ConsentLink></li></ul>
           </nav>
         </div>
         <p className="mt-14 border-t border-white/20 pt-5 text-[15px] text-white/70">© {new Date().getFullYear()} Yoca</p>

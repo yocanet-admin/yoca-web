@@ -4,11 +4,13 @@ import { useEffect } from 'react';
 import { Analytics } from '@vercel/analytics/next';
 import { track } from '@vercel/analytics';
 import { captureSignatureVisit, refData } from '@/lib/signatureRef';
+import { isCreatorsPath, may } from '@/lib/consent';
 
 /**
  * Yoca — Vercel Web Analytics (cookieless page views) + conversion events.
  * The admin panel is never reported. GA4 stays separate and consent-gated
- * (see CookieConsent).
+ * (see CookieConsent). On Yoca Creators pages nothing is reported either until the
+ * visitor allows analytics; the rest of the site is counted as before.
  *
  * Conversion events (no personal data):
  *   cta_click       any link to /contact or /checkup   { target, from }
@@ -37,5 +39,5 @@ export default function VercelAnalytics() {
     return () => document.removeEventListener('click', onClick, { capture: true });
   }, []);
 
-  return <Analytics beforeSend={(event) => (new URL(event.url).pathname.startsWith('/admin') ? null : event)} />;
+  return <Analytics beforeSend={(event) => { const path = new URL(event.url).pathname; return path.startsWith('/admin') || (isCreatorsPath(path) && !may('analytics')) ? null : event; }} />;
 }

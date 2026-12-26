@@ -230,8 +230,16 @@ export interface Dict {
   };
   cookies: {
     text: string;
+    textAll: string;
     acceptAll: string;
     essentialOnly: string;
+    choose: string;
+    analytics: string;
+    analyticsHint: string;
+    marketing: string;
+    marketingHint: string;
+    save: string;
+    settings: string;
   };
   notFound: {
     heading: string;
@@ -629,6 +637,14 @@ const en: Dict = {
     text: 'We use essential cookies to keep the website working and optional analytics cookies to understand how it is used.',
     acceptAll: 'Accept All',
     essentialOnly: 'Essential Only',
+    textAll: 'We use essential cookies to keep the website working. With your permission we also use analytics cookies to understand how it is used, and advertising cookies to measure our ads.',
+    choose: 'Choose',
+    analytics: 'Analytics',
+    analyticsHint: 'Anonymous statistics on how the site is used (Google Analytics, Vercel Analytics).',
+    marketing: 'Advertising',
+    marketingHint: 'Measures whether our ads on Instagram and Facebook work (Meta Pixel).',
+    save: 'Save my choice',
+    settings: 'Cookie preferences',
   },
   notFound: {
     heading: 'This page moved without leaving a strategy behind.',
@@ -1079,6 +1095,14 @@ const tr: Dict = {
     text: 'İnternet sitesinin çalışması için zorunlu çerezleri, kullanımını anlayabilmek için isteğe bağlı analiz çerezlerini kullanıyoruz.',
     acceptAll: 'Tümünü Kabul Et',
     essentialOnly: 'Yalnızca Zorunlu',
+    textAll: 'İnternet sitesinin çalışması için zorunlu çerezleri kullanıyoruz. İzin verirseniz kullanımını anlamak için analiz çerezlerini, reklamlarımızı ölçmek için de pazarlama çerezlerini kullanırız.',
+    choose: 'Tercihleri seç',
+    analytics: 'Analiz',
+    analyticsHint: 'Sitenin nasıl kullanıldığına dair anonim istatistikler (Google Analytics, Vercel Analytics).',
+    marketing: 'Pazarlama',
+    marketingHint: 'Instagram ve Facebook reklamlarımızın işe yarayıp yaramadığını ölçer (Meta Pixel).',
+    save: 'Seçimi kaydet',
+    settings: 'Çerez tercihleri',
   },
   notFound: {
     heading: 'Bu sayfa, arkasında bir strateji bırakmadan taşınmış.',
@@ -1529,6 +1553,14 @@ const az: Dict = {
     text: 'Saytın işləməsi üçün zəruri kukilərdən, istifadəsini anlamaq üçün isə seçimli analitika kukilərindən istifadə edirik.',
     acceptAll: 'Hamısını Qəbul Et',
     essentialOnly: 'Yalnız Zəruri',
+    textAll: 'Saytın işləməsi üçün zəruri kukilərdən istifadə edirik. İcazə versəniz, istifadəsini anlamaq üçün analitika kukilərindən, reklamlarımızı ölçmək üçün isə marketinq kukilərindən istifadə edəcəyik.',
+    choose: 'Seçim et',
+    analytics: 'Analitika',
+    analyticsHint: 'Saytdan necə istifadə olunduğuna dair anonim statistika (Google Analytics, Vercel Analytics).',
+    marketing: 'Marketinq',
+    marketingHint: 'Instagram və Facebook reklamlarımızın nəticəsini ölçür (Meta Pixel).',
+    save: 'Seçimi yadda saxla',
+    settings: 'Kuki seçimləri',
   },
   notFound: {
     heading: 'Bu səhifə arxasında strategiya qoymadan köçüb.',
@@ -1955,6 +1987,14 @@ const ar: Dict = {
     text: 'نستخدم ملفات تعريف الارتباط الأساسية لتشغيل الموقع، وملفات تحليل اختيارية لفهم كيفية استخدامه.',
     acceptAll: 'قبول الكل',
     essentialOnly: 'الضرورية فقط',
+    textAll: 'نستخدم ملفات تعريف الارتباط الأساسية لتشغيل الموقع. وبإذنك نستخدم أيضًا ملفات التحليل لفهم كيفية استخدامه، وملفات التسويق لقياس إعلاناتنا.',
+    choose: 'اختيار التفضيلات',
+    analytics: 'التحليل',
+    analyticsHint: 'إحصاءات مجهولة عن كيفية استخدام الموقع (Google Analytics وVercel Analytics).',
+    marketing: 'التسويق',
+    marketingHint: 'يقيس نتائج إعلاناتنا على Instagram وFacebook (Meta Pixel).',
+    save: 'حفظ اختياري',
+    settings: 'تفضيلات ملفات تعريف الارتباط',
   },
   notFound: {
     heading: 'انتقلت هذه الصفحة دون أن تترك استراتيجية خلفها.',

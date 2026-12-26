@@ -1,31 +1,39 @@
-import { notifyAdmins } from '@/lib/notify';
-import { buttons, emailLayout, esc, facts, istanbulTime, kicker, para, quote, SITE, tgFacts, tgHead, tgQuote, title } from '@/lib/notifyTemplates';
+import { sendEmailChecked, sendTelegramChecked } from '@/lib/notify';
+import { getNotifySettings } from '@/lib/cockpit/settings';
+import { buttons, emailLayout, facts, istanbulTime, kicker, para, SITE, tgFacts, tgHead, title } from '@/lib/notifyTemplates';
 import { adminBase, creatorsClosed, mayNotify } from '@/lib/creators/environment';
 import { TR, wishes, type Submission } from '@/lib/creators/request';
+import { CHANNELS, type Channel, type Channels, type Outcome } from '@/lib/creators/channels';
 
-/** Tells the team about a new application or brand request (same channels and switch as the contact form). */
-export async function notifyCreators(id: string, one: Submission): Promise<'sent' | 'skipped' | 'error'> {
-  if (creatorsClosed() || !mayNotify()) return 'skipped';
+export { CHANNELS, resendable, summary, type Channel, type Channels, type Outcome } from '@/lib/creators/channels';
+
+/**
+ * Tells the team about a stored application or brand request: one message per channel, each with its own
+ * result. Only the kind, the chosen service and the link to the panel of this environment travel; no name,
+ * address, account or free text. `only` limits it to some channels (send again); `again` marks a new attempt
+ * after a refusal, so that the mail service does not answer from its memory of the refused one.
+ */
+export async function notifyCreators(id: string, one: Pick<Submission, 'kind' | 'services' | 'data' | 'locale'>, only: readonly Channel[] = CHANNELS, again: Partial<Record<Channel, boolean>> = {}): Promise<Channels> {
+  const off = Object.fromEntries(only.map((channel) => [channel, 'skipped'])) as Channels;
+  if (creatorsClosed() || !mayNotify()) return off;
+  const settings = await getNotifySettings();
+  if (!settings.lead_alerts) return off;
   const creator = one.kind === 'creator';
   const head = creator ? 'Yeni influencer başvurusu' : 'Yeni marka talebi';
   // The panel of this environment (adminBase); a preview without an address of its own sends no link rather than the live one.
   const base = adminBase(process.env, SITE);
   const link = base ? `${base}/admin/creators/${creator ? 'applications' : 'brands'}?id=${id}` : '';
   const when = istanbulTime();
-  const words = String(one.data.bio ?? one.data.summary ?? '');
-  const services = wishes(one) || 'Belirtmedi';
-  const result = await notifyAdmins({
-    kind: 'lead',
-    subject: `${head} — ${one.company || one.name}`,
-    replyTo: one.email,
-    email: emailLayout({
-      preheader: `${one.company || one.name}: ${words.slice(0, 120)}`,
+  const services = wishes(one as Submission) || 'Belirtilmedi';
+  const send: Record<Channel, () => Promise<Outcome>> = {
+    email: () => sendEmailChecked(settings.email_to, `${head} — ${services}`, emailLayout({
+      preheader: `${head}: ${services}`,
       label: `Yoca Creators · ${head}`,
-      body: kicker(head) + title(one.company || one.name) + para(when, { muted: true }) + quote(words) + facts([{ label: 'Kişi', value: one.name }, { label: 'E-posta', value: one.email, href: `mailto:${one.email}` }, { label: 'Tercih', value: services }, { label: 'Dil', value: TR.language[one.locale] }]) + (link ? buttons([{ label: 'Creators Admin’de aç', href: link, primary: true }]) : para('Bu ortam için panel adresi tanımlı değil; kayıt Creators Admin listesinde.', { muted: true })),
-    }),
-    telegram: [tgHead('🎬', head, when), `<b>${esc(one.company || one.name)}</b>`, tgFacts([{ icon: '📧', value: one.email, code: true }, { icon: '🎯', value: services }, { icon: '🌐', value: TR.language[one.locale] }]), tgQuote(words)].join('\n\n'),
-    keyboard: link ? [[{ text: 'Creators Admin’de aç →', url: link }]] : undefined,
-  });
-  if (result.email === 'sent' || result.telegram === 'sent') return 'sent';
-  return result.email === 'error' || result.telegram === 'error' ? 'error' : 'skipped';
+      body: kicker(head) + title(services) + para(when, { muted: true }) + facts([{ label: creator ? 'İlgi alanı' : 'Hizmet', value: services }, { label: 'Dil', value: TR.language[one.locale] }])
+        + (link ? buttons([{ label: 'Creators Admin’de aç', href: link, primary: true }]) : para('Bu ortam için panel adresi tanımlı değil; kayıt Creators Admin listesinde.', { muted: true })),
+    }), `creators-${id}-email${again.email ? `-${Date.now()}` : ''}`),
+    telegram: async () => (await sendTelegramChecked(settings.telegram_chat_id, [tgHead('🎬', head, when), tgFacts([{ icon: '🎯', value: services }, { icon: '🌐', value: TR.language[one.locale] }])].join('\n\n'), link ? [[{ text: 'Creators Admin’de aç →', url: link }]] : undefined)).result,
+  };
+  const results = await Promise.all(only.map((channel) => send[channel]().catch((): Outcome => 'unknown')));
+  return Object.fromEntries(only.map((channel, i) => [channel, results[i]])) as Channels;
 }

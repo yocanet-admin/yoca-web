@@ -6,11 +6,15 @@ import { ReadOnly } from '@/components/admin/creators/Overview';
 import { adminApi, adminPost, fmtDate } from '@/lib/cockpit/client';
 import { creatorsClosed } from '@/lib/creators/environment';
 import { BRAND_STATUS, CREATOR_STATUS, INTERESTS, OPEN, SERVICES, TR, UNSURE, wishes } from '@/lib/creators/request';
+import { CHANNELS, resendable } from '@/lib/creators/channels';
 
-interface Row { id: string; kind: 'creator' | 'brand'; status: string; name: string; email: string; company: string; services: string[]; data: Record<string, string | string[] | boolean>; locale: string; source: string; owner_email: string | null; created_at: string; notify_status?: string }
+interface Row { id: string; kind: 'creator' | 'brand'; status: string; name: string; email: string; company: string; services: string[]; data: Record<string, string | string[] | boolean>; locale: string; source: string; owner_email: string | null; created_at: string; notify_status?: string; notify_channels?: Record<string, string> }
 interface Detail { ok: boolean; error?: string; row: Row; notes: Array<{ id: number; body: string; author: string; created_at: string }>; events: Array<{ id: number; actor: string; field: string; old_value: string | null; new_value: string | null; created_at: string }> }
 
 const TONE: Record<string, string> = { new: 'admin-tag-lime', review: 'admin-tag-info', contact: 'admin-tag-info', proposal: 'admin-tag-warn', waitlist: 'admin-tag-warn', approved: 'admin-tag-good', won: 'admin-tag-good', rejected: '', lost: '' };
+const CHANNEL: Record<string, string> = { sent: 'Gönderildi', failed: 'Gönderilemedi', unknown: 'Sonuç belirsiz', skipped: 'Gönderilmedi (kapalı ya da ayarlı değil)', sending: 'Gönderiliyor' };
+const again = (row: Row) => CHANNELS.filter((c) => resendable(c, row.notify_channels?.[c]));
+const notifyText = (row: Row) => (row.notify_channels && Object.keys(row.notify_channels).length ? `E-posta: ${CHANNEL[row.notify_channels.email] ?? 'Bekliyor'} · Telegram: ${CHANNEL[row.notify_channels.telegram] ?? 'Bekliyor'}` : NOTIFY[row.notify_status ?? 'pending']);
 const NOTIFY: Record<string, string> = { pending: 'Bekliyor', sent: 'Gönderildi', skipped: 'Gönderilmedi (kapalı ya da ayarlı değil)', error: 'Gönderilemedi' };
 const LABEL: Record<string, string> = { instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube', other: 'Diğer hesap', portfolio: 'Portfolyo', mediakit: 'Medya kiti', categories: 'Konular', languages: 'Çekim dilleri', bio: 'Biyografi', city: 'Şehir', phone: 'Telefon', adult: '18 yaş üstü', summary: 'Proje özeti', market: 'Hedef pazar', platforms: 'Platform', amount: 'Adet', budget: 'Bütçe aralığı', usage: 'Kullanım alanı', date: 'Yayın zamanı', site: 'Site / hesap' };
 const ORDER = Object.keys(LABEL);
@@ -128,10 +132,17 @@ function Card({ id, kind, owners, onChange, onClose }: { id: string; kind: 'crea
       </div>
       <p role="status" className={`text-[14px] font-semibold empty:hidden ${message?.bad ? 'text-red-300' : 'text-yoca-lime'}`}>{message?.text}</p>
       <dl className="grid gap-x-5 gap-y-3 text-[15px] sm:grid-cols-[150px_minmax(0,1fr)]">
-        {[[kind === 'brand' ? 'Hizmet' : 'İlgi alanları', wishes(row) || 'Belirtilmedi'], ...ORDER.filter((k) => k in row.data).map((k) => [LABEL[k], show(k, row.data[k])]), ['Form dili', TR.language[row.locale]], ['Geldiği yer', TR.source[row.source] ?? row.source], ['Gönderim', fmtDate(row.created_at)], ['Ekip bildirimi', NOTIFY[row.notify_status ?? 'pending']]].map(([k, v]) => (
+        {[[kind === 'brand' ? 'Hizmet' : 'İlgi alanları', wishes(row) || 'Belirtilmedi'], ...ORDER.filter((k) => k in row.data).map((k) => [LABEL[k], show(k, row.data[k])]), ['Form dili', TR.language[row.locale]], ['Geldiği yer', TR.source[row.source] ?? row.source], ['Gönderim', fmtDate(row.created_at)], ['Ekip bildirimi', notifyText(row)]].map(([k, v]) => (
           <div key={k} className="contents"><dt className="text-[13px] text-subtle sm:pt-0.5">{k}</dt><dd><Value text={v} /></dd></div>
         ))}
       </dl>
+      {row.notify_channels?.telegram === 'unknown' && <p className="admin-notice admin-notice-warn text-[14px]">Telegram yanıt vermedi; mesaj gitmiş olabilir. Aynı mesaj iki kez gitmesin diye yeniden gönderilmez. Grubu kontrol edin.</p>}
+      {again(row).length > 0 && (
+        <p className="admin-notice admin-notice-warn flex flex-wrap items-center gap-3 text-[14px]">
+          <span>{again(row).map((c) => (c === 'email' ? 'E-posta' : 'Telegram')).join(' ve ')} bildirimi ekibe ulaşmadı. Kayıt yerinde.</span>
+          <button type="button" disabled={busy} className="admin-btn" onClick={() => void save({ action: 'renotify' }, 'Bildirim yeniden denendi.')}>Bildirimi yeniden gönder</button>
+        </p>
+      )}
       <form className="grid gap-2 border-t border-line pt-4" onSubmit={async (e) => { e.preventDefault(); if (note.trim() && (await save({ note }, 'Not eklendi.'))) setNote(''); }}>
         <label className="admin-label">İç not (yalnız yöneticiler görür)<textarea className="admin-input" rows={3} maxLength={4000} value={note} onChange={(e) => setNote(e.target.value)} /></label>
         <button type="submit" disabled={busy || !note.trim()} className="admin-btn admin-btn-primary w-fit">Notu ekle</button>

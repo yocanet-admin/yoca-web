@@ -81,6 +81,33 @@ export async function sendEmail(to: string, subject: string, html: string, reply
   }
 }
 
+/**
+ * E-mail with an exact outcome, for callers that keep the result and may send again by hand:
+ *   sent     the service accepted the message
+ *   failed   the service refused it (4xx): nothing was delivered, it may be tried again
+ *   unknown  no clear answer (time-out, network, 5xx): it may have been delivered
+ *   skipped  no key or no recipient
+ * An idempotency key makes a second attempt for an "unknown" safe: the service drops the duplicate.
+ */
+export async function sendEmailChecked(to: string, subject: string, html: string, idempotencyKey?: string, timeoutMs = 15_000): Promise<'sent' | 'failed' | 'unknown' | 'skipped'> {
+  const key = process.env.RESEND_API_KEY || (CAPTURE_MODE ? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY : undefined);
+  if (!key || !to) return 'skipped';
+  try {
+    const response = await fetch(RESEND_ENDPOINT, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', ...(CAPTURE_MODE ? { apikey: key } : {}), ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}) },
+      body: JSON.stringify({ from: NOTIFY_FROM, to: to.split(',').map((x) => x.trim()).filter(Boolean), subject, html }),
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (response.ok) return 'sent';
+    console.error('notify: Resend responded', response.status);
+    return response.status >= 400 && response.status < 500 ? 'failed' : 'unknown';
+  } catch (error) {
+    console.error('notify: e-mail without a clear answer', error instanceof Error ? error.name : 'error');
+    return 'unknown';
+  }
+}
+
 /** Telegram Bot API call (server only). Returns the parsed JSON or null. */
 export async function telegramApi<T = unknown>(method: string, body?: Record<string, unknown>): Promise<{ ok: boolean; result?: T; description?: string } | null> {
   const token = process.env.TELEGRAM_BOT_TOKEN;

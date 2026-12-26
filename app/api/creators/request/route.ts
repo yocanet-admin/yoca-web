@@ -1,6 +1,6 @@
 import { after, NextRequest, NextResponse } from 'next/server';
 import { clientIp, rateLimited } from '@/lib/formGuard';
-import { notifyCreators } from '@/lib/creators/notify';
+import { notifyCreators, summary, type Channels } from '@/lib/creators/notify';
 import { fingerprint, readSubmission, type Submission } from '@/lib/creators/request';
 import { creatorsClosed } from '@/lib/creators/environment';
 import { logSpam, screenSubmission } from '@/lib/spam';
@@ -51,8 +51,10 @@ export async function POST(request: NextRequest) {
     return no('failed', 503);
   }
   after(async () => {
-    const result = await notifyCreators(data.id as string, one).catch(() => 'error' as const);
-    await db.from('creators_requests').update({ notify_status: result }).eq('id', data.id);
+    // One message per channel, each result kept on its own (v35). Before v35 only the summary is written.
+    const channels = await notifyCreators(data.id as string, one).catch((): Channels => ({ email: 'unknown', telegram: 'unknown' }));
+    const { error: late } = await db.from('creators_requests').update({ notify_status: summary(channels), notify_channels: channels }).eq('id', data.id);
+    if (late) await db.from('creators_requests').update({ notify_status: summary(channels) }).eq('id', data.id);
   });
   return NextResponse.json({ ok: true });
 }
