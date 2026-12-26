@@ -162,19 +162,20 @@
 .st-call-words p { max-width: 40ch; font-size: clamp(18px, 1.5vw, 23px); font-weight: 600; line-height: 1.38; }
 .st-cover-box { --accent: #a2ff00; display: grid; gap: 16px; justify-items: center; }
 .st-cover { --lay: 0; position: relative; width: min(100%, 520px); background: var(--ink); box-shadow: calc(var(--lay) * -30px) calc(20px + var(--lay) * 40px) calc(50px + var(--lay) * 40px) rgba(10, 10, 10, calc(0.22 + var(--lay) * 0.12)); transform-origin: 50% 100%; will-change: transform; container-type: inline-size; }
-.st-mast { display: flex; align-items: baseline; justify-content: space-between; gap: 0.2em; padding: 0.16em 0.22em 0.1em; font-size: 15cqw; white-space: nowrap; line-height: 0.86; color: var(--accent); transition: color 0.35s; }
+.st-mast { display: flex; align-items: baseline; justify-content: space-between; gap: 0.2em; padding: 0.16em 0.22em 0.1em; font-size: 15cqw; white-space: nowrap; line-height: 0.86; color: var(--accent); }
 .st-mast span:first-child { color: #fff; }
 .st-faces { position: relative; aspect-ratio: 4 / 5; background: #1a1a1a; }
-/* The portrait that leaves is gone at once; only the new one fades in, so no frame shows a face under another subject's strip. */
-.st-face-one { position: absolute; inset: 0; opacity: 0; visibility: hidden; }
-.st-face-one[data-on] { opacity: 1; visibility: visible; transition: opacity 0.25s; }
+/* One cover at a time, changed in one frame together with strip, accent and button (Cover.tsx); nothing here is timed. */
+.st-face-one { position: absolute; inset: 0; visibility: hidden; }
+.st-face-one[data-on] { visibility: visible; }
+.st-pick button[aria-busy] { opacity: 0.6; }
 .st-face { height: 100%; }
 .st-pick { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 22px; }
 .st-pick button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 2px solid var(--ink); border-radius: 999px; font-size: 16px; font-weight: 800; transition: background-color 0.2s, color 0.2s; }
 .st-pick button i { width: 12px; height: 12px; border-radius: 50%; background: var(--own); box-shadow: 0 0 0 1.5px var(--ink); }
 .st-pick button[aria-pressed='true'] { background: var(--ink); color: #fff; }
 @media (hover: hover) { .st-pick button:hover { background: var(--ink); color: #fff; } }
-.st-strip { display: flex; align-items: center; justify-content: space-between; gap: 14px; overflow: hidden; background: var(--accent); padding: 0.28em 0.4em 0.22em; font-size: 11.5cqw; line-height: 1; text-transform: uppercase; color: var(--ink); transition: background-color 0.35s; }
+.st-strip { display: flex; align-items: center; justify-content: space-between; gap: 14px; overflow: hidden; background: var(--accent); padding: 0.28em 0.4em 0.22em; font-size: 11.5cqw; line-height: 1; text-transform: uppercase; color: var(--ink); }
 .st-strip i { flex: none; width: 0.5em; height: 0.5em; border-radius: 50%; background: var(--ink); }
 @media (max-width: 1023px) { .st-cover-box { order: 1; } .st-call-words { order: 2; } }
 @media (min-width: 1024px) {

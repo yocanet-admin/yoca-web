@@ -1,7 +1,9 @@
 import Intake from '@/components/creators/Intake';
+import IntakeCover from '@/components/creators/IntakeCover';
 import Pic from '@/components/creators/Pic';
 import { CREATORS_COPY } from '@/lib/creators/copy';
 import { INTERESTS, SERVICES, SOURCES, UNSURE } from '@/lib/creators/request';
+import { COVERS } from '@/lib/creators/photos';
 import { getSite } from '@/lib/creators/server';
 import { getDict } from '@/lib/i18n';
 import type { Locale } from '@/types';
@@ -25,7 +27,16 @@ export default async function IntakePage({ kind, locale, base, query }: { kind: 
   const picture = creator ? photos.creator : photos[SERVICES.find((one) => one === chosen[0]) ?? 'influencer'];
   return (
     <div className="cr-intake" data-intake={kind}>
-      <figure className="cr-intake-photo"><Pic photo={picture} locale={locale} sizes="(min-width: 1024px) 42vw, 100vw" first plain />{picture.kind === 'concept' && <figcaption>{concept}</figcaption>}</figure>
+      {creator ? (
+        // The three cover portraits; one is shown, the first unless a cover was chosen on the home page (IntakeCover).
+        <figure className="cr-intake-photo">
+          {COVERS.filter((one) => photos[one.slot]?.src).map((one, i) => <div key={one.slot} className="cr-intake-face" data-cover={one.slot} data-on={i === 0 ? '' : undefined}><Pic photo={photos[one.slot]} locale={locale} sizes="(min-width: 1024px) 42vw, 100vw" first={i === 0} plain /></div>)}
+          <IntakeCover />
+          {picture.kind === 'concept' && <figcaption>{concept}</figcaption>}
+        </figure>
+      ) : (
+        <figure className="cr-intake-photo"><Pic photo={picture} locale={locale} sizes="(min-width: 1024px) 42vw, 100vw" first plain />{picture.kind === 'concept' && <figcaption>{concept}</figcaption>}</figure>
+      )}
       <div className="cr-intake-body">
         <h1 className="cr-display">{t.title}</h1>
         {/* "e-posta" is one word: no line ends inside it. */}

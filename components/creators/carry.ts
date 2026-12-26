@@ -72,7 +72,8 @@ export function carry(link: HTMLElement, photo: string, go: () => void) {
     const place = (node: Element) => { const b = node.getBoundingClientRect(); return new DOMRect(b.x, b.y + window.scrollY, b.width, b.height); };
     if (copy && from) {
       const figure = page.querySelector<HTMLElement>('.cr-intake-photo');
-      const target = figure?.querySelector('img');
+      // Of several portraits in the place (the covers of the application page) the one that is shown.
+      const target = figure?.querySelector<HTMLImageElement>('[data-on] img') ?? figure?.querySelector('img');
       if (!figure || !target) return end();
       const to = lookOf(target, place(target));
       hidden = figure;
